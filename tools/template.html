@@ -68,6 +68,32 @@ details{font-size:13px;color:var(--muted)}
 details summary{cursor:pointer}
 details p{max-width:90ch}
 footer{font-size:12px;color:var(--muted);text-align:center}
+:root{--pM:#1d4f91;--pS:#5b8fd1;--pN:#2b2f6b}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--c1);border-bottom-color:var(--c1)}
+.tab-panel{display:flex;flex-direction:column;gap:22px}
+.tab-panel[hidden]{display:none}
+.k-val-sm{font-size:24px}
+.mat-wrap{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table.mat{font-size:12.5px;border-collapse:separate;border-spacing:0}
+table.mat th,table.mat td{padding:5px 7px;border-bottom:1px solid var(--grid);text-align:center;min-width:34px}
+table.mat thead th{position:sticky;top:0;background:var(--panel);z-index:2}
+table.mat thead tr:nth-child(2) th{top:28px}
+table.mat th.day{border-left:1px solid var(--line)}
+table.mat td.dl{border-left:1px solid var(--line)}
+table.mat .sticky{position:sticky;left:0;background:var(--panel);z-index:1;text-align:left;white-space:nowrap}
+table.mat thead .sticky{z-index:3}
+table.mat td.tot,table.mat th.tot{font-weight:600;border-left:2px solid var(--line)}
+table.mat tr.grp td{background:#f0f3f7;font-weight:600;text-align:left}
+table.mat tr.grp td.sticky{background:#f0f3f7}
+table.mat tr.sub td{font-weight:600;background:#f7f9fb}
+table.mat tr.sub td.sticky{background:#f7f9fb}
+table.mat tr.mrow{cursor:pointer}
+table.mat tr.mrow:hover td.sticky{color:var(--c1);text-decoration:underline}
+table.mat tr.sel td.sticky{color:var(--c1);font-weight:700}
+table.mat td.z{color:#c3cad3}
+table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
 footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c1);cursor:pointer;text-decoration:underline}
 #lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 #lock[hidden]{display:none}
@@ -79,6 +105,10 @@ footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c
 .lock-err{color:var(--bad);font-size:13px;margin:0}
 @media (max-width:640px){h1{font-size:24px}.lede{font-size:16px}.wrap{padding:18px 14px 36px}}
 @media print{
+  .tab-panel[hidden]{display:flex!important}
+  .tabs{display:none}
+  #tab-machines{break-before:page}
+  .mat-wrap{max-height:none;overflow:visible}
   @page{size:A4 landscape;margin:10mm}
   body{background:#fff;font-size:12px}
   .toolbar{display:none}
@@ -94,11 +124,17 @@ footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c
   <div>
     <div class="eyebrow">Tresse Métallique J. Forissier · Bureau des méthodes · Îlots de tressage</div>
     <h1>Charge des îlots — garnies par opérateur</h1>
-    <p class="lede" id="lede">—</p>
   </div>
   <div class="stamp">Données jusqu’à la semaine <b id="stamp-sem">—</b><br>Extraites le <span id="stamp-date">—</span><br>Source : <span id="stamp-src">—</span></div>
 </header>
 
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="synthese" aria-selected="true">Synthèse garnies / opérateur</button>
+  <button type="button" role="tab" data-tab="machines" aria-selected="false">Détail par machine</button>
+</nav>
+
+<div class="tab-panel" id="tab-synthese">
+<p class="lede" id="lede">—</p>
 <div class="toolbar">
   <div><span class="tlabel">Période</span><span class="seg" id="seg-periode"></span></div>
   <div><span class="tlabel">Îlot (graphes de détail)</span><select id="sel-ilot"></select></div>
@@ -160,6 +196,46 @@ footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c
   <p><b>Garnies / opérateur</b> = garnies réalisées de la semaine (onglet POSTES+GARNIES) ÷ nombre d’opérateurs réalisés en cumul des jours (onglet OPÉRATEURS) — même calcul que l’onglet DASHBOARD. <b>Tous les îlots</b> = total des garnies ÷ total des opérateurs. <b>Moyenne de la période</b> = total des garnies ÷ total des opérateurs sur les semaines affichées (et non la moyenne des ratios). <b>Garnies / poste</b> = garnies ÷ postes ouverts.</p>
   <p>Les semaines sans opérateur saisi sont exclues. La dernière semaine peut être incomplète si sa saisie est en cours. Les ratios d’un îlot avec très peu d’opérateurs (ex. Federal) varient fortement d’une semaine à l’autre.</p>
 </details>
+</div>
+
+<div class="tab-panel" id="tab-machines" hidden>
+  <div class="toolbar">
+    <div><span class="tlabel">Semaine</span><select id="m-sem"></select></div>
+    <div><span class="tlabel">Îlot</span><select id="m-ilot"></select></div>
+    <div><span class="tlabel">Tableau</span><span class="seg" id="m-vue"><button type="button" data-v="poste" aria-pressed="true">Par poste et par jour</button><button type="button" data-v="jour" aria-pressed="false">Par jour</button><button type="button" data-v="semaine" aria-pressed="false">Par semaine</button></span></div>
+  </div>
+  <div class="kpis">
+    <div class="card"><div class="k-label">Garnies · <span class="m-scope"></span></div><div class="k-val" id="mk-tot">—</div><div class="k-sub"><span id="mk-var">—</span> vs semaine précédente</div></div>
+    <div class="card"><div class="k-label">Machines garnies au moins une fois</div><div class="k-val" id="mk-act">—</div><div class="k-sub">sur <span id="mk-nb">—</span> machines de la liste</div></div>
+    <div class="card"><div class="k-label">Machine la plus garnie</div><div class="k-val" id="mk-best">—</div><div class="k-sub" id="mk-best-sub">—</div></div>
+    <div class="card"><div class="k-label">Répartition par poste</div><div class="k-val k-val-sm" id="mk-rep">—</div><div class="k-sub">matin · soir · nuit (samedi matin inclus)</div></div>
+  </div>
+  <div class="grid2">
+    <section class="card">
+      <h2>Garnies par jour et par poste — <span class="m-scope"></span></h2>
+      <div class="legend"><span><i class="sw" style="background:var(--pM)"></i>Matin</span><span><i class="sw" style="background:var(--pS)"></i>Soir</span><span><i class="sw" style="background:var(--pN)"></i>Nuit</span></div>
+      <div class="chart" id="ch-jours"></div>
+    </section>
+    <section class="card">
+      <h2>Garnies par semaine — <span class="m-ilot-nom"></span></h2>
+      <p class="sub">Semaines depuis le début de la saisie par machine. Barre foncée : semaine choisie.</p>
+      <div class="chart" id="ch-msem"></div>
+    </section>
+  </div>
+  <section class="card" id="sec-matrice">
+    <h2 id="m-titre">—</h2>
+    <p class="sub">Nombre de garnies par machine. Plus la case est foncée, plus il y a de garnies. Cliquez une machine pour voir son historique.</p>
+    <div class="tablewrap mat-wrap"><table class="mat" id="m-table"></table></div>
+  </section>
+  <section class="card" id="m-fiche" hidden>
+    <h2 id="mf-titre">—</h2>
+    <p class="sub" id="mf-sub">—</p>
+    <div class="grid2">
+      <div><div class="k-label">Garnies par semaine (toutes les semaines saisies)</div><div class="chart" id="mf-ch"></div></div>
+      <div><div class="k-label">Garnies par créneau, cumul sur toutes les semaines</div><div class="chart" id="mf-cr"></div></div>
+    </div>
+  </section>
+</div>
 <footer>Page générée automatiquement à partir du classeur Excel de calcul de charge. <button type="button" id="logout">Se déconnecter</button></footer>
 </div>
 
@@ -437,6 +513,185 @@ function drawDetail() {
 
 function drawAll() { drawHeader(); drawTous(); drawMultiples(); drawTable(); drawComp(); drawDetail(); }
 
+// ---------- onglet détail par machine ----------
+const M = DATA.machines || {liste: [], rows: [], creneaux: []};
+const JOURS = [['Lun', [0,1,2]], ['Mar', [3,4,5]], ['Mer', [6,7,8]], ['Jeu', [9,10,11]], ['Ven', [12,13,14]], ['Sam', [15]]];
+const POSTE = i => i === 15 ? 'M' : ['M','S','N'][i % 3];
+const PNOM = {M: 'Matin', S: 'Soir', N: 'Nuit'}, PCOL = {M: 'var(--pM)', S: 'var(--pS)', N: 'var(--pN)'};
+const MW = [...new Set(M.rows.map(r => r[0]))].sort((a,b) => a-b);
+const ms = {sem: MW[MW.length-1], ilot: 'TOUS', vue: 'poste', machine: null};
+const inScope = idx => ms.ilot === 'TOUS' || M.liste[idx].ilot === ms.ilot;
+const vals = r => r.slice(2);
+const sum = a => a.reduce((s, v) => s + (+v || 0), 0);
+const weekRows = w => M.rows.filter(r => r[0] === w && inScope(r[1]));
+const mLabel = i => M.liste[i].machine;
+const mInfo = i => { const m = M.liste[i]; return [m.canette, m.fuseaux ? m.fuseaux + ' fx' : null].filter(Boolean).join(' · '); };
+const scopeTxt = () => (ms.ilot === 'TOUS' ? 'tous les îlots' : NOMS[ms.ilot] || ms.ilot);
+
+function heatCell(td, v, max) {
+  if (!v) { td.textContent = ''; td.className = (td.className + ' z').trim(); return; }
+  td.textContent = fn(v);
+  const a = max ? 0.1 + 0.8 * Math.min(1, v / max) : 0.1;
+  td.style.background = 'rgba(29,79,145,' + a.toFixed(2) + ')';
+  if (a > 0.5) td.style.color = '#fff';
+}
+
+function drawMKpis() {
+  const rs = weekRows(ms.sem);
+  const i = MW.indexOf(ms.sem), prevW = i > 0 ? MW[i-1] : null;
+  const tot = sum(rs.map(r => sum(vals(r))));
+  const prev = prevW != null ? sum(weekRows(prevW).map(r => sum(vals(r)))) : null;
+  setAll('.m-scope', 'S' + ms.sem + ' · ' + scopeTxt()); setAll('.m-ilot-nom', scopeTxt());
+  $('#mk-tot').textContent = fn(tot);
+  const v = prev ? (tot / prev - 1) * 100 : null; const e = $('#mk-var'); e.textContent = prevW ? pct(v) + ' (S' + prevW + ' : ' + fn(prev) + ')' : '—'; tone(e, v);
+  const act = rs.filter(r => sum(vals(r)) > 0);
+  $('#mk-act').textContent = fn(act.length);
+  $('#mk-nb').textContent = fn(M.liste.filter((m, k) => inScope(k)).length);
+  const best = act.reduce((a, b) => !a || sum(vals(b)) > sum(vals(a)) ? b : a, null);
+  $('#mk-best').textContent = best ? mLabel(best[1]) : '—';
+  $('#mk-best-sub').textContent = best ? fn(sum(vals(best))) + ' garnies · ' + NOMS[M.liste[best[1]].ilot] + (mInfo(best[1]) ? ' · ' + mInfo(best[1]) : '') : '—';
+  const p = {M: 0, S: 0, N: 0}; rs.forEach(r => vals(r).forEach((x, k) => p[POSTE(k)] += +x || 0));
+  $('#mk-rep').textContent = tot ? ['M','S','N'].map(k => Math.round(p[k] / tot * 100) + ' %').join(' · ') : '—';
+}
+
+function drawJours() {
+  const box = $('#ch-jours'); box.replaceChildren();
+  const rs = weekRows(ms.sem);
+  const data = JOURS.map(([j, idx]) => { const o = {j, M: 0, S: 0, N: 0}; rs.forEach(r => idx.forEach(k => o[POSTE(k)] += +r[2 + k] || 0)); o.t = o.M + o.S + o.N; return o; });
+  const W = Math.max(260, box.clientWidth), H = 250, m = {t: 22, r: 8, b: 26, l: 34};
+  const vmax = Math.max(1, ...data.map(d => d.t)) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
+  const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'Garnies par jour et par poste'}, box);
+  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
+  const band = (W - m.l - m.r) / data.length, bw = band * 0.6, tp = tooltip(box);
+  data.forEach((d, i) => {
+    const x0 = m.l + i * band + (band - bw) / 2; let base = 0;
+    ['M','S','N'].forEach(k => { if (!d[k]) return; S('rect', {x: x0, y: y(base + d[k]), width: bw, height: y(base) - y(base + d[k]), fill: PCOL[k]}, svg);
+      if (y(base) - y(base + d[k]) > 14) T(svg, x0 + bw / 2, (y(base) + y(base + d[k])) / 2, fn(d[k]), {'text-anchor': 'middle', dy: '0.32em', fill: '#fff', style: 'fill:#fff'}); base += d[k]; });
+    T(svg, x0 + bw / 2, y(d.t) - 5, fn(d.t), {'text-anchor': 'middle', class: 'val'});
+    T(svg, x0 + bw / 2, H - 6, d.j, {'text-anchor': 'middle'});
+    const hit = S('rect', {x: m.l + i * band, y: m.t, width: band, height: H - m.t - m.b, fill: 'transparent'}, svg);
+    hit.addEventListener('pointermove', () => tp.show([d.j + ' · S' + ms.sem, 'Matin : ' + fn(d.M), 'Soir : ' + fn(d.S), 'Nuit : ' + fn(d.N), 'Total : ' + fn(d.t)], x0 + bw / 2, y(d.t)));
+    hit.addEventListener('pointerleave', () => tp.hide());
+  });
+}
+
+function barsSimple(box, items, o) {
+  box.replaceChildren();
+  if (!items.length) { box.textContent = 'Pas de données.'; return; }
+  const W = Math.max(260, box.clientWidth), H = o.h || 230, m = {t: 20, r: 8, b: 26, l: 34};
+  const vmax = Math.max(1, ...items.map(d => d.v)) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
+  const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
+  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
+  const band = (W - m.l - m.r) / items.length, bw = Math.max(2, band * 0.72), tp = tooltip(box);
+  const every = Math.max(1, Math.ceil(items.length / Math.max(1, Math.floor((W - m.l - m.r) / (o.lw || 34)))));
+  items.forEach((d, i) => {
+    const x0 = m.l + i * band + (band - bw) / 2;
+    S('rect', {x: x0, y: y(d.v), width: bw, height: y(0) - y(d.v), rx: 2, fill: d.color || 'var(--c1)', opacity: d.dim ? 0.4 : 1}, svg);
+    if (band >= 26 && d.v) T(svg, x0 + bw / 2, y(d.v) - 4, fn(d.v), {'text-anchor': 'middle', class: 'val'});
+    if (i % every === 0) T(svg, x0 + bw / 2, H - 6, d.label, {'text-anchor': 'middle'});
+    const hit = S('rect', {x: m.l + i * band, y: m.t, width: band, height: H - m.t - m.b, fill: 'transparent'}, svg);
+    if (o.click) { hit.style.cursor = 'pointer'; hit.addEventListener('click', () => o.click(d)); }
+    hit.addEventListener('pointermove', () => tp.show(d.tip, x0 + bw / 2, y(d.v)));
+    hit.addEventListener('pointerleave', () => tp.hide());
+  });
+}
+
+function drawMSem() {
+  const items = MW.map(w => { const v = sum(weekRows(w).map(r => sum(vals(r)))); return {w, v, label: 'S' + w, dim: w !== ms.sem, tip: ['S' + w + ' · ' + scopeTxt(), fn(v) + ' garnies']}; });
+  barsSimple($('#ch-msem'), items, {h: 250, label: 'Garnies par semaine', click: d => { ms.sem = d.w; $('#m-sem').value = d.w; drawMachines(); }});
+}
+
+function drawMatrice() {
+  const tbl = $('#m-table'); tbl.replaceChildren();
+  let cols, colCls = [], head2 = null, getV;
+  if (ms.vue === 'poste') {
+    cols = M.creneaux.map((c, k) => k); getV = (idx, k, rmap) => (rmap.get(idx) || [])[k] || 0;
+    $('#m-titre').textContent = 'Garnies par machine, par poste et par jour — S' + ms.sem + ' · ' + scopeTxt();
+  } else if (ms.vue === 'jour') {
+    cols = JOURS.map((j, k) => k); getV = (idx, k, rmap) => { const a = rmap.get(idx) || []; return JOURS[k][1].reduce((s, c) => s + (+a[c] || 0), 0); };
+    $('#m-titre').textContent = 'Garnies par machine et par jour — S' + ms.sem + ' · ' + scopeTxt();
+  } else {
+    const upto = MW.filter(w => w <= ms.sem); cols = upto.slice(-12);
+    $('#m-titre').textContent = 'Garnies par machine et par semaine — S' + cols[0] + ' à S' + cols[cols.length-1] + ' · ' + scopeTxt();
+  }
+  // values map
+  let rmap, weekMaps;
+  if (ms.vue === 'semaine') {
+    weekMaps = new Map(cols.map(w => [w, new Map(weekRows(w).map(r => [r[1], sum(vals(r))]))]));
+    getV = (idx, w) => weekMaps.get(w).get(idx) || 0;
+  } else rmap = new Map(weekRows(ms.sem).map(r => [r[1], vals(r)]));
+  const present = idx => ms.vue === 'semaine' ? cols.some(w => weekMaps.get(w).has(idx)) : rmap.has(idx);
+  const idxs = M.liste.map((m, k) => k).filter(k => inScope(k) && present(k));
+  const groups = (ms.ilot === 'TOUS' ? ILOTS : [ms.ilot]).map(g => [g, idxs.filter(k => M.liste[k].ilot === g)]).filter(g => g[1].length);
+  let max = 0; idxs.forEach(k => cols.forEach(c => max = Math.max(max, getV(k, c, rmap))));
+  // head
+  const th = (tr, txt, cls, cs, rs) => { const e = document.createElement('th'); e.textContent = txt; if (cls) e.className = cls; if (cs) e.colSpan = cs; if (rs) e.rowSpan = rs; tr.appendChild(e); return e; };
+  const thead = tbl.createTHead(); const h1 = thead.insertRow();
+  const extra = ms.vue === 'semaine' ? ['Total', 'Moy.'] : ['Total'];
+  if (ms.vue === 'poste') {
+    th(h1, 'Machine', 'sticky', 0, 2); JOURS.forEach(([j, idx]) => th(h1, j, 'day', idx.length)); extra.forEach(t => th(h1, t, 'tot', 0, 2));
+    const h2 = thead.insertRow(); M.creneaux.forEach((c, k) => th(h2, POSTE(k), JOURS.some(j => j[1][0] === k) ? 'day' : ''));
+  } else {
+    th(h1, 'Machine', 'sticky'); cols.forEach(c => th(h1, ms.vue === 'jour' ? JOURS[c][0] : 'S' + c)); extra.forEach(t => th(h1, t, 'tot'));
+  }
+  const dl = k => ms.vue === 'poste' && JOURS.some(j => j[1][0] === k);
+  const tb = tbl.createTBody(); const ncol = cols.length + 1 + extra.length;
+  const addTotals = (tr, arr, cls) => { cols.forEach((c, j) => { const td = tr.insertCell(); td.textContent = arr[j] ? fn(arr[j]) : ''; if (dl(c)) td.className = 'dl'; });
+    const t = sum(arr); const td = tr.insertCell(); td.className = 'tot'; td.textContent = fn(t);
+    if (ms.vue === 'semaine') { const n = arr.filter((v, j) => true).length; const a = tr.insertCell(); a.className = 'tot'; a.textContent = f1(t / cols.length); } };
+  const grand = cols.map(() => 0);
+  groups.forEach(([g, ks]) => {
+    if (ms.ilot === 'TOUS') { const tr = tb.insertRow(); tr.className = 'grp'; const td = tr.insertCell(); td.className = 'sticky'; td.textContent = NOMS[g]; const td2 = tr.insertCell(); td2.colSpan = ncol - 1; }
+    const sub = cols.map(() => 0);
+    ks.forEach(k => {
+      const tr = tb.insertRow(); tr.className = 'mrow' + (ms.machine === k ? ' sel' : '');
+      const td = tr.insertCell(); td.className = 'sticky'; td.textContent = mLabel(k);
+      const inf = mInfo(k); if (inf) { const sp = document.createElement('span'); sp.className = 'mref'; sp.textContent = inf; td.appendChild(sp); }
+      const arr = cols.map((c, j) => { const v = getV(k, c, rmap); sub[j] += v; grand[j] += v; const c2 = tr.insertCell(); if (dl(c)) c2.className = 'dl'; heatCell(c2, v, max); return v; });
+      const t = sum(arr); const ct = tr.insertCell(); ct.className = 'tot'; ct.textContent = fn(t);
+      if (ms.vue === 'semaine') { const a = tr.insertCell(); a.className = 'tot'; a.textContent = f1(t / cols.length); }
+      tr.addEventListener('click', () => { ms.machine = k; drawMatrice(); drawFiche(); $('#m-fiche').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
+    });
+    if (ms.ilot === 'TOUS') { const tr = tb.insertRow(); tr.className = 'sub'; const td = tr.insertCell(); td.className = 'sticky'; td.textContent = 'Total ' + NOMS[g]; addTotals(tr, sub); }
+  });
+  if (!groups.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = ncol; td.textContent = 'Aucune garnie saisie pour cette sélection.'; return; }
+  const tf = tbl.createTFoot().insertRow(); tf.className = 'sub'; const td = tf.insertCell(); td.className = 'sticky'; td.textContent = 'Total ' + scopeTxt(); addTotals(tf, grand);
+}
+
+function drawFiche() {
+  const k = ms.machine, box = $('#m-fiche');
+  if (k == null || !inScope(k)) { box.hidden = true; return; }
+  box.hidden = false; const m = M.liste[k];
+  $('#mf-titre').textContent = 'Machine ' + m.machine + ' — ' + NOMS[m.ilot];
+  const rs = M.rows.filter(r => r[1] === k).sort((a, b) => a[0] - b[0]);
+  const tot = sum(rs.map(r => sum(vals(r)))), nw = rs.length;
+  $('#mf-sub').textContent = [mInfo(k), fn(tot) + ' garnies sur ' + nw + ' semaine' + (nw > 1 ? 's' : '') + ' saisie' + (nw > 1 ? 's' : ''), 'moyenne ' + f1(nw ? tot / nw : null) + ' / semaine'].filter(Boolean).join(' · ');
+  barsSimple($('#mf-ch'), rs.map(r => { const v = sum(vals(r)); return {v, label: 'S' + r[0], dim: r[0] !== ms.sem, tip: ['Machine ' + m.machine + ' · S' + r[0], fn(v) + ' garnies']}; }), {h: 220, label: 'Garnies par semaine de la machine'});
+  const cr = M.creneaux.map((c, j) => ({v: sum(rs.map(r => +r[2 + j] || 0)), label: c.split(' ')[1], color: PCOL[POSTE(j)], tip: [c, fn(sum(rs.map(r => +r[2 + j] || 0))) + ' garnies (cumul)']}));
+  cr.forEach((d, j) => { if (j % 3 === 0 || j === 15) d.label = JOURS.find(x => x[1][0] === j)[0]; else d.label = ''; });
+  barsSimple($('#mf-cr'), cr, {h: 220, lw: 10, label: 'Garnies par créneau'});
+}
+
+function drawMachines() {
+  if ($('#tab-machines').hidden) return;
+  drawMKpis(); drawJours(); drawMSem(); drawMatrice(); drawFiche();
+}
+
+// contrôles de l'onglet
+const msel = $('#m-sem'); [...MW].reverse().forEach(w => msel.appendChild(new Option('S' + w, w))); msel.value = ms.sem;
+msel.addEventListener('change', () => { ms.sem = +msel.value; drawMachines(); });
+const mil = $('#m-ilot'); [['TOUS', 'Tous les îlots'], ...ILOTS.map(k => [k, NOMS[k]])].forEach(([k, n]) => mil.appendChild(new Option(n, k)));
+mil.addEventListener('change', () => { ms.ilot = mil.value; drawMachines(); });
+document.querySelectorAll('#m-vue button').forEach(b => b.addEventListener('click', () => { ms.vue = b.dataset.v; document.querySelectorAll('#m-vue button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawMatrice(); }));
+function showTab(name) {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.hidden = p.id !== 'tab-' + name);
+  history.replaceState(null, '', '#' + name);
+  if (name === 'machines') drawMachines(); else drawAll();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+if (location.hash === '#machines') showTab('machines');
+
 // ---------- controls ----------
 $('#stamp-sem').textContent = 'S' + LASTW; $('#stamp-date').textContent = DATA.extrait_le || '—'; $('#stamp-src').textContent = DATA.source || '—';
 const seg = $('#seg-periode');
@@ -446,11 +701,11 @@ seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.da
 const sel = $('#sel-ilot');
 [['TOUS', 'Tous les îlots'], ...ILOTS.map(k => [k, NOMS[k]])].forEach(([k, n]) => sel.appendChild(new Option(n, k)));
 sel.addEventListener('change', () => { state.ilot = sel.value; drawDetail(); drawComp(); });
-let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
-window.addEventListener('beforeprint', drawAll);
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!$('#tab-synthese').hidden) drawAll(); drawMachines(); }, 150); });
+window.addEventListener('beforeprint', () => { const h = $('#tab-machines').hidden; $('#tab-machines').hidden = false; drawAll(); drawMachines(); $('#tab-machines').hidden = h; });
 const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;
 lo.addEventListener('click', () => { try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e) {} location.reload(); });
-drawAll();
+if (!$("#tab-synthese").hidden) drawAll();
 })();
 </script>
 </body>

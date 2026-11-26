@@ -31,6 +31,41 @@ def block(ws, week_col, first_col, rows=range(5, 58)):
     return out
 
 
+CODES = {"ELECTRONICON": "ELE", "AUTOMOBILE": "AUT", "CUBIC": "CUB", "DIVERS": "DIV", "SCHNEIDER": "SCH",
+         "AÉRO": "AER", "AERO": "AER", "FEDERAL": "FED", "GAINES": "GAI", "PETITS BANCS": "PBA"}
+CRENEAUX = ["Lun M", "Lun S", "Lun N", "Mar M", "Mar S", "Mar N", "Mer M", "Mer S", "Mer N",
+            "Jeu M", "Jeu S", "Jeu N", "Ven M", "Ven S", "Ven N", "Sam M"]
+
+
+def machines(wb):
+    """Onglet GARNIES PAR MACHINES PAR ÎLOT : semaine en C, îlot D, réf. canettes E, fuseaux F,
+    machine G, garnies par créneau H:W (lundi matin -> samedi matin)."""
+    ws = wb["GARNIES PAR MACHINES PAR ÎLOT"]
+    index, liste, rows = {}, [], []
+    for r in ws.iter_rows(min_row=2, values_only=True):
+        s, ilot = r[2], r[3]
+        if not isinstance(s, (int, float)) or not isinstance(ilot, str):
+            continue
+        code = CODES.get(ilot.strip().upper())
+        if not code:
+            continue
+        m = str(r[6]).strip()
+        key = (code, m)
+        if key not in index:
+            index[key] = len(liste)
+            liste.append({"ilot": code, "machine": m, "canette": None, "fuseaux": None})
+        info = liste[index[key]]
+        if r[4]:
+            info["canette"] = str(r[4]).strip()
+        if isinstance(r[5], (int, float)):
+            info["fuseaux"] = int(r[5])
+        vals = [v if isinstance(v, (int, float)) else None for v in r[7:23]]
+        if all(v is None for v in vals):
+            continue
+        rows.append([int(s), index[key]] + [0 if v is None else (int(v) if float(v).is_integer() else v) for v in vals])
+    return {"creneaux": CRENEAUX, "liste": liste, "rows": rows}
+
+
 def main(src, dst):
     wb = openpyxl.load_workbook(src, data_only=True)
     pg, op = wb["POSTES+GARNIES"], wb["OPÉRATEURS"]
@@ -65,7 +100,7 @@ def main(src, dst):
         {"label": "Extrait le", "value": datetime.datetime.now().strftime("%d/%m/%Y %H:%M")},
     ]
     with open(dst, "w", encoding="utf-8") as f:
-        json.dump({"rows": rows, "meta": meta}, f, ensure_ascii=False)
+        json.dump({"rows": rows, "machines": machines(wb), "meta": meta}, f, ensure_ascii=False)
     print(len(rows), "lignes, semaines", rows[0]["semaine"], "→", rows[-1]["semaine"])
 
 
