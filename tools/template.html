@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Charge des îlots de tressage — Garnies / opérateur</title>
+<style>
+:root{
+  --bg:#f4f5f7;--panel:#fff;--fg:#1b2430;--muted:#5d6b7a;--line:#e1e5ea;--grid:#eef1f4;
+  --c1:#1d4f91;--c2:#9db7d9;--ref:#e08a1e;--ok:#1e7d45;--bad:#c0392b;
+  --okbg:#e3f3e8;--badbg:#fbe6e3;--radius:10px;
+  --serif:Georgia,"Times New Roman",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.45}
+.wrap>*{min-width:0}
+.wrap[hidden]{display:none}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 48px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:400;font-size:30px;margin:4px 0 6px}
+.lede{font-size:18px;margin:0;max-width:78ch}
+.lede b{font-variant-numeric:tabular-nums}
+.stamp{font-size:12px;color:var(--muted);text-align:right}
+.toolbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:7px 14px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--c1);color:#fff}
+.tlabel{font-size:12px;color:var(--muted);margin-right:6px}
+select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;min-width:0}
+.k-label{font-size:12px;color:var(--muted)}
+.k-val{font-family:var(--serif);font-size:34px;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.k-sub{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+h2{font-size:17px;font-weight:600;margin:0 0 2px}
+.sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;overflow:visible}
+.chart text{font-size:11.5px;fill:var(--muted);font-family:var(--sans)}
+.chart text.val{fill:var(--fg);font-variant-numeric:tabular-nums}
+.chart text.ref{fill:var(--ref);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px}
+.multiples{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.mini{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 10px;cursor:pointer;transition:border-color .15s}
+.mini:hover{border-color:var(--c2)}
+.mini-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mini-name{font-weight:600}
+.mini-val{font-family:var(--serif);font-size:24px;font-variant-numeric:tabular-nums}
+.mini-sub{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px rgba(20,30,50,.14);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--muted);white-space:nowrap;z-index:10}
+.tip div:first-child{color:var(--fg);font-weight:600}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13.5px}
+th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.hm-good{background:var(--okbg)}td.hm-bad{background:var(--badbg)}
+td.na{color:#b4bcc6}
+tr.total td{font-weight:600;border-top:1px solid var(--line)}
+tr.avg td{color:var(--muted);font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin:0 0 8px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.swl{display:inline-block;width:16px;height:0;border-top:2px dashed var(--ref);margin-right:6px;vertical-align:3px}
+details{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer}
+details p{max-width:90ch}
+footer{font-size:12px;color:var(--muted);text-align:center}
+footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c1);cursor:pointer;text-decoration:underline}
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#lock[hidden]{display:none}
+.lock-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:32px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(20,30,50,.08)}
+.lock-card h1{margin:0}
+.lock-card input[type=password]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.lock-card button{font:inherit;font-weight:600;padding:10px;border:0;border-radius:8px;background:var(--c1);color:#fff;cursor:pointer}
+.lock-remember{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.lock-err{color:var(--bad);font-size:13px;margin:0}
+@media (max-width:640px){h1{font-size:24px}.lede{font-size:16px}.wrap{padding:18px 14px 36px}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:12px}
+  .toolbar{display:none}
+  .card,.mini{break-inside:avoid}
+  .wrap{padding:0;max-width:none}
+  .print-break{break-before:page}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Tresse Métallique J. Forissier · Bureau des méthodes · Îlots de tressage</div>
+    <h1>Charge des îlots — garnies par opérateur</h1>
+    <p class="lede" id="lede">—</p>
+  </div>
+  <div class="stamp">Données jusqu’à la semaine <b id="stamp-sem">—</b><br>Extraites le <span id="stamp-date">—</span><br>Source : <span id="stamp-src">—</span></div>
+</header>
+
+<div class="toolbar">
+  <div><span class="tlabel">Période</span><span class="seg" id="seg-periode"></span></div>
+  <div><span class="tlabel">Îlot (graphes de détail)</span><select id="sel-ilot"></select></div>
+</div>
+
+<div class="kpis">
+  <div class="card"><div class="k-label">Garnies / opérateur · tous îlots · <span class="v-sem"></span></div><div class="k-val" id="k-gpo">—</div><div class="k-sub"><span id="k-var">—</span> vs <span class="v-semp"></span></div></div>
+  <div class="card"><div class="k-label">Moyenne garnies / opérateur · depuis <span class="v-deb"></span></div><div class="k-val" id="k-moy">—</div><div class="k-sub">Meilleure semaine : <span id="k-best">—</span></div></div>
+  <div class="card"><div class="k-label">Garnies réalisées · <span class="v-sem"></span></div><div class="k-val" id="k-gar">—</div><div class="k-sub"><span id="k-gar-var">—</span> vs <span class="v-semp"></span> · <span id="k-postes">—</span> postes</div></div>
+  <div class="card"><div class="k-label">Opérateurs réalisés (cumul jours) · <span class="v-sem"></span></div><div class="k-val" id="k-op">—</div><div class="k-sub">prévus <span id="k-prev">—</span> · écart <span id="k-ecart">—</span></div></div>
+</div>
+
+<section class="card" id="sec-tous">
+  <h2>Tous les îlots — garnies / opérateur par semaine</h2>
+  <p class="sub">Total des garnies ÷ total des opérateurs réalisés. Pointillés : moyenne de la période.</p>
+  <div class="chart" id="ch-tous"></div>
+</section>
+
+<section>
+  <h2>Par îlot — garnies / opérateur</h2>
+  <p class="sub">Chiffre : dernière semaine. Variation vs semaine précédente ; pointillés : moyenne de l’îlot sur la période. Cliquez une carte pour l’afficher dans les graphes de détail.</p>
+  <div class="multiples" id="multiples"></div>
+</section>
+
+<section class="card print-break" id="sec-table">
+  <h2>Tableau garnies / opérateur — îlot × semaine</h2>
+  <p class="sub">Même tableau que l’onglet DASHBOARD. Vert : au-dessus de la moyenne de l’îlot sur la période ; rouge : en dessous (écart de plus de 10 %).</p>
+  <div class="tablewrap"><table id="tbl"></table></div>
+</section>
+
+<div class="grid2">
+  <section class="card" id="sec-comp">
+    <h2>Comparatif des îlots — <span class="v-sem"></span></h2>
+    <p class="sub">Barre : garnies / opérateur de la semaine · trait orange : moyenne de l’îlot sur la période.</p>
+    <div class="chart" id="ch-comp"></div>
+  </section>
+  <section class="card" id="sec-vol">
+    <h2>Garnies et garnies / opérateur — <span class="v-ilot"></span></h2>
+    <div class="legend"><span><i class="sw" style="background:var(--c2)"></i>Garnies réalisées</span><span><i class="sw" style="background:var(--c1)"></i>Garnies / opérateur</span></div>
+    <div class="chart" id="ch-vol"></div>
+  </section>
+</div>
+
+<div class="grid2">
+  <section class="card" id="sec-ops">
+    <h2>Opérateurs prévus vs réalisés — <span class="v-ilot"></span></h2>
+    <div class="legend"><span><i class="sw" style="background:var(--c2)"></i>Prévus</span><span><i class="sw" style="background:var(--c1)"></i>Réalisés</span><span>(cumul des jours)</span></div>
+    <div class="chart" id="ch-ops"></div>
+  </section>
+  <section class="card" id="sec-poste">
+    <h2>Garnies / poste — <span class="v-ilot"></span></h2>
+    <p class="sub">Garnies ÷ nombre de postes ouverts (matin, soir, nuit). Pointillés : moyenne de la période.</p>
+    <div class="chart" id="ch-poste"></div>
+  </section>
+</div>
+
+<details>
+  <summary>Définitions et méthode</summary>
+  <p><b>Garnies / opérateur</b> = garnies réalisées de la semaine (onglet POSTES+GARNIES) ÷ nombre d’opérateurs réalisés en cumul des jours (onglet OPÉRATEURS) — même calcul que l’onglet DASHBOARD. <b>Tous les îlots</b> = total des garnies ÷ total des opérateurs. <b>Moyenne de la période</b> = total des garnies ÷ total des opérateurs sur les semaines affichées (et non la moyenne des ratios). <b>Garnies / poste</b> = garnies ÷ postes ouverts.</p>
+  <p>Les semaines sans opérateur saisi sont exclues. La dernière semaine peut être incomplète si sa saisie est en cours. Les ratios d’un îlot avec très peu d’opérateurs (ex. Federal) varient fortement d’une semaine à l’autre.</p>
+</details>
+<footer>Page générée automatiquement à partir du classeur Excel de calcul de charge. <button type="button" id="logout">Se déconnecter</button></footer>
+</div>
+
+<div id="lock" hidden>
+  <form id="lock-form" class="lock-card" autocomplete="on">
+    <div class="eyebrow">Tresse Métallique J. Forissier · Bureau des méthodes</div>
+    <h1>Charge des îlots</h1>
+    <p class="sub">Page protégée. Saisissez le mot de passe pour afficher le tableau de bord.</p>
+    <input type="text" name="username" value="charge-ilots" autocomplete="username" hidden>
+    <input id="lock-pw" type="password" autocomplete="current-password" placeholder="Mot de passe" required>
+    <label class="lock-remember"><input type="checkbox" id="lock-rem"> Rester connecté sur cet appareil</label>
+    <button type="submit">Ouvrir</button>
+    <p class="lock-err" id="lock-err" hidden>Mot de passe incorrect.</p>
+  </form>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(async () => {
+const RAW = JSON.parse(document.getElementById('data').textContent);
+const KEYNAME = 'charge-ilots-key';
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw, enc) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: b64(enc.salt), iterations: enc.iter}, base, 256);
+  return new Uint8Array(bits);
+}
+async function decrypt(raw, enc) {
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(enc.iv)}, key, b64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+let DATA = RAW;
+if (RAW.enc) {
+  const wrap = document.querySelector('.wrap'), lock = document.getElementById('lock');
+  wrap.hidden = true;
+  const toHex = a => Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+  const fromHex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+  let saved = null; try { saved = localStorage.getItem(KEYNAME) || sessionStorage.getItem(KEYNAME); } catch (e) {}
+  if (saved) { try { DATA = await decrypt(fromHex(saved), RAW.enc); } catch (e) { DATA = null; try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e2) {} } }
+  else DATA = null;
+  if (!DATA) {
+    lock.hidden = false;
+    DATA = await new Promise(resolve => {
+      document.getElementById('lock-form').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const btn = ev.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Ouverture…';
+        try {
+          const raw = await deriveKey(document.getElementById('lock-pw').value, RAW.enc);
+          const d = await decrypt(raw, RAW.enc);
+          try { (document.getElementById('lock-rem').checked ? localStorage : sessionStorage).setItem(KEYNAME, toHex(raw)); } catch (e) {}
+          resolve(d);
+        } catch (e) {
+          document.getElementById('lock-err').hidden = false; btn.disabled = false; btn.textContent = 'Ouvrir';
+        }
+      });
+      document.getElementById('lock-pw').focus();
+    });
+    lock.hidden = true;
+  }
+  wrap.hidden = false;
+}
+const ROWS = DATA.rows;
+const ORDER = ['ELE','AUT','CUB','DIV','SCH','AER','FED','GAI','PBA'];
+const NOMS = {}; ROWS.forEach(r => NOMS[r.ilot] = r.ilot_nom);
+const ILOTS = ORDER.filter(k => ROWS.some(r => r.ilot === k));
+const ALLW = [...new Set(ROWS.map(r => r.semaine))].sort((a,b) => a-b);
+const LASTW = ALLW[ALLW.length-1];
+const PERIODES = [{v:36, t:'Depuis S36'}, {v:ALLW[0], t:'Depuis début ' + (DATA.annee || '')}].filter((p,i,a) => a.findIndex(q=>q.v===p.v)===i);
+const state = {debut: ALLW.includes(36) || ALLW[0] < 36 ? 36 : ALLW[0], ilot: 'TOUS'};
+
+// ---------- format ----------
+const nf1 = new Intl.NumberFormat('fr-FR', {minimumFractionDigits:1, maximumFractionDigits:1});
+const nf0 = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:1});
+const f1 = v => v == null || !isFinite(v) ? '—' : nf1.format(v);
+const fn = v => v == null || !isFinite(v) ? '—' : nf0.format(v);
+const sgn = v => v > 0 ? '+' : v < 0 ? '−' : '±';
+const pct = v => v == null || !isFinite(v) ? '—' : sgn(v) + nf1.format(Math.abs(v)) + ' %';
+const signed = v => v == null ? '—' : sgn(v) + nf0.format(Math.abs(v));
+const $ = s => document.querySelector(s);
+const setAll = (sel, txt) => document.querySelectorAll(sel).forEach(e => e.textContent = txt);
+const tone = (el, v) => { el.classList.toggle('good', v > 0); el.classList.toggle('bad', v < 0); };
+
+// ---------- data helpers ----------
+const series = (ilot, deb = state.debut) => ROWS.filter(r => r.ilot === ilot && r.semaine >= deb && r.garnies_par_op != null).sort((a,b)=>a.semaine-b.semaine);
+const avg = rs => { const g = rs.reduce((s,r)=>s+r.garnies,0), o = rs.reduce((s,r)=>s+r.op_realise,0); return o ? g/o : null; };
+const avgPoste = rs => { const g = rs.reduce((s,r)=>s+r.garnies,0), p = rs.reduce((s,r)=>s+r.postes,0); return p ? g/p : null; };
+const get = (ilot, w) => ROWS.find(r => r.ilot === ilot && r.semaine === w);
+
+// ---------- svg helpers ----------
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function T(parent, x, y, txt, attrs = {}) { const e = S('text', Object.assign({x, y}, attrs), parent); e.textContent = txt; return e; }
+function lin(d0, d1, r0, r1) { const k = d1 === d0 ? 0 : (r1 - r0) / (d1 - d0); const f = v => r0 + (v - d0) * k; f.inv = p => k ? d0 + (p - r0) / k : d0; return f; }
+function niceMax(v) { if (!v) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))); const n = v / e; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * e; }
+function ticks(max, n = 5) { const st = niceMax(max / n); const out = []; for (let v = 0; v <= max + 1e-9; v += st) out.push(+v.toFixed(6)); return out; }
+function tooltip(box) {
+  const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; box.appendChild(t);
+  return { show(lines, x, y) { t.replaceChildren(...lines.map(s => { const d = document.createElement('div'); d.textContent = s; return d; })); t.hidden = false;
+      const w = t.offsetWidth, h = t.offsetHeight; t.style.left = Math.max(0, Math.min(x - w/2, box.clientWidth - w)) + 'px'; const top = y - h - 12; t.style.top = (top < 0 ? y + 14 : top) + 'px'; },
+    hide() { t.hidden = true; } };
+}
+
+// line chart: rows with .semaine and value accessor
+function lineChart(box, rows, acc, o = {}) {
+  box.replaceChildren();
+  if (!rows.length) { box.textContent = 'Pas de données sur la période.'; return; }
+  const W = Math.max(240, box.clientWidth), H = o.h || 280, m = Object.assign({t:24, r:58, b:26, l:34}, o.m || {});
+  const w0 = rows[0].semaine, w1 = rows[rows.length-1].semaine;
+  const x = w0 === w1 ? (() => W/2) : lin(w0, w1, m.l + 8, W - m.r);
+  const vmax = Math.max(...rows.map(acc), o.avg || 0) * 1.15;
+  const ymax = o.mini ? vmax : niceMax(vmax / 5) * Math.ceil(vmax / niceMax(vmax / 5));
+  const y = lin(0, ymax, H - m.b, m.t);
+  const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
+  if (!o.mini) {
+    ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
+    const n = Math.max(1, Math.ceil((w1 - w0 + 1) / Math.max(1, Math.floor((W - m.l - m.r) / 40))));
+    for (let w = w0; w <= w1; w++) if ((w - w0) % n === 0) T(svg, x(w), H - 6, 'S' + w, {'text-anchor': 'middle'});
+  }
+  if (o.avg != null) {
+    S('line', {x1: m.l, x2: W - m.r, y1: y(o.avg), y2: y(o.avg), stroke: 'var(--ref)', 'stroke-dasharray': '5 4', 'stroke-width': 1.5}, svg);
+    if (!o.mini) T(svg, W - m.r + 6, y(o.avg), 'Moy. ' + f1(o.avg), {dy: '0.32em', class: 'ref'});
+  }
+  let d = '', prev = null;
+  rows.forEach(r => { d += (prev != null && r.semaine === prev + 1 ? 'L' : 'M') + x(r.semaine) + ',' + y(acc(r)); prev = r.semaine; });
+  S('path', {d, fill: 'none', stroke: 'var(--c1)', 'stroke-width': o.mini ? 2 : 2.5, 'stroke-linejoin': 'round'}, svg);
+  rows.forEach(r => S('circle', {cx: x(r.semaine), cy: y(acc(r)), r: o.mini ? 2.6 : 4, fill: 'var(--c1)', stroke: '#fff', 'stroke-width': o.mini ? 1 : 2}, svg));
+  if (!o.mini && (W - m.l - m.r) / Math.max(1, w1 - w0 + 1) >= 32) rows.forEach(r => T(svg, x(r.semaine), y(acc(r)) - 10, f1(acc(r)), {'text-anchor': 'middle', class: 'val'}));
+  const tp = tooltip(box);
+  const hl = S('circle', {r: o.mini ? 5 : 8, fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2, opacity: 0}, svg);
+  const hit = S('rect', {x: 0, y: 0, width: W, height: H, fill: 'transparent'}, svg);
+  hit.addEventListener('pointermove', ev => {
+    const px = ev.clientX - svg.getBoundingClientRect().left;
+    const r = rows.reduce((a, b) => Math.abs(x(b.semaine) - px) < Math.abs(x(a.semaine) - px) ? b : a);
+    hl.setAttribute('cx', x(r.semaine)); hl.setAttribute('cy', y(acc(r))); hl.setAttribute('opacity', 1);
+    tp.show(o.tip(r), x(r.semaine), y(acc(r)));
+  });
+  hit.addEventListener('pointerleave', () => { tp.hide(); hl.setAttribute('opacity', 0); });
+}
+
+// grouped/simple bars by week; keys: [{k, color}], optional line overlay (second axis)
+function weekBars(box, rows, keys, o = {}) {
+  box.replaceChildren();
+  if (!rows.length) { box.textContent = 'Pas de données sur la période.'; return; }
+  const W = Math.max(240, box.clientWidth), H = o.h || 260, m = {t: 22, r: o.line ? 38 : 8, b: 26, l: 36};
+  const n = rows.length, band = (W - m.l - m.r) / n, pad = band * 0.22, inner = (band - pad) / keys.length;
+  const vmax = Math.max(...rows.flatMap(r => keys.map(k => r[k.k] || 0))) * 1.12;
+  const st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
+  const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
+  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
+  const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((W - m.l - m.r) / 40))));
+  const tp = tooltip(box);
+  rows.forEach((r, i) => {
+    const x0 = m.l + i * band + pad / 2;
+    keys.forEach((k, j) => { const v = r[k.k] || 0; S('rect', {x: x0 + j * inner, y: y(v), width: Math.max(1, inner - 1), height: y(0) - y(v), rx: 2, fill: k.color}, svg); });
+    if (inner >= 22 && o.valKey) T(svg, x0 + (keys.length - 1) * inner + inner / 2, y(r[o.valKey]) - 5, fn(r[o.valKey]), {'text-anchor': 'middle', class: 'val'});
+    if (i % every === 0) T(svg, m.l + i * band + band / 2, H - 6, 'S' + r.semaine, {'text-anchor': 'middle'});
+  });
+  let ly = null;
+  if (o.line) {
+    const lmax = Math.max(...rows.map(o.line)) * 1.2; ly = lin(0, lmax, H - m.b, m.t);
+    let d = ''; rows.forEach((r, i) => { const cx = m.l + i * band + band / 2; d += (i ? 'L' : 'M') + cx + ',' + ly(o.line(r)); });
+    S('path', {d, fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2.5}, svg);
+    rows.forEach((r, i) => S('circle', {cx: m.l + i * band + band / 2, cy: ly(o.line(r)), r: 3.5, fill: 'var(--c1)', stroke: '#fff', 'stroke-width': 1.5}, svg));
+    ticks(lmax, 4).forEach(v => T(svg, W - m.r + 6, ly(v), f1(v), {dy: '0.32em'}));
+  }
+  rows.forEach((r, i) => {
+    const hit = S('rect', {x: m.l + i * band, y: m.t, width: band, height: H - m.t - m.b, fill: 'transparent'}, svg);
+    hit.addEventListener('pointermove', () => tp.show(o.tip(r), m.l + i * band + band / 2, y(Math.max(...keys.map(k => r[k.k] || 0)))));
+    hit.addEventListener('pointerleave', () => tp.hide());
+  });
+}
+
+// ---------- sections ----------
+function drawHeader() {
+  const s = series('TOUS'); const last = s[s.length-1], prev = s[s.length-2];
+  const moy = avg(s); const best = s.reduce((a,b) => b.garnies_par_op > a.garnies_par_op ? b : a, s[0]);
+  const v = prev ? (last.garnies_par_op / prev.garnies_par_op - 1) * 100 : null;
+  const vg = prev ? (last.garnies / prev.garnies - 1) * 100 : null;
+  setAll('.v-sem', 'S' + last.semaine); setAll('.v-semp', prev ? 'S' + prev.semaine : '—'); setAll('.v-deb', 'S' + state.debut);
+  $('#k-gpo').textContent = f1(last.garnies_par_op);
+  const kv = $('#k-var'); kv.textContent = pct(v); tone(kv, v);
+  $('#k-moy').textContent = f1(moy); $('#k-best').textContent = 'S' + best.semaine + ' (' + f1(best.garnies_par_op) + ')';
+  $('#k-gar').textContent = fn(last.garnies); const kg = $('#k-gar-var'); kg.textContent = pct(vg); tone(kg, vg); $('#k-postes').textContent = fn(last.postes);
+  $('#k-op').textContent = fn(last.op_realise); $('#k-prev').textContent = fn(last.op_prevu); $('#k-ecart').textContent = signed(last.ecart_op);
+  // lede
+  const comp = ILOTS.map(k => { const r = get(k, last.semaine); const sr = series(k); return r && r.garnies_par_op != null ? {k, v: r.garnies_par_op, d: (r.garnies_par_op / avg(sr) - 1) * 100} : null; }).filter(Boolean);
+  const up = comp.filter(c => c.d > 10).sort((a,b)=>b.d-a.d), down = comp.filter(c => c.d < -10).sort((a,b)=>a.d-b.d);
+  const lede = $('#lede'); lede.replaceChildren();
+  const add = (t, b) => { const e = document.createElement(b ? 'b' : 'span'); e.textContent = t; lede.appendChild(e); };
+  add('En '); add('S' + last.semaine, 1); add(', tous îlots confondus : '); add(f1(last.garnies_par_op), 1); add(' garnies par opérateur (');
+  const vb = document.createElement('b'); vb.textContent = pct(v); tone(vb, v); lede.appendChild(vb);
+  add(' vs S' + (prev ? prev.semaine : '—') + ', moyenne ' + f1(moy) + ' depuis S' + state.debut + '). ');
+  if (up.length) add('Au-dessus de leur moyenne : ' + up.map(c => NOMS[c.k] + ' (' + pct(c.d) + ')').join(', ') + '. ');
+  if (down.length) add('En dessous : ' + down.map(c => NOMS[c.k] + ' (' + pct(c.d) + ')').join(', ') + '.');
+}
+
+function tipGpo(r) { return ['S' + r.semaine + ' · ' + r.ilot_nom, f1(r.garnies_par_op) + ' garnies / opérateur', fn(r.garnies) + ' garnies · ' + fn(r.postes) + ' postes', fn(r.op_realise) + ' opérateurs réalisés (prévus ' + fn(r.op_prevu) + ')']; }
+
+function drawTous() { const s = series('TOUS'); lineChart($('#ch-tous'), s, r => r.garnies_par_op, {avg: avg(s), tip: tipGpo, h: 300, label: 'Garnies par opérateur, tous îlots'}); }
+
+function drawMultiples() {
+  const box = $('#multiples'); box.replaceChildren();
+  ILOTS.forEach(k => {
+    const s = series(k); const card = document.createElement('div'); card.className = 'mini'; card.title = 'Afficher ' + NOMS[k] + ' dans les graphes de détail';
+    const last = s[s.length-1], prev = s[s.length-2], moy = avg(s);
+    const v = last && prev ? (last.garnies_par_op / prev.garnies_par_op - 1) * 100 : null;
+    const head = document.createElement('div'); head.className = 'mini-head';
+    const nm = document.createElement('span'); nm.className = 'mini-name'; nm.textContent = NOMS[k];
+    const val = document.createElement('span'); val.className = 'mini-val'; val.textContent = last ? f1(last.garnies_par_op) : '—';
+    head.append(nm, val);
+    const ch = document.createElement('div'); ch.className = 'chart';
+    const sub = document.createElement('div'); sub.className = 'mini-sub';
+    const a = document.createElement('span'); a.textContent = last ? 'S' + last.semaine + ' · ' : ''; const av = document.createElement('b'); av.textContent = pct(v); tone(av, v); a.appendChild(av);
+    const b = document.createElement('span'); b.textContent = 'moy. ' + f1(moy);
+    sub.append(a, b);
+    card.append(head, ch, sub); box.appendChild(card);
+    card.addEventListener('click', () => { state.ilot = k; $('#sel-ilot').value = k; drawDetail(); document.getElementById('sec-vol').scrollIntoView({behavior: 'smooth', block: 'start'}); });
+    lineChart(ch, s, r => r.garnies_par_op, {mini: true, h: 90, avg: moy, m: {t: 8, r: 6, b: 6, l: 6}, tip: tipGpo, label: 'Garnies par opérateur, ' + NOMS[k]});
+  });
+}
+
+function drawTable() {
+  const tbl = $('#tbl'); tbl.replaceChildren();
+  const weeks = ALLW.filter(w => w >= state.debut && get('TOUS', w));
+  const cols = [...ILOTS, 'TOUS'];
+  const thead = tbl.createTHead().insertRow();
+  ['Semaine', ...cols.map(k => k === 'TOUS' ? 'Tous' : NOMS[k])].forEach(t => { const th = document.createElement('th'); th.textContent = t; thead.appendChild(th); });
+  const moys = {}; cols.forEach(k => moys[k] = avg(series(k)));
+  const tb = tbl.createTBody();
+  weeks.forEach(w => {
+    const tr = tb.insertRow(); tr.insertCell().textContent = 'S' + w;
+    cols.forEach(k => { const r = get(k, w); const td = tr.insertCell(); const v = r ? r.garnies_par_op : null;
+      if (v == null) { td.textContent = '—'; td.className = 'na'; return; }
+      td.textContent = f1(v); const d = moys[k] ? v / moys[k] - 1 : 0; if (d > 0.1) td.className = 'hm-good'; else if (d < -0.1) td.className = 'hm-bad';
+      td.title = r.ilot_nom + ' S' + w + ' : ' + fn(r.garnies) + ' garnies / ' + fn(r.op_realise) + ' opérateurs';
+    });
+  });
+  const tr = tb.insertRow(); tr.className = 'avg'; tr.insertCell().textContent = 'Moyenne période';
+  cols.forEach(k => tr.insertCell().textContent = f1(moys[k]));
+}
+
+function drawComp() {
+  const box = $('#ch-comp'); box.replaceChildren();
+  const rows = ILOTS.map(k => { const r = get(k, LASTW); const m = avg(series(k)); return r && r.garnies_par_op != null ? Object.assign({}, r, {moy: m}) : null; }).filter(Boolean).sort((a,b) => b.garnies_par_op - a.garnies_par_op);
+  const W = Math.max(260, box.clientWidth), bh = 32, H = rows.length * bh + 8;
+  const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'Garnies par opérateur par îlot, dernière semaine'}, box);
+  const labels = rows.map((r, i) => T(svg, 0, 4 + i * bh + bh / 2, r.ilot_nom, {dy: '0.32em'}));
+  const lw = Math.max(...labels.map(l => l.getComputedTextLength())) || 90; const l = lw + 12, rr = 46;
+  const x = lin(0, Math.max(...rows.map(r => Math.max(r.garnies_par_op, r.moy || 0))) * 1.05, l, W - rr);
+  const tp = tooltip(box);
+  rows.forEach((r, i) => {
+    const y0 = 4 + i * bh;
+    const sel = state.ilot === 'TOUS' || state.ilot === r.ilot;
+    const bar = S('rect', {x: l, y: y0 + 6, width: Math.max(1, x(r.garnies_par_op) - l), height: bh - 12, rx: 3, fill: 'var(--c1)', opacity: sel ? 1 : 0.35}, svg);
+    if (r.moy != null) S('line', {x1: x(r.moy), x2: x(r.moy), y1: y0 + 2, y2: y0 + bh - 2, stroke: 'var(--ref)', 'stroke-width': 2.5}, svg);
+    T(svg, Math.max(x(r.garnies_par_op), x(r.moy || 0)) + 6, y0 + bh / 2, f1(r.garnies_par_op), {dy: '0.32em', class: 'val'});
+    bar.style.cursor = 'pointer';
+    bar.addEventListener('click', () => { state.ilot = state.ilot === r.ilot ? 'TOUS' : r.ilot; $('#sel-ilot').value = state.ilot; drawDetail(); drawComp(); });
+    bar.addEventListener('pointermove', () => tp.show([r.ilot_nom + ' · S' + r.semaine, f1(r.garnies_par_op) + ' garnies / opérateur', 'Moyenne période : ' + f1(r.moy) + ' (' + pct((r.garnies_par_op / r.moy - 1) * 100) + ')', fn(r.garnies) + ' garnies · ' + fn(r.op_realise) + ' opérateurs'], (l + x(r.garnies_par_op)) / 2, y0 + 4));
+    bar.addEventListener('pointerleave', () => tp.hide());
+  });
+}
+
+function drawDetail() {
+  const k = state.ilot; setAll('.v-ilot', NOMS[k] || k);
+  const s = ROWS.filter(r => r.ilot === k && r.semaine >= state.debut).sort((a,b)=>a.semaine-b.semaine);
+  const sg = s.filter(r => r.garnies_par_op != null);
+  weekBars($('#ch-vol'), sg, [{k: 'garnies', color: 'var(--c2)'}], {line: r => r.garnies_par_op, tip: tipGpo, h: 260, label: 'Garnies et garnies par opérateur'});
+  weekBars($('#ch-ops'), s.filter(r => r.op_prevu || r.op_realise), [{k: 'op_prevu', color: 'var(--c2)'}, {k: 'op_realise', color: 'var(--c1)'}], {valKey: 'op_realise', h: 260, label: 'Opérateurs prévus et réalisés',
+    tip: r => ['S' + r.semaine + ' · ' + r.ilot_nom, 'Prévus : ' + fn(r.op_prevu), 'Réalisés : ' + fn(r.op_realise), 'Écart : ' + signed(r.ecart_op)]});
+  const sp = s.filter(r => r.garnies_par_poste != null);
+  lineChart($('#ch-poste'), sp, r => r.garnies_par_poste, {avg: avgPoste(sp), h: 260, label: 'Garnies par poste',
+    tip: r => ['S' + r.semaine + ' · ' + r.ilot_nom, f1(r.garnies_par_poste) + ' garnies / poste', fn(r.garnies) + ' garnies · ' + fn(r.postes) + ' postes']});
+}
+
+function drawAll() { drawHeader(); drawTous(); drawMultiples(); drawTable(); drawComp(); drawDetail(); }
+
+// ---------- controls ----------
+$('#stamp-sem').textContent = 'S' + LASTW; $('#stamp-date').textContent = DATA.extrait_le || '—'; $('#stamp-src').textContent = DATA.source || '—';
+const seg = $('#seg-periode');
+PERIODES.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.t; b.dataset.v = p.v;
+  b.addEventListener('click', () => { state.debut = p.v; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawAll(); }); seg.appendChild(b); });
+seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.v === state.debut));
+const sel = $('#sel-ilot');
+[['TOUS', 'Tous les îlots'], ...ILOTS.map(k => [k, NOMS[k]])].forEach(([k, n]) => sel.appendChild(new Option(n, k)));
+sel.addEventListener('change', () => { state.ilot = sel.value; drawDetail(); drawComp(); });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+window.addEventListener('beforeprint', drawAll);
+const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;
+lo.addEventListener('click', () => { try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e) {} location.reload(); });
+drawAll();
+})();
+</script>
+</body>
+</html>
