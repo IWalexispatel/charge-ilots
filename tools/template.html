@@ -75,6 +75,8 @@ footer{font-size:12px;color:var(--muted);text-align:center}
 .tab-panel{display:flex;flex-direction:column;gap:22px}
 .tab-panel[hidden]{display:none}
 .k-val-sm{font-size:24px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#mc-sel-wrap[hidden]{display:none}
 .mat-wrap{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
 table.mat{font-size:12.5px;border-collapse:separate;border-spacing:0}
 table.mat th,table.mat td{padding:5px 7px;border-bottom:1px solid var(--grid);text-align:center;min-width:34px}
@@ -222,6 +224,12 @@ footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c
       <div class="chart" id="ch-msem"></div>
     </section>
   </div>
+  <section class="card" id="sec-mcomp">
+    <div class="sec-head"><h2>Comparaison des machines — <span class="mc-nom"></span> · S<span class="m-semnum"></span></h2><label id="mc-sel-wrap"><span class="tlabel">Îlot comparé</span><select id="mc-ilot"></select></label></div>
+    <p class="sub">Barre : garnies de la semaine, par poste (matin · soir · nuit). Trait orange : moyenne par semaine de la machine sur <span id="mc-per">—</span>. L’échelle est la même pour toutes les semaines. Cliquez une machine pour voir son historique.</p>
+    <div class="legend"><span><i class="sw" style="background:var(--pM)"></i>Matin</span><span><i class="sw" style="background:var(--pS)"></i>Soir</span><span><i class="sw" style="background:var(--pN)"></i>Nuit</span><span><i class="swl" style="border-top-style:solid;width:3px;height:12px;border-top:0;border-left:3px solid var(--ref);vertical-align:-2px"></i>Moyenne</span></div>
+    <div class="chart" id="ch-mcomp"></div>
+  </section>
   <section class="card" id="sec-matrice">
     <h2 id="m-titre">—</h2>
     <p class="sub">Nombre de garnies par machine. Plus la case est foncée, plus il y a de garnies. Cliquez une machine pour voir son historique.</p>
@@ -541,7 +549,7 @@ function drawMKpis() {
   const i = MW.indexOf(ms.sem), prevW = i > 0 ? MW[i-1] : null;
   const tot = sum(rs.map(r => sum(vals(r))));
   const prev = prevW != null ? sum(weekRows(prevW).map(r => sum(vals(r)))) : null;
-  setAll('.m-scope', 'S' + ms.sem + ' · ' + scopeTxt()); setAll('.m-ilot-nom', scopeTxt());
+  setAll('.m-scope', 'S' + ms.sem + ' · ' + scopeTxt()); setAll('.m-semnum', ms.sem); setAll('.m-ilot-nom', scopeTxt());
   $('#mk-tot').textContent = fn(tot);
   const v = prev ? (tot / prev - 1) * 100 : null; const e = $('#mk-var'); e.textContent = prevW ? pct(v) + ' (S' + prevW + ' : ' + fn(prev) + ')' : '—'; tone(e, v);
   const act = rs.filter(r => sum(vals(r)) > 0);
@@ -554,12 +562,62 @@ function drawMKpis() {
   $('#mk-rep').textContent = tot ? ['M','S','N'].map(k => Math.round(p[k] / tot * 100) + ' %').join(' · ') : '—';
 }
 
+// échelles fixes : même axe quelle que soit la semaine ou la machine choisie
+const _cache = {};
+function jourMax() {
+  const key = 'j' + ms.ilot; if (_cache[key] != null) return _cache[key];
+  let mx = 0; MW.forEach(w => { const rs = weekRows(w); JOURS.forEach(([j, idx]) => { mx = Math.max(mx, sum(rs.map(r => sum(idx.map(k => +r[2 + k] || 0))))); }); });
+  return _cache[key] = mx;
+}
+function ilotMax(ilot) {
+  const key = 'i' + ilot; if (_cache[key]) return _cache[key];
+  const rs = M.rows.filter(r => M.liste[r[1]].ilot === ilot);
+  const week = Math.max(1, ...rs.map(r => sum(vals(r))));
+  const cum = {}; rs.forEach(r => vals(r).forEach((v, j) => { const k = r[1] + '_' + j; cum[k] = (cum[k] || 0) + (+v || 0); }));
+  return _cache[key] = {week, cren: Math.max(1, ...Object.values(cum))};
+}
+const compIlot = () => ms.ilot !== 'TOUS' ? ms.ilot : (ms.comp || (ms.machine != null ? M.liste[ms.machine].ilot : ILOTS[0]));
+
+function drawComp2() {
+  const g = compIlot(); const box = $('#ch-mcomp'); box.replaceChildren();
+  $('#mc-sel-wrap').hidden = ms.ilot !== 'TOUS'; $('#mc-ilot').value = g;
+  setAll('.mc-nom', NOMS[g]);
+  const upto = MW.filter(w => w <= ms.sem).slice(-12); $('#mc-per').textContent = 'S' + upto[0] + ' à S' + upto[upto.length - 1];
+  const ks = M.liste.map((m, k) => k).filter(k => M.liste[k].ilot === g);
+  const cur = new Map(M.rows.filter(r => r[0] === ms.sem).map(r => [r[1], vals(r)]));
+  const items = ks.map(k => {
+    const a = cur.get(k) || []; const p = {M: 0, S: 0, N: 0}; a.forEach((v, j) => p[POSTE(j)] += +v || 0);
+    const hist = upto.map(w => { const r = M.rows.find(x => x[0] === w && x[1] === k); return r ? sum(vals(r)) : 0; });
+    return {k, p, t: p.M + p.S + p.N, moy: sum(hist) / upto.length};
+  }).filter(d => d.t || d.moy).sort((a, b) => b.t - a.t || b.moy - a.moy);
+  if (!items.length) { box.textContent = 'Aucune garnie sur cette période pour cet îlot.'; return; }
+  const W = Math.max(260, box.clientWidth), bh = 26, m = {t: 22, r: 40, b: 4, l: 0};
+  const H = items.length * bh + m.t + m.b;
+  const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'Comparaison des machines de l’îlot ' + NOMS[g]}, box);
+  const labels = items.map((d, i) => T(svg, 0, m.t + i * bh + bh / 2, M.liste[d.k].machine, {dy: '0.32em'}));
+  m.l = (Math.max(...labels.map(l => l.getComputedTextLength())) || 50) + 12;
+  const xmax = Math.max(ilotMax(g).week, ...items.map(d => d.moy));
+  const st = niceMax(xmax * 1.05 / 5), top = st * Math.ceil(xmax * 1.05 / st), x = lin(0, top, m.l, W - m.r);
+  ticks(top).forEach(v => { S('line', {x1: x(v), x2: x(v), y1: m.t - 4, y2: H - m.b, stroke: '#eef1f4'}, svg); T(svg, x(v), m.t - 10, fn(v), {'text-anchor': 'middle'}); });
+  const tp = tooltip(box);
+  items.forEach((d, i) => {
+    const y0 = m.t + i * bh; let base = 0;
+    ['M','S','N'].forEach(k => { if (!d.p[k]) return; S('rect', {x: x(base), y: y0 + 5, width: x(base + d.p[k]) - x(base), height: bh - 10, fill: PCOL[k], opacity: ms.machine == null || ms.machine === d.k ? 1 : 0.45}, svg); base += d.p[k]; });
+    S('line', {x1: x(d.moy), x2: x(d.moy), y1: y0 + 2, y2: y0 + bh - 2, stroke: 'var(--ref)', 'stroke-width': 2.5}, svg);
+    T(svg, Math.max(x(d.t), x(d.moy)) + 6, y0 + bh / 2, fn(d.t), {dy: '0.32em', class: 'val'});
+    const hit = S('rect', {x: 0, y: y0, width: W, height: bh, fill: 'transparent'}, svg); hit.style.cursor = 'pointer';
+    hit.addEventListener('pointermove', () => tp.show(['Machine ' + M.liste[d.k].machine + ' · S' + ms.sem, fn(d.t) + ' garnies (matin ' + fn(d.p.M) + ' · soir ' + fn(d.p.S) + ' · nuit ' + fn(d.p.N) + ')', 'Moyenne ' + $('#mc-per').textContent + ' : ' + f1(d.moy) + ' / semaine', mInfo(d.k)], x(Math.max(d.t, d.moy)) / 2 + m.l / 2, y0));
+    hit.addEventListener('pointerleave', () => tp.hide());
+    hit.addEventListener('click', () => { ms.machine = d.k; drawComp2(); drawMatrice(); drawFiche(); $('#m-fiche').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
+  });
+}
+
 function drawJours() {
   const box = $('#ch-jours'); box.replaceChildren();
   const rs = weekRows(ms.sem);
   const data = JOURS.map(([j, idx]) => { const o = {j, M: 0, S: 0, N: 0}; rs.forEach(r => idx.forEach(k => o[POSTE(k)] += +r[2 + k] || 0)); o.t = o.M + o.S + o.N; return o; });
   const W = Math.max(260, box.clientWidth), H = 250, m = {t: 22, r: 8, b: 26, l: 34};
-  const vmax = Math.max(1, ...data.map(d => d.t)) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
+  const vmax = Math.max(1, ...data.map(d => d.t), jourMax()) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'Garnies par jour et par poste'}, box);
   ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
   const band = (W - m.l - m.r) / data.length, bw = band * 0.6, tp = tooltip(box);
@@ -579,7 +637,7 @@ function barsSimple(box, items, o) {
   box.replaceChildren();
   if (!items.length) { box.textContent = 'Pas de données.'; return; }
   const W = Math.max(260, box.clientWidth), H = o.h || 230, m = {t: 20, r: 8, b: 26, l: 34};
-  const vmax = Math.max(1, ...items.map(d => d.v)) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
+  const vmax = Math.max(1, o.max || 0, ...items.map(d => d.v)) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
   ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
   const band = (W - m.l - m.r) / items.length, bw = Math.max(2, band * 0.72), tp = tooltip(box);
@@ -650,7 +708,7 @@ function drawMatrice() {
       const arr = cols.map((c, j) => { const v = getV(k, c, rmap); sub[j] += v; grand[j] += v; const c2 = tr.insertCell(); if (dl(c)) c2.className = 'dl'; heatCell(c2, v, max); return v; });
       const t = sum(arr); const ct = tr.insertCell(); ct.className = 'tot'; ct.textContent = fn(t);
       if (ms.vue === 'semaine') { const a = tr.insertCell(); a.className = 'tot'; a.textContent = f1(t / cols.length); }
-      tr.addEventListener('click', () => { ms.machine = k; drawMatrice(); drawFiche(); $('#m-fiche').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
+      tr.addEventListener('click', () => { ms.machine = k; drawComp2(); drawMatrice(); drawFiche(); $('#m-fiche').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
     });
     if (ms.ilot === 'TOUS') { const tr = tb.insertRow(); tr.className = 'sub'; const td = tr.insertCell(); td.className = 'sticky'; td.textContent = 'Total ' + NOMS[g]; addTotals(tr, sub); }
   });
@@ -665,16 +723,16 @@ function drawFiche() {
   $('#mf-titre').textContent = 'Machine ' + m.machine + ' — ' + NOMS[m.ilot];
   const rs = M.rows.filter(r => r[1] === k).sort((a, b) => a[0] - b[0]);
   const tot = sum(rs.map(r => sum(vals(r)))), nw = rs.length;
-  $('#mf-sub').textContent = [mInfo(k), fn(tot) + ' garnies sur ' + nw + ' semaine' + (nw > 1 ? 's' : '') + ' saisie' + (nw > 1 ? 's' : ''), 'moyenne ' + f1(nw ? tot / nw : null) + ' / semaine'].filter(Boolean).join(' · ');
-  barsSimple($('#mf-ch'), rs.map(r => { const v = sum(vals(r)); return {v, label: 'S' + r[0], dim: r[0] !== ms.sem, tip: ['Machine ' + m.machine + ' · S' + r[0], fn(v) + ' garnies']}; }), {h: 220, label: 'Garnies par semaine de la machine'});
+  $('#mf-sub').textContent = [mInfo(k), 'échelles communes à toutes les machines de l’îlot ' + NOMS[m.ilot], fn(tot) + ' garnies sur ' + nw + ' semaine' + (nw > 1 ? 's' : '') + ' saisie' + (nw > 1 ? 's' : ''), 'moyenne ' + f1(nw ? tot / nw : null) + ' / semaine'].filter(Boolean).join(' · ');
+  barsSimple($('#mf-ch'), rs.map(r => { const v = sum(vals(r)); return {v, label: 'S' + r[0], dim: r[0] !== ms.sem, tip: ['Machine ' + m.machine + ' · S' + r[0], fn(v) + ' garnies']}; }), {h: 220, max: ilotMax(m.ilot).week, label: 'Garnies par semaine de la machine'});
   const cr = M.creneaux.map((c, j) => ({v: sum(rs.map(r => +r[2 + j] || 0)), label: c.split(' ')[1], color: PCOL[POSTE(j)], tip: [c, fn(sum(rs.map(r => +r[2 + j] || 0))) + ' garnies (cumul)']}));
   cr.forEach((d, j) => { if (j % 3 === 0 || j === 15) d.label = JOURS.find(x => x[1][0] === j)[0]; else d.label = ''; });
-  barsSimple($('#mf-cr'), cr, {h: 220, lw: 10, label: 'Garnies par créneau'});
+  barsSimple($('#mf-cr'), cr, {h: 220, lw: 10, max: ilotMax(m.ilot).cren, label: 'Garnies par créneau'});
 }
 
 function drawMachines() {
   if ($('#tab-machines').hidden) return;
-  drawMKpis(); drawJours(); drawMSem(); drawMatrice(); drawFiche();
+  drawMKpis(); drawJours(); drawMSem(); drawComp2(); drawMatrice(); drawFiche();
 }
 
 // contrôles de l'onglet
@@ -682,6 +740,8 @@ const msel = $('#m-sem'); [...MW].reverse().forEach(w => msel.appendChild(new Op
 msel.addEventListener('change', () => { ms.sem = +msel.value; drawMachines(); });
 const mil = $('#m-ilot'); [['TOUS', 'Tous les îlots'], ...ILOTS.map(k => [k, NOMS[k]])].forEach(([k, n]) => mil.appendChild(new Option(n, k)));
 mil.addEventListener('change', () => { ms.ilot = mil.value; drawMachines(); });
+const mci = $('#mc-ilot'); ILOTS.forEach(k => mci.appendChild(new Option(NOMS[k], k)));
+mci.addEventListener('change', () => { ms.comp = mci.value; drawComp2(); });
 document.querySelectorAll('#m-vue button').forEach(b => b.addEventListener('click', () => { ms.vue = b.dataset.v; document.querySelectorAll('#m-vue button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawMatrice(); }));
 function showTab(name) {
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
