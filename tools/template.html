@@ -7,146 +7,254 @@
 <title>Charge des îlots de tressage — Garnies / opérateur</title>
 <style>
 :root{
-  --bg:#f4f5f7;--panel:#fff;--fg:#1b2430;--muted:#5d6b7a;--line:#e1e5ea;--grid:#eef1f4;
-  --c1:#1d4f91;--c2:#9db7d9;--ref:#e08a1e;--ok:#1e7d45;--bad:#c0392b;
-  --okbg:#e3f3e8;--badbg:#fbe6e3;--radius:10px;
-  --serif:Georgia,"Times New Roman",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  color-scheme:dark;
+  --bg:oklch(15% 0.035 258);--fg:oklch(96% 0.01 250);--muted:oklch(74% 0.03 250);
+  --glass:oklch(27% 0.045 258 / .55);--glass-strong:oklch(30% 0.045 258 / .88);--edge:oklch(100% 0 0 / .11);
+  --line:oklch(100% 0 0 / .12);--grid:oklch(100% 0 0 / .07);--solid:oklch(21% 0.04 258);--solid2:oklch(25% 0.045 258);
+  --c1:oklch(70% 0.16 48);--c2:oklch(70% 0.12 232);--ref:oklch(88% 0.08 220);
+  --ok:oklch(78% 0.15 155);--bad:oklch(70% 0.17 25);--okbg:oklch(75% 0.15 155 / .16);--badbg:oklch(68% 0.18 25 / .18);
+  --pM:oklch(70% 0.16 48);--pS:oklch(70% 0.12 232);--pN:oklch(52% 0.13 280);
+  --r:26px;--pad:22px;--radius:var(--r);
+  --shadow:0 1px 0 oklch(100% 0 0 / .08) inset,0 20px 44px -20px oklch(5% 0.02 258 / .9);
+  --sans:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--serif:var(--sans);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.45}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.45;min-height:100dvh}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+  radial-gradient(45vw 40vw at 105% 15%,oklch(55% 0.14 235 / .45),transparent 65%),
+  radial-gradient(40vw 35vw at -5% 105%,oklch(60% 0.16 45 / .35),transparent 65%),
+  radial-gradient(60vw 45vw at 70% 115%,oklch(45% 0.12 240 / .45),transparent 65%),
+  radial-gradient(1.2px 1.2px at 20% 30%,oklch(100% 0 0 / .5),transparent 2px),
+  radial-gradient(1px 1px at 70% 20%,oklch(100% 0 0 / .4),transparent 2px),
+  radial-gradient(1px 1px at 40% 80%,oklch(80% 0.1 50 / .6),transparent 2px),var(--bg)}
+.bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(oklch(100% 0 0 / .05) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at 80% 40%,#000,transparent 70%);mask-image:radial-gradient(ellipse at 80% 40%,#000,transparent 70%)}
+.app{display:grid;grid-template-columns:88px minmax(0,1fr);min-height:100dvh}
+.app[hidden]{display:none}
+.wrap{max-width:1320px;width:100%;margin:0 auto;padding:28px 30px 48px;display:flex;flex-direction:column;gap:22px}
 .wrap>*{min-width:0}
-.wrap[hidden]{display:none}
-.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 48px;display:flex;flex-direction:column;gap:22px}
+/* rail */
+.tabs{position:sticky;top:16px;height:calc(100dvh - 32px);margin:16px 0 16px 16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--edge);border-radius:28px;box-shadow:var(--shadow)}
+.brand{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.02em;color:#fff;
+  background:linear-gradient(140deg in oklch,oklch(70% 0.16 48),oklch(45% 0.14 35));margin-bottom:8px;box-shadow:0 0 24px -4px oklch(70% 0.16 48 / .6)}
+.tabs button{width:56px;padding:9px 0 7px;border:0;border-radius:16px;background:transparent;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:10px;font-weight:600;transition:background .2s,color .2s}
+.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tabs button:hover{background:oklch(100% 0 0 / .07);color:var(--fg)}
+.tabs button[aria-selected=true]{background:var(--c1);color:oklch(15% 0.03 258)}
+.tabs .spacer{flex:1}
+/* header */
 header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end}
-.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-h1{font-family:var(--serif);font-weight:400;font-size:30px;margin:4px 0 6px}
-.lede{font-size:18px;margin:0;max-width:78ch}
-.lede b{font-variant-numeric:tabular-nums}
-.stamp{font-size:12px;color:var(--muted);text-align:right}
-.toolbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
-.seg button{border:0;background:transparent;padding:7px 14px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--c1);color:#fff}
-.tlabel{font-size:12px;color:var(--muted);margin-right:6px}
-select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;min-width:0}
-.k-label{font-size:12px;color:var(--muted)}
-.k-val{font-family:var(--serif);font-size:34px;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
-.k-sub{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.good{color:var(--ok)}.bad{color:var(--bad)}
-h2{font-size:17px;font-weight:600;margin:0 0 2px}
+.eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-weight:650;font-size:30px;letter-spacing:-.025em;margin:4px 0 2px}
+.stamp{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:var(--glass-strong);border:1px solid var(--edge);font-size:12.5px;color:var(--muted);backdrop-filter:blur(12px)}
+.pill b{color:var(--fg)}
+.pill.dark{background:var(--c1);color:var(--bg);border-color:transparent}
+/* cards */
+.card,.mini{background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--edge);border-radius:var(--r);padding:var(--pad);box-shadow:var(--shadow);min-width:0}
+h2{font-size:16.5px;font-weight:650;letter-spacing:-.01em;margin:0 0 2px}
 .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:22px}
+.hero-main{position:relative;overflow:hidden;color:#fff;border-radius:var(--r);padding:26px 28px;box-shadow:0 24px 60px -24px oklch(60% 0.17 45 / .55);
+  background:radial-gradient(90% 80% at 100% 0%,oklch(78% 0.13 60 / .45),transparent 55%),radial-gradient(70% 90% at 0% 100%,oklch(30% 0.08 30 / .6),transparent 60%),linear-gradient(135deg in oklch,oklch(66% 0.16 48),oklch(44% 0.14 35));border:1px solid oklch(100% 0 0 / .18)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.hero .tag{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;background:oklch(100% 0 0 / .2);border:1px solid oklch(100% 0 0 / .3);font-size:12px;font-weight:600}
+.hero h2{font-size:34px;line-height:1.1;font-weight:650;letter-spacing:-.03em;margin:14px 0 8px}
+.hero h2 em{font-style:italic;font-weight:500}
+.lede{font-size:15px;margin:0;max-width:62ch;color:oklch(100% 0 0 / .9)}
+.lede b{font-variant-numeric:tabular-nums;color:#fff}
+.hero .good,.hero .bad{color:#fff;background:oklch(100% 0 0 / .22);padding:0 6px;border-radius:6px}
+.hstats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.hstat{padding:10px 14px;border-radius:calc(var(--r) - 12px);background:oklch(100% 0 0 / .16);border:1px solid oklch(100% 0 0 / .25);min-width:110px}
+.hstat b{display:block;font-size:22px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hstat span{font-size:12px;color:oklch(100% 0 0 / .85)}
+.hero-main{display:flex;flex-direction:column}
+.h-area-wrap{flex:1;display:flex;flex-direction:column;margin-top:18px;min-height:130px}
+.h-area-lab{font-size:12px;color:oklch(100% 0 0 / .8);margin-bottom:4px}
+.h-area{flex:1;position:relative;min-height:110px}
+.h-area svg{position:absolute;inset:0;overflow:visible}
+.h-area text{font-size:11px;fill:oklch(100% 0 0 / .85);font-family:var(--sans)}
+.wk-list li{padding:7px 12px!important}
+.ring{width:150px;height:150px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rv{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .rv b{display:block;font-size:30px;font-weight:650;letter-spacing:-.03em}
+.ring .rv span{display:block;font-size:10.5px;color:oklch(100% 0 0 / .85);line-height:1.25;max-width:84px;margin:2px auto 0}
+.weekcard{display:flex;flex-direction:column;gap:14px}
+.wk-top{display:flex;gap:14px;align-items:center}
+.wk-num{width:64px;height:64px;border-radius:calc(var(--r) - 8px);display:grid;place-items:center;font-size:30px;font-weight:700;letter-spacing:-.03em;color:#fff;background:linear-gradient(140deg in oklch,oklch(70% 0.16 48),oklch(45% 0.14 35));box-shadow:0 0 30px -6px oklch(70% 0.16 48 / .55)}
+.wk-title{font-weight:650}
+.wk-dates{font-size:13px;color:var(--muted)}
+.wk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.wk-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:calc(var(--r) - 12px);background:oklch(100% 0 0 / .05);border:1px solid var(--edge);font-size:13.5px}
+.wk-list .lab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;background:oklch(100% 0 0 / .08);color:var(--muted)}
+.chip.good{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}
+/* controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.seg{display:inline-flex;padding:4px;gap:2px;border-radius:14px;background:var(--glass-strong);border:1px solid var(--edge);backdrop-filter:blur(12px)}
+.seg button{border:0;background:transparent;padding:6px 13px;border-radius:10px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--c1);color:oklch(15% 0.03 258);font-weight:600}
+.tlabel{font-size:12px;color:var(--muted);margin-right:6px}
+select{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--glass-strong);color:var(--fg)}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.k-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.k-label{font-size:12.5px;color:var(--muted)}
+.k-val{font-size:34px;font-weight:650;letter-spacing:-.03em;line-height:1.1;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.k-val-sm{font-size:24px}
+.k-sub{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.spark{height:34px;margin-top:10px}
+.spark svg{display:block;overflow:visible}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+/* charts */
 .chart{position:relative;width:100%}
 .chart svg{display:block;overflow:visible}
 .chart text{font-size:11.5px;fill:var(--muted);font-family:var(--sans)}
-.chart text.val{fill:var(--fg);font-variant-numeric:tabular-nums}
-.chart text.ref{fill:var(--ref);font-weight:600}
+.chart text.val{fill:var(--fg);font-variant-numeric:tabular-nums;font-weight:600}
+.chart text.ref{fill:var(--ref);font-weight:650}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px}
-.multiples{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.mini{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 10px;cursor:pointer;transition:border-color .15s}
-.mini:hover{border-color:var(--c2)}
+.multiples{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mini{padding:16px 18px 12px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.mini:hover{transform:translateY(-2px);border-color:oklch(70% 0.16 48 / .5)}
 .mini-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.mini-name{font-weight:600}
-.mini-val{font-family:var(--serif);font-size:24px;font-variant-numeric:tabular-nums}
+.mini-name{font-weight:650}
+.mini-val{font-size:24px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .mini-sub{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
-.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px rgba(20,30,50,.14);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--muted);white-space:nowrap;z-index:10}
-.tip div:first-child{color:var(--fg);font-weight:600}
-.tablewrap{overflow-x:auto}
+.tip{position:absolute;pointer-events:none;background:var(--glass-strong);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);box-shadow:0 14px 34px -10px oklch(5% 0.02 258 / .8);border-radius:14px;padding:8px 12px;font-size:12px;color:var(--muted);white-space:nowrap;z-index:10}
+.tip div:first-child{color:var(--fg);font-weight:650}
+/* tables */
+.tablewrap{overflow-x:auto;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:24px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13.5px}
-th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-td.hm-good{background:var(--okbg)}td.hm-bad{background:var(--badbg)}
-td.na{color:#b4bcc6}
+td.hm-good{background:var(--okbg);color:var(--ok);font-weight:600}td.hm-bad{background:var(--badbg);color:var(--bad);font-weight:600}
+td.na{color:oklch(55% 0.02 250)}
 tr.total td{font-weight:600;border-top:1px solid var(--line)}
 tr.avg td{color:var(--muted);font-style:italic}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin:0 0 8px}
-.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .swl{display:inline-block;width:16px;height:0;border-top:2px dashed var(--ref);margin-right:6px;vertical-align:3px}
 details{font-size:13px;color:var(--muted)}
 details summary{cursor:pointer}
 details p{max-width:90ch}
 footer{font-size:12px;color:var(--muted);text-align:center}
-:root{--pM:#1d4f91;--pS:#5b8fd1;--pN:#2b2f6b}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tabs button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer;margin-bottom:-1px}
-.tabs button[aria-selected=true]{color:var(--c1);border-bottom-color:var(--c1)}
 .tab-panel{display:flex;flex-direction:column;gap:22px}
 .tab-panel[hidden]{display:none}
-.k-val-sm{font-size:24px}
+@media (prefers-reduced-motion:no-preference){
+  .tab-panel.enter{animation:swap .38s cubic-bezier(.2,.7,.2,1)}
+  @keyframes swap{from{opacity:0;filter:blur(8px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+}
 .sec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #mc-sel-wrap[hidden]{display:none}
-.mat-wrap{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.mat-wrap{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:calc(var(--r) - var(--pad) + 6px);background:var(--solid)}
 table.mat{font-size:12.5px;border-collapse:separate;border-spacing:0}
-table.mat th,table.mat td{padding:5px 7px;border-bottom:1px solid var(--grid);text-align:center;min-width:34px}
-table.mat thead th{position:sticky;top:0;background:var(--panel);z-index:2}
-table.mat thead tr:nth-child(2) th{top:28px}
-table.mat th.day{border-left:1px solid var(--line)}
-table.mat td.dl{border-left:1px solid var(--line)}
-table.mat .sticky{position:sticky;left:0;background:var(--panel);z-index:1;text-align:left;white-space:nowrap}
+table.mat th,table.mat td{padding:6px 7px;border-bottom:1px solid var(--grid);text-align:center;min-width:34px}
+table.mat thead th{position:sticky;top:0;background:var(--solid2);z-index:2}
+table.mat thead tr:nth-child(2) th{top:30px}
+table.mat th.day,table.mat td.dl{border-left:1px solid var(--line)}
+table.mat .sticky{position:sticky;left:0;background:var(--solid);z-index:1;text-align:left;white-space:nowrap}
 table.mat thead .sticky{z-index:3}
-table.mat td.tot,table.mat th.tot{font-weight:600;border-left:2px solid var(--line)}
-table.mat tr.grp td{background:#f0f3f7;font-weight:600;text-align:left}
-table.mat tr.grp td.sticky{background:#f0f3f7}
-table.mat tr.sub td{font-weight:600;background:#f7f9fb}
-table.mat tr.sub td.sticky{background:#f7f9fb}
+table.mat td.tot,table.mat th.tot{font-weight:650;border-left:2px solid var(--line)}
+table.mat tr.grp td,table.mat tr.grp td.sticky{background:oklch(30% 0.05 258);font-weight:650;text-align:left;color:var(--c1)}
+table.mat tr.sub td,table.mat tr.sub td.sticky{font-weight:650;background:var(--solid2)}
 table.mat tr.mrow{cursor:pointer}
-table.mat tr.mrow:hover td.sticky{color:var(--c1);text-decoration:underline}
+table.mat tr.mrow:hover td.sticky{color:var(--c1)}
 table.mat tr.sel td.sticky{color:var(--c1);font-weight:700}
-table.mat td.z{color:#c3cad3}
+table.mat td.z{color:transparent}
 table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
-footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c1);cursor:pointer;text-decoration:underline}
-#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+/* lock */
+#lock{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
 #lock[hidden]{display:none}
-.lock-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:32px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(20,30,50,.08)}
+.lock-card{background:var(--glass);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);border:1px solid var(--edge);border-radius:var(--r);padding:32px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
 .lock-card h1{margin:0}
-.lock-card input[type=password]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
-.lock-card button{font:inherit;font-weight:600;padding:10px;border:0;border-radius:8px;background:var(--c1);color:#fff;cursor:pointer}
+.lock-card input[type=password]{font:inherit;padding:11px 14px;border:1px solid var(--edge);border-radius:14px;background:var(--solid);color:var(--fg)}
+.lock-card button{font:inherit;font-weight:650;padding:11px;border:0;border-radius:14px;background:var(--c1);color:oklch(15% 0.03 258);cursor:pointer}
 .lock-remember{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .lock-err{color:var(--bad);font-size:13px;margin:0}
-@media (max-width:640px){h1{font-size:24px}.lede{font-size:16px}.wrap{padding:18px 14px 36px}}
+@media (max-width:980px){.hero{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .eyebrow{white-space:normal}
+  .tabs{position:fixed;top:auto;bottom:12px;left:12px;right:12px;height:auto;margin:0;flex-direction:row;justify-content:space-around;padding:8px;z-index:30;border-radius:24px}
+  .tabs button{border-radius:16px}
+  .brand,.tabs .spacer{display:none}
+  .wrap{padding:18px 14px 110px}
+  h1{font-size:24px}.hero h2{font-size:26px}
+  .hero-grid{grid-template-columns:1fr}.ring{width:130px;height:130px}.ring .rv b{font-size:24px}.ring .rv span{font-size:9.5px;max-width:72px}
+}
 @media print{
+  .bg,.tabs,.toolbar{display:none}
+  .app{display:block}
   .tab-panel[hidden]{display:flex!important}
-  .tabs{display:none}
   #tab-machines{break-before:page}
   .mat-wrap{max-height:none;overflow:visible}
   @page{size:A4 landscape;margin:10mm}
+  :root{color-scheme:light;--bg:#fff;--fg:#1b2430;--muted:#5d6b7a;--line:#dde2e8;--grid:#eef1f4;--solid:#fff;--solid2:#f4f6f8;--ref:#333;--glass:#fff;--glass-strong:#fff;--edge:#ddd}
   body{background:#fff;font-size:12px}
-  .toolbar{display:none}
-  .card,.mini{break-inside:avoid}
+  .card,.mini{break-inside:avoid;backdrop-filter:none;background:#fff;box-shadow:none;border-color:#ddd}
   .wrap{padding:0;max-width:none}
   .print-break{break-before:page}
+  .tablewrap{mask-image:none;-webkit-mask-image:none}
 }
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
+<div class="app">
+<nav class="tabs" role="tablist" aria-label="Onglets">
+  <div class="brand" aria-hidden="true">IW</div>
+  <button type="button" role="tab" data-tab="synthese" aria-selected="true" title="Synthèse garnies / opérateur"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/></svg>Synthèse</button>
+  <button type="button" role="tab" data-tab="machines" aria-selected="false" title="Détail par machine"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>Machines</button>
+  <div class="spacer"></div>
+  <button type="button" id="logout" title="Se déconnecter"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Quitter</button>
+</nav>
 <div class="wrap">
 <header>
   <div>
-    <div class="eyebrow">Tresse Métallique J. Forissier · Bureau des méthodes · Îlots de tressage</div>
-    <h1>Charge des îlots — garnies par opérateur</h1>
+    <div class="eyebrow">International Wire Europe · Tresse Métallique J. Forissier · Bureau des méthodes</div>
+    <h1>Charge des îlots de tressage</h1>
   </div>
-  <div class="stamp">Données jusqu’à la semaine <b id="stamp-sem">—</b><br>Extraites le <span id="stamp-date">—</span><br>Source : <span id="stamp-src">—</span></div>
+  <div class="stamp"><span class="pill">Données jusqu’à <b id="stamp-sem">—</b></span><span class="pill">Extraites le <span id="stamp-date">—</span></span><span class="pill" title="Classeur source">Source : <span id="stamp-src">—</span></span></div>
 </header>
 
-<nav class="tabs" role="tablist">
-  <button type="button" role="tab" data-tab="synthese" aria-selected="true">Synthèse garnies / opérateur</button>
-  <button type="button" role="tab" data-tab="machines" aria-selected="false">Détail par machine</button>
-</nav>
-
 <div class="tab-panel" id="tab-synthese">
-<p class="lede" id="lede">—</p>
+<div class="hero">
+  <section class="hero-main">
+    <div class="hero-grid">
+      <div>
+        <span class="tag">Semaine <span class="v-sem"></span> · tous îlots</span>
+        <h2><span id="h-gpo">—</span> garnies <em>par opérateur</em></h2>
+        <p class="lede" id="lede">—</p>
+        <div class="hstats">
+          <div class="hstat"><b id="h-gar">—</b><span>garnies réalisées</span></div>
+          <div class="hstat"><b id="h-op">—</b><span>opérateurs réalisés</span></div>
+          <div class="hstat"><b id="h-postes">—</b><span>postes ouverts</span></div>
+        </div>
+      </div>
+      <div class="ring" id="h-ring" title="Opérateurs réalisés ÷ opérateurs prévus"></div>
+    </div>
+    <div class="h-area-wrap"><div class="h-area-lab">Garnies / opérateur, tous îlots, depuis <span class="v-deb"></span></div><div class="h-area" id="h-area"></div></div>
+  </section>
+  <section class="card weekcard">
+    <div class="wk-top"><div class="wk-num" id="w-num">—</div><div><div class="wk-title">Semaine en cours d’analyse</div><div class="wk-dates" id="w-dates">—</div></div></div>
+    <div class="lab k-label">Îlots vs leur moyenne de la période</div>
+    <ul class="wk-list" id="w-list"></ul>
+  </section>
+</div>
 <div class="toolbar">
   <div><span class="tlabel">Période</span><span class="seg" id="seg-periode"></span></div>
   <div><span class="tlabel">Îlot (graphes de détail)</span><select id="sel-ilot"></select></div>
 </div>
 
 <div class="kpis">
-  <div class="card"><div class="k-label">Garnies / opérateur · tous îlots · <span class="v-sem"></span></div><div class="k-val" id="k-gpo">—</div><div class="k-sub"><span id="k-var">—</span> vs <span class="v-semp"></span></div></div>
-  <div class="card"><div class="k-label">Moyenne garnies / opérateur · depuis <span class="v-deb"></span></div><div class="k-val" id="k-moy">—</div><div class="k-sub">Meilleure semaine : <span id="k-best">—</span></div></div>
-  <div class="card"><div class="k-label">Garnies réalisées · <span class="v-sem"></span></div><div class="k-val" id="k-gar">—</div><div class="k-sub"><span id="k-gar-var">—</span> vs <span class="v-semp"></span> · <span id="k-postes">—</span> postes</div></div>
-  <div class="card"><div class="k-label">Opérateurs réalisés (cumul jours) · <span class="v-sem"></span></div><div class="k-val" id="k-op">—</div><div class="k-sub">prévus <span id="k-prev">—</span> · écart <span id="k-ecart">—</span></div></div>
+  <div class="card"><div class="k-label">Garnies / opérateur · tous îlots · <span class="v-sem"></span></div><div class="k-val" id="k-gpo">—</div><div class="k-sub"><span id="k-var">—</span> vs <span class="v-semp"></span></div><div class="spark" id="sp-gpo"></div></div>
+  <div class="card"><div class="k-label">Moyenne garnies / opérateur · depuis <span class="v-deb"></span></div><div class="k-val" id="k-moy">—</div><div class="k-sub">Meilleure semaine : <span id="k-best">—</span></div><div class="spark" id="sp-moy"></div></div>
+  <div class="card"><div class="k-label">Garnies réalisées · <span class="v-sem"></span></div><div class="k-val" id="k-gar">—</div><div class="k-sub"><span id="k-gar-var">—</span> vs <span class="v-semp"></span> · <span id="k-postes">—</span> postes</div><div class="spark" id="sp-gar"></div></div>
+  <div class="card"><div class="k-label">Opérateurs réalisés (cumul jours) · <span class="v-sem"></span></div><div class="k-val" id="k-op">—</div><div class="k-sub">prévus <span id="k-prev">—</span> · écart <span id="k-ecart">—</span></div><div class="spark" id="sp-op"></div></div>
 </div>
 
 <section class="card" id="sec-tous">
@@ -170,7 +278,7 @@ footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c
 <div class="grid2">
   <section class="card" id="sec-comp">
     <h2>Comparatif des îlots — <span class="v-sem"></span></h2>
-    <p class="sub">Barre : garnies / opérateur de la semaine · trait orange : moyenne de l’îlot sur la période.</p>
+    <p class="sub">Barre : garnies / opérateur de la semaine · trait clair : moyenne de l’îlot sur la période.</p>
     <div class="chart" id="ch-comp"></div>
   </section>
   <section class="card" id="sec-vol">
@@ -226,7 +334,7 @@ footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c
   </div>
   <section class="card" id="sec-mcomp">
     <div class="sec-head"><h2>Comparaison des machines — <span class="mc-nom"></span> · S<span class="m-semnum"></span></h2><label id="mc-sel-wrap"><span class="tlabel">Îlot comparé</span><select id="mc-ilot"></select></label></div>
-    <p class="sub">Barre : garnies de la semaine, par poste (matin · soir · nuit). Trait orange : moyenne par semaine de la machine sur <span id="mc-per">—</span>. L’échelle est la même pour toutes les semaines. Cliquez une machine pour voir son historique.</p>
+    <p class="sub">Barre : garnies de la semaine, par poste (matin · soir · nuit). Trait clair : moyenne par semaine de la machine sur <span id="mc-per">—</span>. L’échelle est la même pour toutes les semaines. Cliquez une machine pour voir son historique.</p>
     <div class="legend"><span><i class="sw" style="background:var(--pM)"></i>Matin</span><span><i class="sw" style="background:var(--pS)"></i>Soir</span><span><i class="sw" style="background:var(--pN)"></i>Nuit</span><span><i class="swl" style="border-top-style:solid;width:3px;height:12px;border-top:0;border-left:3px solid var(--ref);vertical-align:-2px"></i>Moyenne</span></div>
     <div class="chart" id="ch-mcomp"></div>
   </section>
@@ -244,12 +352,13 @@ footer button{font:inherit;font-size:12px;background:none;border:0;color:var(--c
     </div>
   </section>
 </div>
-<footer>Page générée automatiquement à partir du classeur Excel de calcul de charge. <button type="button" id="logout">Se déconnecter</button></footer>
+<footer>Page générée automatiquement à partir du classeur Excel de calcul de charge.</footer>
+</div>
 </div>
 
 <div id="lock" hidden>
   <form id="lock-form" class="lock-card" autocomplete="on">
-    <div class="eyebrow">Tresse Métallique J. Forissier · Bureau des méthodes</div>
+    <div class="eyebrow">International Wire Europe · Tresse Métallique J. Forissier · Bureau des méthodes</div>
     <h1>Charge des îlots</h1>
     <p class="sub">Page protégée. Saisissez le mot de passe pour afficher le tableau de bord.</p>
     <input type="text" name="username" value="charge-ilots" autocomplete="username" hidden>
@@ -277,7 +386,7 @@ async function decrypt(raw, enc) {
 }
 let DATA = RAW;
 if (RAW.enc) {
-  const wrap = document.querySelector('.wrap'), lock = document.getElementById('lock');
+  const wrap = document.querySelector('.app'), lock = document.getElementById('lock');
   wrap.hidden = true;
   const toHex = a => Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
   const fromHex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
@@ -358,7 +467,7 @@ function lineChart(box, rows, acc, o = {}) {
   const y = lin(0, ymax, H - m.b, m.t);
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
   if (!o.mini) {
-    ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
+    ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
     const n = Math.max(1, Math.ceil((w1 - w0 + 1) / Math.max(1, Math.floor((W - m.l - m.r) / 40))));
     for (let w = w0; w <= w1; w++) if ((w - w0) % n === 0) T(svg, x(w), H - 6, 'S' + w, {'text-anchor': 'middle'});
   }
@@ -369,7 +478,7 @@ function lineChart(box, rows, acc, o = {}) {
   let d = '', prev = null;
   rows.forEach(r => { d += (prev != null && r.semaine === prev + 1 ? 'L' : 'M') + x(r.semaine) + ',' + y(acc(r)); prev = r.semaine; });
   S('path', {d, fill: 'none', stroke: 'var(--c1)', 'stroke-width': o.mini ? 2 : 2.5, 'stroke-linejoin': 'round'}, svg);
-  rows.forEach(r => S('circle', {cx: x(r.semaine), cy: y(acc(r)), r: o.mini ? 2.6 : 4, fill: 'var(--c1)', stroke: '#fff', 'stroke-width': o.mini ? 1 : 2}, svg));
+  rows.forEach(r => S('circle', {cx: x(r.semaine), cy: y(acc(r)), r: o.mini ? 2.6 : 4, fill: 'var(--c1)', stroke: 'var(--bg)', 'stroke-width': o.mini ? 1 : 2}, svg));
   if (!o.mini && (W - m.l - m.r) / Math.max(1, w1 - w0 + 1) >= 32) rows.forEach(r => T(svg, x(r.semaine), y(acc(r)) - 10, f1(acc(r)), {'text-anchor': 'middle', class: 'val'}));
   const tp = tooltip(box);
   const hl = S('circle', {r: o.mini ? 5 : 8, fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2, opacity: 0}, svg);
@@ -392,7 +501,7 @@ function weekBars(box, rows, keys, o = {}) {
   const vmax = Math.max(...rows.flatMap(r => keys.map(k => r[k.k] || 0))) * 1.12;
   const st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
-  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
+  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
   const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((W - m.l - m.r) / 40))));
   const tp = tooltip(box);
   rows.forEach((r, i) => {
@@ -406,7 +515,7 @@ function weekBars(box, rows, keys, o = {}) {
     const lmax = Math.max(...rows.map(o.line)) * 1.2; ly = lin(0, lmax, H - m.b, m.t);
     let d = ''; rows.forEach((r, i) => { const cx = m.l + i * band + band / 2; d += (i ? 'L' : 'M') + cx + ',' + ly(o.line(r)); });
     S('path', {d, fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2.5}, svg);
-    rows.forEach((r, i) => S('circle', {cx: m.l + i * band + band / 2, cy: ly(o.line(r)), r: 3.5, fill: 'var(--c1)', stroke: '#fff', 'stroke-width': 1.5}, svg));
+    rows.forEach((r, i) => S('circle', {cx: m.l + i * band + band / 2, cy: ly(o.line(r)), r: 3.5, fill: 'var(--c1)', stroke: 'var(--bg)', 'stroke-width': 1.5}, svg));
     ticks(lmax, 4).forEach(v => T(svg, W - m.r + 6, ly(v), f1(v), {dy: '0.32em'}));
   }
   rows.forEach((r, i) => {
@@ -438,6 +547,51 @@ function drawHeader() {
   add(' vs S' + (prev ? prev.semaine : '—') + ', moyenne ' + f1(moy) + ' depuis S' + state.debut + '). ');
   if (up.length) add('Au-dessus de leur moyenne : ' + up.map(c => NOMS[c.k] + ' (' + pct(c.d) + ')').join(', ') + '. ');
   if (down.length) add('En dessous : ' + down.map(c => NOMS[c.k] + ' (' + pct(c.d) + ')').join(', ') + '.');
+  // hero
+  $('#h-gpo').textContent = f1(last.garnies_par_op);
+  $('#h-gar').textContent = fn(last.garnies); $('#h-op').textContent = fn(last.op_realise); $('#h-postes').textContent = fn(last.postes);
+  const pres = last.op_prevu ? last.op_realise / last.op_prevu * 100 : null;
+  const ring = $('#h-ring'); ring.replaceChildren();
+  const R = 52, C = 2 * Math.PI * R; const sv = S('svg', {viewBox: '0 0 120 120'}, ring);
+  S('circle', {cx: 60, cy: 60, r: R, fill: 'none', stroke: 'oklch(100% 0 0 / .22)', 'stroke-width': 10}, sv);
+  S('circle', {cx: 60, cy: 60, r: R, fill: 'none', stroke: '#fff', 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-dasharray': C, 'stroke-dashoffset': C * (1 - Math.min(1, (pres || 0) / 100))}, sv);
+  const rv = document.createElement('div'); rv.className = 'rv'; const rb = document.createElement('div'); const b1 = document.createElement('b'); b1.textContent = pres == null ? '—' : Math.round(pres) + ' %';
+  const sp = document.createElement('span'); sp.textContent = 'opérateurs réalisés / prévus'; rb.append(b1, sp); rv.appendChild(rb); ring.appendChild(rv);
+  // aire tendance dans le bandeau
+  const ha = $('#h-area'); ha.replaceChildren();
+  requestAnimationFrame(() => { ha.replaceChildren(); if (s.length > 1) { const W = Math.max(200, ha.clientWidth), H = Math.max(110, ha.clientHeight), xa = lin(s[0].semaine, s[s.length-1].semaine, 14, W - 14);
+    const vmx = Math.max(...s.map(r => r.garnies_par_op)) * 1.1, ya = lin(0, vmx, H - 18, 14);
+    const sva = S('svg', {width: W, height: H, 'aria-label': 'Évolution des garnies par opérateur', role: 'img'}, ha);
+    const dfs = S('defs', {}, sva); const lg2 = S('linearGradient', {id: 'hgrad', x1: 0, x2: 0, y1: 0, y2: 1}, dfs);
+    S('stop', {offset: '0%', 'stop-color': '#fff', 'stop-opacity': .35}, lg2); S('stop', {offset: '100%', 'stop-color': '#fff', 'stop-opacity': 0}, lg2);
+    const pp = s.map(r => xa(r.semaine) + ',' + ya(r.garnies_par_op)).join(' L');
+    S('path', {d: 'M' + pp + ' L' + xa(s[s.length-1].semaine) + ',' + (H - 18) + ' L' + xa(s[0].semaine) + ',' + (H - 18) + 'Z', fill: 'url(#hgrad)'}, sva);
+    S('path', {d: 'M' + pp, fill: 'none', stroke: '#fff', 'stroke-width': 2.5, 'stroke-linejoin': 'round'}, sva);
+    const every = Math.max(1, Math.ceil(s.length / Math.max(1, Math.floor(W / 46))));
+    s.forEach((r, i) => { S('circle', {cx: xa(r.semaine), cy: ya(r.garnies_par_op), r: i === s.length - 1 ? 4.5 : 2.5, fill: '#fff'}, sva);
+      if (i % every === 0 || i === s.length - 1) { T(sva, xa(r.semaine), H - 2, 'S' + r.semaine, {'text-anchor': 'middle'}); T(sva, xa(r.semaine), ya(r.garnies_par_op) - 9, f1(r.garnies_par_op), {'text-anchor': 'middle', style: 'font-weight:600'}); } });
+  } });
+  // carte semaine
+  $('#w-num').textContent = last.semaine;
+  const mon = new Date(Date.UTC(DATA.annee || 2026, 0, 4)); mon.setUTCDate(mon.getUTCDate() - ((mon.getUTCDay() + 6) % 7) + (last.semaine - 1) * 7);
+  const sat = new Date(mon); sat.setUTCDate(mon.getUTCDate() + 5);
+  const df = new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'long', timeZone: 'UTC'});
+  $('#w-dates').textContent = 'Du lundi ' + df.format(mon) + ' au samedi ' + df.format(sat) + ' ' + sat.getUTCFullYear();
+  const wl = $('#w-list'); wl.replaceChildren();
+  [...comp].sort((a, b) => b.d - a.d).forEach(c => { const li = document.createElement('li'); const n = document.createElement('span'); n.textContent = NOMS[c.k] + ' · ' + f1(c.v);
+    const ch = document.createElement('span'); ch.className = 'chip ' + (c.d > 2 ? 'good' : c.d < -2 ? 'bad' : ''); ch.textContent = pct(c.d); li.append(n, ch); wl.appendChild(li); });
+  // sparklines
+  const spark = (id, rows, acc) => { const box = $('#' + id); box.replaceChildren(); if (rows.length < 2) return;
+    const W = Math.max(120, box.clientWidth), H = 34, xs = lin(0, rows.length - 1, 2, W - 2), mx = Math.max(...rows.map(acc)), mn = Math.min(...rows.map(acc)), ys = lin(mn, mx === mn ? mn + 1 : mx, H - 3, 3);
+    const svg = S('svg', {width: W, height: H, 'aria-hidden': 'true'}, box); const pts = rows.map((r, i) => xs(i) + ',' + ys(acc(r))).join(' L');
+    const gid = 'g' + id; const defs = S('defs', {}, svg); const lg = S('linearGradient', {id: gid, x1: 0, x2: 0, y1: 0, y2: 1}, defs);
+    S('stop', {offset: '0%', 'stop-color': 'var(--c1)', 'stop-opacity': .35}, lg); S('stop', {offset: '100%', 'stop-color': 'var(--c1)', 'stop-opacity': 0}, lg);
+    S('path', {d: 'M' + pts + ' L' + xs(rows.length - 1) + ',' + H + ' L' + xs(0) + ',' + H + 'Z', fill: 'url(#' + gid + ')'}, svg);
+    S('path', {d: 'M' + pts, fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg);
+    S('circle', {cx: xs(rows.length - 1), cy: ys(acc(rows[rows.length - 1])), r: 3, fill: 'var(--c1)'}, svg); };
+  spark('sp-gpo', s, r => r.garnies_par_op);
+  const cum = []; let cg = 0, co = 0; s.forEach(r => { cg += r.garnies; co += r.op_realise; cum.push({v: cg / co}); });
+  spark('sp-moy', cum, r => r.v); spark('sp-gar', s, r => r.garnies); spark('sp-op', s, r => r.op_realise);
 }
 
 function tipGpo(r) { return ['S' + r.semaine + ' · ' + r.ilot_nom, f1(r.garnies_par_op) + ' garnies / opérateur', fn(r.garnies) + ' garnies · ' + fn(r.postes) + ' postes', fn(r.op_realise) + ' opérateurs réalisés (prévus ' + fn(r.op_prevu) + ')']; }
@@ -540,8 +694,8 @@ function heatCell(td, v, max) {
   if (!v) { td.textContent = ''; td.className = (td.className + ' z').trim(); return; }
   td.textContent = fn(v);
   const a = max ? 0.1 + 0.8 * Math.min(1, v / max) : 0.1;
-  td.style.background = 'rgba(29,79,145,' + a.toFixed(2) + ')';
-  if (a > 0.5) td.style.color = '#fff';
+  td.style.background = 'oklch(70% 0.16 48 / ' + a.toFixed(2) + ')';
+  if (a > 0.5) td.style.color = 'oklch(15% 0.03 258)';
 }
 
 function drawMKpis() {
@@ -598,7 +752,7 @@ function drawComp2() {
   m.l = (Math.max(...labels.map(l => l.getComputedTextLength())) || 50) + 12;
   const xmax = Math.max(ilotMax(g).week, ...items.map(d => d.moy));
   const st = niceMax(xmax * 1.05 / 5), top = st * Math.ceil(xmax * 1.05 / st), x = lin(0, top, m.l, W - m.r);
-  ticks(top).forEach(v => { S('line', {x1: x(v), x2: x(v), y1: m.t - 4, y2: H - m.b, stroke: '#eef1f4'}, svg); T(svg, x(v), m.t - 10, fn(v), {'text-anchor': 'middle'}); });
+  ticks(top).forEach(v => { S('line', {x1: x(v), x2: x(v), y1: m.t - 4, y2: H - m.b, stroke: 'var(--grid)'}, svg); T(svg, x(v), m.t - 10, fn(v), {'text-anchor': 'middle'}); });
   const tp = tooltip(box);
   items.forEach((d, i) => {
     const y0 = m.t + i * bh; let base = 0;
@@ -619,7 +773,7 @@ function drawJours() {
   const W = Math.max(260, box.clientWidth), H = 250, m = {t: 22, r: 8, b: 26, l: 34};
   const vmax = Math.max(1, ...data.map(d => d.t), jourMax()) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'Garnies par jour et par poste'}, box);
-  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
+  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
   const band = (W - m.l - m.r) / data.length, bw = band * 0.6, tp = tooltip(box);
   data.forEach((d, i) => {
     const x0 = m.l + i * band + (band - bw) / 2; let base = 0;
@@ -639,7 +793,7 @@ function barsSimple(box, items, o) {
   const W = Math.max(260, box.clientWidth), H = o.h || 230, m = {t: 20, r: 8, b: 26, l: 34};
   const vmax = Math.max(1, o.max || 0, ...items.map(d => d.v)) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
-  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#eef1f4'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
+  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
   const band = (W - m.l - m.r) / items.length, bw = Math.max(2, band * 0.72), tp = tooltip(box);
   const every = Math.max(1, Math.ceil(items.length / Math.max(1, Math.floor((W - m.l - m.r) / (o.lw || 34)))));
   items.forEach((d, i) => {
@@ -744,12 +898,12 @@ const mci = $('#mc-ilot'); ILOTS.forEach(k => mci.appendChild(new Option(NOMS[k]
 mci.addEventListener('change', () => { ms.comp = mci.value; drawComp2(); });
 document.querySelectorAll('#m-vue button').forEach(b => b.addEventListener('click', () => { ms.vue = b.dataset.v; document.querySelectorAll('#m-vue button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawMatrice(); }));
 function showTab(name) {
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
-  document.querySelectorAll('.tab-panel').forEach(p => p.hidden = p.id !== 'tab-' + name);
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== 'tab-' + name; if (!p.hidden) { p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter'); } });
   history.replaceState(null, '', '#' + name);
   if (name === 'machines') drawMachines(); else drawAll();
 }
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 if (location.hash === '#machines') showTab('machines');
 
 // ---------- controls ----------
