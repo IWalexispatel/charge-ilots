@@ -29,9 +29,10 @@ def encrypt(obj, password):
 def build(src, out_dir, password=None):
     tmp = os.path.join(tempfile.mkdtemp(), "hebdo.json")
     extract.main(src, tmp)
-    rows = json.load(open(tmp, encoding="utf-8"))["rows"]
+    ext = json.load(open(tmp, encoding="utf-8"))
     data = {
-        "rows": rows,
+        "rows": ext["rows"],
+        "machines": ext["machines"],
         "source": os.path.basename(src),
         "extrait_le": datetime.datetime.now().strftime("%d/%m/%Y à %H:%M"),
         "annee": 2026,
