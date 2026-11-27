@@ -7,28 +7,25 @@
 <title>Charge des îlots de tressage — Garnies / opérateur</title>
 <style>
 :root{
-  color-scheme:dark;
-  --bg:oklch(15% 0.035 258);--fg:oklch(96% 0.01 250);--muted:oklch(74% 0.03 250);
-  --glass:oklch(27% 0.045 258 / .55);--glass-strong:oklch(30% 0.045 258 / .88);--edge:oklch(100% 0 0 / .11);
-  --line:oklch(100% 0 0 / .12);--grid:oklch(100% 0 0 / .07);--solid:oklch(21% 0.04 258);--solid2:oklch(25% 0.045 258);
-  --c1:oklch(70% 0.16 48);--c2:oklch(70% 0.12 232);--ref:oklch(88% 0.08 220);
-  --ok:oklch(78% 0.15 155);--bad:oklch(70% 0.17 25);--okbg:oklch(75% 0.15 155 / .16);--badbg:oklch(68% 0.18 25 / .18);
-  --pM:oklch(70% 0.16 48);--pS:oklch(70% 0.12 232);--pN:oklch(52% 0.13 280);
+  color-scheme:light;
+  --bg:oklch(97% 0.008 70);--fg:oklch(27% 0.025 255);--muted:oklch(52% 0.025 255);
+  --glass:oklch(100% 0 0 / .62);--glass-strong:oklch(100% 0 0 / .85);--edge:oklch(100% 0 0 / .9);
+  --line:oklch(40% 0.03 255 / .11);--grid:oklch(40% 0.03 255 / .07);--solid:oklch(99.3% 0.004 70);--solid2:oklch(97% 0.01 60);
+  --c1:oklch(66% 0.15 48);--c2:oklch(74% 0.09 232);--ref:oklch(38% 0.06 250);
+  --ok:oklch(55% 0.13 155);--bad:oklch(56% 0.18 25);--okbg:oklch(62% 0.13 155 / .13);--badbg:oklch(60% 0.18 25 / .12);
+  --pM:oklch(66% 0.15 48);--pS:oklch(74% 0.09 232);--pN:oklch(50% 0.1 270);
   --r:26px;--pad:22px;--radius:var(--r);
-  --shadow:0 1px 0 oklch(100% 0 0 / .08) inset,0 20px 44px -20px oklch(5% 0.02 258 / .9);
+  --shadow:0 1px 0 oklch(100% 0 0 / .9) inset,0 16px 40px -20px oklch(45% 0.05 255 / .28);
   --sans:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--serif:var(--sans);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.45;min-height:100dvh}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
-  radial-gradient(45vw 40vw at 105% 15%,oklch(55% 0.14 235 / .45),transparent 65%),
-  radial-gradient(40vw 35vw at -5% 105%,oklch(60% 0.16 45 / .35),transparent 65%),
-  radial-gradient(60vw 45vw at 70% 115%,oklch(45% 0.12 240 / .45),transparent 65%),
-  radial-gradient(1.2px 1.2px at 20% 30%,oklch(100% 0 0 / .5),transparent 2px),
-  radial-gradient(1px 1px at 70% 20%,oklch(100% 0 0 / .4),transparent 2px),
-  radial-gradient(1px 1px at 40% 80%,oklch(80% 0.1 50 / .6),transparent 2px),var(--bg)}
-.bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(oklch(100% 0 0 / .05) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at 80% 40%,#000,transparent 70%);mask-image:radial-gradient(ellipse at 80% 40%,#000,transparent 70%)}
+  radial-gradient(45vw 40vw at 105% 5%,oklch(88% 0.05 235 / .8),transparent 65%),
+  radial-gradient(45vw 40vw at -5% 100%,oklch(90% 0.06 55 / .85),transparent 65%),
+  radial-gradient(55vw 40vw at 60% 115%,oklch(92% 0.04 230 / .7),transparent 65%),var(--bg)}
+.bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(oklch(40% 0.03 255 / .07) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at 80% 40%,#000,transparent 70%);mask-image:radial-gradient(ellipse at 80% 40%,#000,transparent 70%)}
 .app{display:grid;grid-template-columns:88px minmax(0,1fr);min-height:100dvh}
 .app[hidden]{display:none}
 .wrap{max-width:1320px;width:100%;margin:0 auto;padding:28px 30px 48px;display:flex;flex-direction:column;gap:22px}
@@ -37,11 +34,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
 .tabs{position:sticky;top:16px;height:calc(100dvh - 32px);margin:16px 0 16px 16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;
   background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--edge);border-radius:28px;box-shadow:var(--shadow)}
 .brand{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.02em;color:#fff;
-  background:linear-gradient(140deg in oklch,oklch(70% 0.16 48),oklch(45% 0.14 35));margin-bottom:8px;box-shadow:0 0 24px -4px oklch(70% 0.16 48 / .6)}
+  background:linear-gradient(140deg in oklch,oklch(70% 0.16 48),oklch(45% 0.14 35));margin-bottom:8px;box-shadow:0 8px 20px -8px oklch(60% 0.16 45 / .6)}
 .tabs button{width:56px;padding:9px 0 7px;border:0;border-radius:16px;background:transparent;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:10px;font-weight:600;transition:background .2s,color .2s}
 .tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.tabs button:hover{background:oklch(100% 0 0 / .07);color:var(--fg)}
-.tabs button[aria-selected=true]{background:var(--c1);color:oklch(15% 0.03 258)}
+.tabs button:hover{background:oklch(100% 0 0 / .8);color:var(--fg)}
+.tabs button[aria-selected=true]{background:var(--c1);color:#fff}
 .tabs .spacer{flex:1}
 /* header */
 header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end}
@@ -57,8 +54,8 @@ h2{font-size:16.5px;font-weight:650;letter-spacing:-.01em;margin:0 0 2px}
 .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:22px}
-.hero-main{position:relative;overflow:hidden;color:#fff;border-radius:var(--r);padding:26px 28px;box-shadow:0 24px 60px -24px oklch(60% 0.17 45 / .55);
-  background:radial-gradient(90% 80% at 100% 0%,oklch(78% 0.13 60 / .45),transparent 55%),radial-gradient(70% 90% at 0% 100%,oklch(30% 0.08 30 / .6),transparent 60%),linear-gradient(135deg in oklch,oklch(66% 0.16 48),oklch(44% 0.14 35));border:1px solid oklch(100% 0 0 / .18)}
+.hero-main{position:relative;overflow:hidden;color:#fff;border-radius:var(--r);padding:26px 28px;box-shadow:0 22px 50px -24px oklch(60% 0.16 45 / .55);
+  background:radial-gradient(90% 80% at 100% 0%,oklch(85% 0.09 65 / .5),transparent 55%),linear-gradient(135deg in oklch,oklch(74% 0.13 52),oklch(62% 0.15 40));border:1px solid oklch(100% 0 0 / .18)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
 .hero .tag{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;background:oklch(100% 0 0 / .2);border:1px solid oklch(100% 0 0 / .3);font-size:12px;font-weight:600}
 .hero h2{font-size:34px;line-height:1.1;font-weight:650;letter-spacing:-.03em;margin:14px 0 8px}
@@ -84,19 +81,19 @@ h2{font-size:16.5px;font-weight:650;letter-spacing:-.01em;margin:0 0 2px}
 .ring .rv span{display:block;font-size:10.5px;color:oklch(100% 0 0 / .85);line-height:1.25;max-width:84px;margin:2px auto 0}
 .weekcard{display:flex;flex-direction:column;gap:14px}
 .wk-top{display:flex;gap:14px;align-items:center}
-.wk-num{width:64px;height:64px;border-radius:calc(var(--r) - 8px);display:grid;place-items:center;font-size:30px;font-weight:700;letter-spacing:-.03em;color:#fff;background:linear-gradient(140deg in oklch,oklch(70% 0.16 48),oklch(45% 0.14 35));box-shadow:0 0 30px -6px oklch(70% 0.16 48 / .55)}
+.wk-num{width:64px;height:64px;border-radius:calc(var(--r) - 8px);display:grid;place-items:center;font-size:30px;font-weight:700;letter-spacing:-.03em;color:#fff;background:linear-gradient(140deg in oklch,oklch(70% 0.16 48),oklch(45% 0.14 35));box-shadow:0 10px 24px -10px oklch(60% 0.16 45 / .6)}
 .wk-title{font-weight:650}
 .wk-dates{font-size:13px;color:var(--muted)}
 .wk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.wk-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:calc(var(--r) - 12px);background:oklch(100% 0 0 / .05);border:1px solid var(--edge);font-size:13.5px}
+.wk-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:calc(var(--r) - 12px);background:oklch(100% 0 0 / .7);border:1px solid var(--edge);font-size:13.5px}
 .wk-list .lab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;background:oklch(100% 0 0 / .08);color:var(--muted)}
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;background:oklch(40% 0.03 255 / .07);color:var(--muted)}
 .chip.good{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}
 /* controls */
 .toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .seg{display:inline-flex;padding:4px;gap:2px;border-radius:14px;background:var(--glass-strong);border:1px solid var(--edge);backdrop-filter:blur(12px)}
 .seg button{border:0;background:transparent;padding:6px 13px;border-radius:10px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--c1);color:oklch(15% 0.03 258);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--c1);color:#fff;font-weight:600}
 .tlabel{font-size:12px;color:var(--muted);margin-right:6px}
 select{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--glass-strong);color:var(--fg)}
 /* kpis */
@@ -118,12 +115,12 @@ select{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--edge)
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px}
 .multiples{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .mini{padding:16px 18px 12px;cursor:pointer;transition:transform .2s,box-shadow .2s}
-.mini:hover{transform:translateY(-2px);border-color:oklch(70% 0.16 48 / .5)}
+.mini:hover{transform:translateY(-2px);border-color:oklch(70% 0.14 48 / .45)}
 .mini-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .mini-name{font-weight:650}
 .mini-val{font-size:24px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .mini-sub{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
-.tip{position:absolute;pointer-events:none;background:var(--glass-strong);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);box-shadow:0 14px 34px -10px oklch(5% 0.02 258 / .8);border-radius:14px;padding:8px 12px;font-size:12px;color:var(--muted);white-space:nowrap;z-index:10}
+.tip{position:absolute;pointer-events:none;background:var(--glass-strong);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);box-shadow:0 14px 34px -12px oklch(40% 0.05 255 / .3);border-radius:14px;padding:8px 12px;font-size:12px;color:var(--muted);white-space:nowrap;z-index:10}
 .tip div:first-child{color:var(--fg);font-weight:650}
 /* tables */
 .tablewrap{overflow-x:auto;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:24px}
@@ -132,7 +129,7 @@ th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:8p
 td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 td.hm-good{background:var(--okbg);color:var(--ok);font-weight:600}td.hm-bad{background:var(--badbg);color:var(--bad);font-weight:600}
-td.na{color:oklch(55% 0.02 250)}
+td.na{color:oklch(75% 0.015 255)}
 tr.total td{font-weight:600;border-top:1px solid var(--line)}
 tr.avg td{color:var(--muted);font-style:italic}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin:0 0 8px}
@@ -159,7 +156,7 @@ table.mat th.day,table.mat td.dl{border-left:1px solid var(--line)}
 table.mat .sticky{position:sticky;left:0;background:var(--solid);z-index:1;text-align:left;white-space:nowrap}
 table.mat thead .sticky{z-index:3}
 table.mat td.tot,table.mat th.tot{font-weight:650;border-left:2px solid var(--line)}
-table.mat tr.grp td,table.mat tr.grp td.sticky{background:oklch(30% 0.05 258);font-weight:650;text-align:left;color:var(--c1)}
+table.mat tr.grp td,table.mat tr.grp td.sticky{background:oklch(95% 0.025 60);font-weight:650;text-align:left;color:oklch(50% 0.14 45)}
 table.mat tr.sub td,table.mat tr.sub td.sticky{font-weight:650;background:var(--solid2)}
 table.mat tr.mrow{cursor:pointer}
 table.mat tr.mrow:hover td.sticky{color:var(--c1)}
@@ -172,7 +169,7 @@ table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
 .lock-card{background:var(--glass);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);border:1px solid var(--edge);border-radius:var(--r);padding:32px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
 .lock-card h1{margin:0}
 .lock-card input[type=password]{font:inherit;padding:11px 14px;border:1px solid var(--edge);border-radius:14px;background:var(--solid);color:var(--fg)}
-.lock-card button{font:inherit;font-weight:650;padding:11px;border:0;border-radius:14px;background:var(--c1);color:oklch(15% 0.03 258);cursor:pointer}
+.lock-card button{font:inherit;font-weight:650;padding:11px;border:0;border-radius:14px;background:var(--c1);color:#fff;cursor:pointer}
 .lock-remember{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .lock-err{color:var(--bad);font-size:13px;margin:0}
 @media (max-width:980px){.hero{grid-template-columns:1fr}}
@@ -278,7 +275,7 @@ table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
 <div class="grid2">
   <section class="card" id="sec-comp">
     <h2>Comparatif des îlots — <span class="v-sem"></span></h2>
-    <p class="sub">Barre : garnies / opérateur de la semaine · trait clair : moyenne de l’îlot sur la période.</p>
+    <p class="sub">Barre : garnies / opérateur de la semaine · trait foncé : moyenne de l’îlot sur la période.</p>
     <div class="chart" id="ch-comp"></div>
   </section>
   <section class="card" id="sec-vol">
@@ -334,7 +331,7 @@ table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
   </div>
   <section class="card" id="sec-mcomp">
     <div class="sec-head"><h2>Comparaison des machines — <span class="mc-nom"></span> · S<span class="m-semnum"></span></h2><label id="mc-sel-wrap"><span class="tlabel">Îlot comparé</span><select id="mc-ilot"></select></label></div>
-    <p class="sub">Barre : garnies de la semaine, par poste (matin · soir · nuit). Trait clair : moyenne par semaine de la machine sur <span id="mc-per">—</span>. L’échelle est la même pour toutes les semaines. Cliquez une machine pour voir son historique.</p>
+    <p class="sub">Barre : garnies de la semaine, par poste (matin · soir · nuit). Trait foncé : moyenne par semaine de la machine sur <span id="mc-per">—</span>. L’échelle est la même pour toutes les semaines. Cliquez une machine pour voir son historique.</p>
     <div class="legend"><span><i class="sw" style="background:var(--pM)"></i>Matin</span><span><i class="sw" style="background:var(--pS)"></i>Soir</span><span><i class="sw" style="background:var(--pN)"></i>Nuit</span><span><i class="swl" style="border-top-style:solid;width:3px;height:12px;border-top:0;border-left:3px solid var(--ref);vertical-align:-2px"></i>Moyenne</span></div>
     <div class="chart" id="ch-mcomp"></div>
   </section>
@@ -694,8 +691,8 @@ function heatCell(td, v, max) {
   if (!v) { td.textContent = ''; td.className = (td.className + ' z').trim(); return; }
   td.textContent = fn(v);
   const a = max ? 0.1 + 0.8 * Math.min(1, v / max) : 0.1;
-  td.style.background = 'oklch(70% 0.16 48 / ' + a.toFixed(2) + ')';
-  if (a > 0.5) td.style.color = 'oklch(15% 0.03 258)';
+  td.style.background = 'oklch(68% 0.15 48 / ' + a.toFixed(2) + ')';
+  if (a > 0.5) td.style.color = '#fff';
 }
 
 function drawMKpis() {
