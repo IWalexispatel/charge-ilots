@@ -5,6 +5,7 @@ Sources dans le classeur (mêmes plages que l'onglet DASHBOARD) :
 - POSTES+GARNIES : semaine en AF, garnies réalisées AG:AO, postes total BZ:CH (lignes 5-57)
 - OPÉRATEURS     : semaine en W, opérateurs prévus X:AF, réalisés AG:AO (cumul jours)
 Garnies / op = garnies ÷ opérateurs réalisés (vide si 0 opérateur), comme dans DASHBOARD.
+Rien n'est filtré : îlots sans saisie et semaines avec garnies sans opérateur restent dans le JSON.
 Usage : python extract.py <classeur.xlsx> <sortie.json>
 """
 import json, sys, datetime, os
@@ -78,13 +79,12 @@ def main(src, dst):
     for s in sorted(garnies):
         g, p = garnies[s], postes.get(s, [0] * 9)
         pv, rl = prevu.get(s, [0] * 9), realise.get(s, [0] * 9)
-        if sum(rl) == 0:  # semaine sans opérateur saisi : ignorée, comme dans DASHBOARD
+        if sum(rl) == 0 and sum(g) == 0:  # semaine vide (future ou congés) ; une semaine avec garnies mais sans opérateur est gardée
             continue
         recs = [(k, g[i], p[i], pv[i], rl[i]) for i, k in enumerate(ILOTS)]
         recs.append(("TOUS", sum(g), sum(p), sum(pv), sum(rl)))
         for k, gg, pp, pvv, rll in recs:
-            if gg == 0 and rll == 0 and pvv == 0:
-                continue  # îlot à l'arrêt cette semaine
+            # îlot sans rien de saisi : gardé (à zéro) pour que le trou soit visible
             rows.append({
                 "semaine": s, "ilot": k, "ilot_nom": NOMS[k],
                 "garnies": round(gg, 2), "postes": round(pp, 2),
