@@ -36,6 +36,7 @@ def build(src, out_dir, password=None):
         "source": os.path.basename(src),
         "extrait_le": datetime.datetime.now().strftime("%d/%m/%Y à %H:%M"),
         "annee": 2026,
+        "canettes": json.load(open(os.path.join(HERE, "canettes.json"), encoding="utf-8")),
     }
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     if password:
