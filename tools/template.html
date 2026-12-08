@@ -204,7 +204,37 @@ table.ann td small{display:block;font-size:10.5px;color:var(--muted);font-weight
   h1{font-size:24px}.hero h2{font-size:26px}
   .hero-grid{grid-template-columns:1fr}.ring{width:130px;height:130px}.ring .rv b{font-size:24px}.ring .rv span{font-size:9.5px;max-width:72px}
 }
+/* export pdf */
+.pdf-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--glass-strong);color:var(--fg);cursor:pointer;white-space:nowrap}
+.pdf-btn:hover{border-color:var(--c1);color:var(--c1)}
+.pdf-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.has-pdf{position:relative}
+.has-pdf>.pdf-btn.corner{position:absolute;top:16px;right:16px;z-index:3}
+.has-pdf>h2{padding-right:120px}
+.pdf-bar{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.print-unit{display:none}
+body.printing .wrap{max-width:1040px}
 @media print{
+  .pdf-btn,.pdf-bar,.unit-seg,.f-nav{display:none!important}
+  .print-unit{display:inline-flex}
+  body.print-only .wrap>:not(header):not(.print-path):not(.print-target),
+  body.print-only .print-path>:not(.print-path):not(.print-target){display:none!important}
+  body.print-only .print-path,body.print-only .print-target{display:block!important}
+  body.print-only .tab-panel>*+*{margin-top:14px}
+  body.print-only .print-target .kpis{display:grid!important}
+  body.print-only .print-target .grid2{display:grid!important}
+  body.print-only section.print-target,body.print-only .print-path.grid2{display:block!important}
+  body.print-only .print-target{break-before:auto!important;break-inside:auto!important}
+  body.print-only .print-target>.print-break:first-child,body.print-only section.print-target.print-break{break-before:auto!important}
+  body.print-only header{margin-bottom:10px}
+  .tablewrap{overflow:visible!important;padding-right:0!important}
+  table{font-size:10px!important}
+  th,td{padding:4px 5px!important}
+  table.ann td.na{font-size:8.5px}
+  table.mat thead th,table.mat .sticky{position:static!important}
+  .mat-wrap{max-height:none!important;overflow:visible!important;border-radius:0}
+  table.mat thead{display:table-header-group}
+  table.mat tr{break-inside:avoid}
   .bg,.tabs,.toolbar{display:none}
   .app{display:block}
   .tab-panel[hidden]{display:flex!important}
@@ -238,7 +268,7 @@ table.ann td small{display:block;font-size:10.5px;color:var(--muted);font-weight
     <div class="eyebrow">International Wire Europe · Tresse Métallique J. Forissier · Bureau des méthodes</div>
     <h1>Charge des îlots de tressage</h1>
   </div>
-  <div class="stamp"><span class="unit-seg"><span class="tlabel">Unité</span><span class="seg" id="seg-unit"><button type="button" data-u="g" aria-pressed="true">Garnies</button><button type="button" data-u="kg" aria-pressed="false">kg</button></span></span><span class="pill">Données jusqu’à <b id="stamp-sem">—</b></span><span class="pill">Extraites le <span id="stamp-date">—</span></span><span class="pill" title="Classeur source">Source : <span id="stamp-src">—</span></span></div>
+  <div class="stamp"><span class="unit-seg"><span class="tlabel">Unité</span><span class="seg" id="seg-unit"><button type="button" data-u="g" aria-pressed="true">Garnies</button><button type="button" data-u="kg" aria-pressed="false">kg</button></span></span><span class="pill print-unit">Unité : <b id="print-unit">garnies</b></span><span class="pill">Données jusqu’à <b id="stamp-sem">—</b></span><span class="pill">Extraites le <span id="stamp-date">—</span></span><span class="pill" title="Classeur source">Source : <span id="stamp-src">—</span></span></div>
 </header>
 <p class="kgnote" id="kgnote" hidden></p>
 
@@ -1249,7 +1279,7 @@ const sel = $('#sel-ilot');
 [['TOUS', 'Tous les îlots'], ...ILOTS.map(k => [k, NOMS[k]])].forEach(([k, n]) => sel.appendChild(new Option(n, k)));
 sel.addEventListener('change', () => { state.ilot = sel.value; drawDetail(); drawComp(); });
 let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!$('#tab-synthese').hidden) drawAll(); drawMachines(); drawFiche(); drawAnnuel(); }, 150); });
-window.addEventListener('beforeprint', () => { const h = $('#tab-machines').hidden; $('#tab-machines').hidden = false; drawAll(); drawMachines(); $('#tab-machines').hidden = h; });
+window.addEventListener('beforeprint', () => { if (document.body.classList.contains('print-only')) return; const h = $('#tab-machines').hidden; $('#tab-machines').hidden = false; drawAll(); drawMachines(); $('#tab-machines').hidden = h; });
 function applyUnit() {
   const kg = state.unit === 'kg';
   ROWS = kg ? ROWS_KG : ROWS_G; M.rows = kg ? MROWS_KG : MROWS_G;
@@ -1276,6 +1306,37 @@ useg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   applyUnit(); if (!$('#tab-synthese').hidden) drawAll(); drawMachines(); drawFiche(); drawAnnuel();
 }));
 applyUnit();
+// ---------- export PDF ----------
+const PDF_ICON = '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>';
+function redrawVisible() { drawAll(); drawMachines(); drawFiche(); drawAnnuel(); }
+function exportPdf(target, nom) {
+  const body = document.body;
+  body.classList.add('printing', 'print-only'); target.classList.add('print-target');
+  for (let e = target.parentElement; e && !e.classList.contains('wrap'); e = e.parentElement) e.classList.add('print-path');
+  $('#print-unit').textContent = state.unit === 'kg' ? 'kg' : 'garnies';
+  const t0 = document.title;
+  document.title = ['Charge ilots', nom, state.unit === 'kg' ? 'kg' : 'garnies', 'S' + LASTW].join(' - ').replace(/[\/\\:*?"<>|]/g, '-');
+  redrawVisible();
+  const done = () => { body.classList.remove('printing', 'print-only'); target.classList.remove('print-target'); document.querySelectorAll('.print-path').forEach(e => e.classList.remove('print-path')); document.title = t0; redrawVisible(); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => window.print(), 60);
+}
+function pdfBtn(label, title, onClick, corner) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pdf-btn' + (corner ? ' corner' : ''); b.innerHTML = PDF_ICON; b.append(label);
+  b.title = title + ' — dans la fenêtre d’impression, choisir « Enregistrer au format PDF »'; b.addEventListener('click', onClick); return b;
+}
+const ficheNom = () => fs.k != null ? 'Fiche machine ' + M.liste[fs.k].machine + ' (' + NOMS[M.liste[fs.k].ilot] + ')' : 'Fiche machine';
+const machNom = () => 'Machines ' + scopeTxt() + ' S' + ms.sem;
+[['synthese', 'Synthèse', () => 'Synthese ' + (state.debut ? 'depuis S' + state.debut : '')], ['machines', 'Machines', machNom], ['fiche', 'Fiche', ficheNom], ['annuel', 'Année', () => 'Analyse annuelle ' + (DATA.annee || '')]].forEach(([id, lab, nom]) => {
+  const panel = $('#tab-' + id); const bar = document.createElement('div'); bar.className = 'pdf-bar';
+  bar.appendChild(pdfBtn('Exporter l’onglet ' + lab + ' en PDF', 'Exporter tout l’onglet ' + lab, () => exportPdf(panel, nom())));
+  panel.insertBefore(bar, panel.firstChild);
+});
+[['#sec-tous', 'Tous les ilots par semaine'], ['#sec-table', 'Tableau ilot x semaine'], ['#sec-comp', 'Comparatif des ilots'],
+ ['#sec-mcomp', () => 'Comparaison machines ' + NOMS[compIlot()] + ' S' + ms.sem], ['#sec-matrice', () => 'Garnies par machine ' + scopeTxt() + ' S' + ms.sem],
+ ['#a-tbl-mois', 'Ilot x mois'], ['#a-tbl-trim', 'Trimestres'], ['#a-tbl-ops', 'Operateurs prevus vs realises'], ['#a-tbl-mach', 'Machines sur l annee'], ['#a-ch-part', 'Poids des ilots']
+].forEach(([sel, nom]) => { const el = $(sel); if (!el) return; const card = el.closest('section') || el; card.classList.add('has-pdf');
+  card.insertBefore(pdfBtn('PDF', 'Exporter ce bloc', () => exportPdf(card, typeof nom === 'function' ? nom() : nom), true), card.firstChild); });
 const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;
 lo.addEventListener('click', () => { try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e) {} location.reload(); });
 if (!$("#tab-synthese").hidden) drawAll();
