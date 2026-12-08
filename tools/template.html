@@ -522,7 +522,8 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
     </section>
     <section class="card">
       <h2>Cumul de l’année</h2>
-      <p class="sub"><span class="U" data-kg="kg">Garnies</span> cumulées semaine après semaine, tous îlots. Les semaines sans saisie font un palier.</p>
+      <p class="sub">Courbe : <span class="U" data-kg="kg">garnies</span> cumulées depuis janvier (axe de gauche). Barres : <span class="U" data-kg="kg">garnies</span> de chaque semaine (axe de droite) ; trait pointillé : moyenne par semaine saisie. Les semaines sans saisie font un palier.</p>
+      <div class="legend"><span><i class="sw" style="background:var(--c2)"></i>Semaine</span><span><i class="sw" style="background:var(--c1)"></i>Cumul</span><span><i class="swl"></i>Moyenne / semaine</span></div>
       <div class="chart" id="a-ch-cumul"></div>
     </section>
   </div>
@@ -1211,6 +1212,31 @@ function cellRatio(td, a, ref, extra) {
   if (extra) { const sm = document.createElement('small'); sm.textContent = extra; td.appendChild(sm); }
   td.title = fn(a.g) + ' ' + UN() + ' / ' + fn(a.op) + ' opérateurs';
 }
+function cumulChart(box, rows) {
+  box.replaceChildren(); if (!rows.length) return;
+  const W = Math.max(260, box.clientWidth), H = 450, m = {t: 18, r: 52, b: 26, l: 58};
+  const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'Cumul annuel et production par semaine'}, box);
+  const n = rows.length, band = (W - m.l - m.r) / n, xc = i => m.l + i * band + band / 2;
+  const cmax = rows[n - 1].v || 1, st = niceMax(cmax / 5), ymax = st * Math.ceil(cmax / st), y = lin(0, ymax, H - m.b, m.t);
+  const gv = rows.map(r => r.g || 0), gmax0 = Math.max(1, ...gv) * 1.05, st2 = niceMax(gmax0 / 4), gmax = st2 * Math.ceil(gmax0 / st2), y2 = lin(0, gmax, H - m.b, m.t + (H - m.t - m.b) * 0.45);
+  ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
+  ticks(gmax, 4).forEach(v => T(svg, W - m.r + 6, y2(v), fn(v), {dy: '0.32em', style: 'fill:var(--c2)'}));
+  const worked = rows.filter(r => r.g != null), moy = worked.length ? sum(worked.map(r => r.g)) / worked.length : null;
+  rows.forEach((r, i) => { const bw = Math.max(2, band * 0.7); if (r.g == null) { S('rect', {x: xc(i) - bw / 2, y: y2(gmax) , width: bw, height: y2(0) - y2(gmax), fill: 'var(--grid)', opacity: .6}, svg); return; }
+    S('rect', {x: xc(i) - bw / 2, y: y2(r.g), width: bw, height: y2(0) - y2(r.g), rx: 1.5, fill: 'var(--c2)', opacity: r.g < moy * 0.75 ? 1 : 0.75}, svg); });
+  if (moy != null) S('line', {x1: m.l, x2: W - m.r, y1: y2(moy), y2: y2(moy), stroke: 'var(--ref)', 'stroke-dasharray': '5 4', 'stroke-width': 1.3}, svg);
+  S('path', {d: 'M' + rows.map((r, i) => xc(i) + ',' + y(r.v)).join(' L'), fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2.6, 'stroke-linejoin': 'round'}, svg);
+  rows.forEach((r, i) => S('circle', {cx: xc(i), cy: y(r.v), r: 2.6, fill: 'var(--c1)'}, svg));
+  T(svg, xc(n - 1), y(rows[n - 1].v) - 10, fn(rows[n - 1].v), {'text-anchor': 'end', class: 'val'});
+  const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((W - m.l - m.r) / 40))));
+  rows.forEach((r, i) => { if (i % every === 0) T(svg, xc(i), H - 6, 'S' + r.semaine, {'text-anchor': 'middle'}); });
+  const tp = tooltip(box), hl = S('line', {y1: m.t, y2: H - m.b, stroke: 'var(--ref)', 'stroke-width': 1, opacity: 0}, svg);
+  const hit = S('rect', {x: m.l, y: 0, width: W - m.l - m.r, height: H, fill: 'transparent'}, svg);
+  hit.addEventListener('pointermove', ev => { const i = Math.max(0, Math.min(n - 1, Math.floor((ev.clientX - svg.getBoundingClientRect().left - m.l) / band))); const r = rows[i];
+    hl.setAttribute('x1', xc(i)); hl.setAttribute('x2', xc(i)); hl.setAttribute('opacity', .5);
+    tp.show(['S' + r.semaine, r.g == null ? 'Pas d’infos cette semaine' : 'Semaine : ' + fn(r.g) + ' ' + UN() + (moy ? ' (' + pct((r.g / moy - 1) * 100) + ' vs moyenne)' : ''), 'Cumul : ' + fn(r.v) + ' ' + UN(), 'Part du total : ' + (r.g ? nf1.format(r.g / cmax * 100) : '0') + ' %'], xc(i), y(r.v)); });
+  hit.addEventListener('pointerleave', () => { tp.hide(); hl.setAttribute('opacity', 0); });
+}
 function drawAnnuel() {
   if ($('#tab-annuel').hidden) return;
   const an = DATA.annee || 2026; setAll('.a-an', an);
@@ -1256,7 +1282,7 @@ function drawAnnuel() {
       qs.forEach(x => { const a = aggr(rowsOf(k, x.w)); cellRatio(tr.insertCell(), a, ilAvg[k], prev && prev.gpo && a.gpo ? pct((a.gpo / prev.gpo - 1) * 100) + ' vs T' + x.q : null); prev = a; }); }); }
   // cumul
   { let c = 0; const rows = ws.map(w => { const r = get('TOUS', w); c += r && r.garnies ? r.garnies : 0; return {semaine: w, v: c, g: r ? r.garnies : null}; });
-    lineChart($('#a-ch-cumul'), rows, r => r.v, {h: 260, label: 'Cumul annuel', tip: r => ['S' + r.semaine, 'Cumul : ' + fn(r.v) + ' ' + UN(), r.g == null ? 'Pas d’infos cette semaine' : 'Semaine : ' + fn(r.g) + ' ' + UN()]}); }
+    cumulChart($('#a-ch-cumul'), rows); }
   // part des îlots
   { const box = $('#a-ch-part'); box.replaceChildren(); const al = ILOTS.map(k => ({k, a: aggr(rowsOf(k, ws))}));
     const tg = sum(al.map(x => x.a.g)), to = sum(al.filter(x => x.a.g).map(x => x.a.op));
