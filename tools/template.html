@@ -42,6 +42,26 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
 .tabs .spacer{flex:1}
 /* header */
 header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end}
+header.banner{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:26px;padding:22px 26px 20px;border-radius:var(--r);color:#fff;
+  background:radial-gradient(60% 120% at 78% 30%,oklch(45% 0.12 50 / .55),transparent 60%),radial-gradient(50% 90% at 100% 100%,oklch(40% 0.1 240 / .7),transparent 70%),linear-gradient(110deg,oklch(15% 0.02 255) 0%,oklch(19% 0.035 250) 55%,oklch(23% 0.05 245) 100%);
+  box-shadow:0 22px 50px -26px oklch(20% 0.05 250 / .8);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header.banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,oklch(62% 0.14 48),oklch(72% 0.12 60) 60%,transparent)}
+.net{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent 18%,#000 62%);mask-image:linear-gradient(90deg,transparent 18%,#000 62%);pointer-events:none}
+.b-top,.b-bottom{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+.b-top{align-items:center}
+.b-brand{display:flex;align-items:center;gap:12px;color:oklch(78% 0.12 55)}
+.b-mark{width:42px;height:42px;flex:none}
+.b-name{font-weight:800;letter-spacing:.14em;font-size:17px;color:#fff;line-height:1.1}
+.b-sub{font-size:9.5px;letter-spacing:.22em;color:oklch(80% 0.08 60);margin-top:3px}
+.b-dept{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:oklch(100% 0 0 / .7)}
+header.banner h1{color:#fff;margin:0;font-size:30px}
+header.banner .pill{background:oklch(100% 0 0 / .1);border-color:oklch(100% 0 0 / .18);color:oklch(100% 0 0 / .75)}
+header.banner .pill b{color:#fff}
+header.banner .tlabel{color:oklch(100% 0 0 / .7)}
+header.banner .seg{background:oklch(100% 0 0 / .1);border-color:oklch(100% 0 0 / .18)}
+header.banner .seg button{color:oklch(100% 0 0 / .75)}
+.doc-title{display:none}
+.b-bottom .stamp{justify-content:flex-start}
 .eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 h1{font-weight:650;font-size:30px;letter-spacing:-.025em;margin:4px 0 2px}
 .stamp{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
@@ -214,10 +234,18 @@ table.ann td small{display:block;font-size:10.5px;color:var(--muted);font-weight
 .pdf-bar{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .print-unit{display:none}
 body.printing .wrap{max-width:1040px}
+@page{@bottom-left{content:"International Wire Europe · Tresse Métallique J. Forissier — Bureau des méthodes · Document interne";font:8.5px/1.2 "Segoe UI",Arial,sans-serif;color:#7a6a5c;border-top:1.5px solid #c56a2d;vertical-align:top;padding-top:6px}
+  @bottom-right{content:counter(page) " / " counter(pages);font:8.5px/1.2 "Segoe UI",Arial,sans-serif;color:#7a6a5c;border-top:1.5px solid #c56a2d;vertical-align:top;padding-top:6px}}
 @media print{
+  body,body *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header.banner{border-radius:6px;box-shadow:none;padding:16px 22px 14px;gap:16px}
+  header.banner h1{font-size:22px}
+  .doc-title{display:block;font-size:20px;font-weight:500;color:#c56a2d;text-align:center;margin:12px 0 6px;letter-spacing:-.01em}
+  .doc-title:empty{display:none}
+  body.print-only .wrap>.doc-title{display:block!important}
   .pdf-btn,.pdf-bar,.unit-seg,.f-nav{display:none!important}
   .print-unit{display:inline-flex}
-  body.print-only .wrap>:not(header):not(.print-path):not(.print-target),
+  body.print-only .wrap>:not(header):not(.doc-title):not(.print-path):not(.print-target),
   body.print-only .print-path>:not(.print-path):not(.print-target){display:none!important}
   body.print-only .print-path,body.print-only .print-target{display:block!important}
   body.print-only .tab-panel>*+*{margin-top:14px}
@@ -263,13 +291,21 @@ body.printing .wrap{max-width:1040px}
   <button type="button" id="logout" title="Se déconnecter"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Quitter</button>
 </nav>
 <div class="wrap">
-<header>
-  <div>
-    <div class="eyebrow">International Wire Europe · Tresse Métallique J. Forissier · Bureau des méthodes</div>
-    <h1>Charge des îlots de tressage</h1>
+<header class="banner">
+  <svg class="net" id="net" viewBox="0 0 1200 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"></svg>
+  <div class="b-top">
+    <div class="b-brand">
+      <svg class="b-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14v20M22 14l4 20 4-14 4 14 4-20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><div class="b-name">INTERNATIONAL WIRE</div><div class="b-sub">TRESSE MÉTALLIQUE J. FORISSIER</div></div>
+    </div>
+    <div class="b-dept">Bureau des méthodes</div>
   </div>
-  <div class="stamp"><span class="unit-seg"><span class="tlabel">Unité</span><span class="seg" id="seg-unit"><button type="button" data-u="g" aria-pressed="true">Garnies</button><button type="button" data-u="kg" aria-pressed="false">kg</button></span></span><span class="pill print-unit">Unité : <b id="print-unit">garnies</b></span><span class="pill">Données jusqu’à <b id="stamp-sem">—</b></span><span class="pill">Extraites le <span id="stamp-date">—</span></span><span class="pill" title="Classeur source">Source : <span id="stamp-src">—</span></span></div>
+  <div class="b-bottom">
+    <h1>Charge des îlots de tressage</h1>
+    <div class="stamp"><span class="unit-seg"><span class="tlabel">Unité</span><span class="seg" id="seg-unit"><button type="button" data-u="g" aria-pressed="true">Garnies</button><button type="button" data-u="kg" aria-pressed="false">kg</button></span></span><span class="pill print-unit">Unité : <b id="print-unit">garnies</b></span><span class="pill">Données jusqu’à <b id="stamp-sem">—</b></span><span class="pill">Extraites le <span id="stamp-date">—</span></span><span class="pill" title="Classeur source">Source : <span id="stamp-src">—</span></span></div>
+  </div>
 </header>
+<div class="doc-title" id="doc-title"></div>
 <p class="kgnote" id="kgnote" hidden></p>
 
 <div class="tab-panel" id="tab-synthese">
@@ -432,7 +468,7 @@ body.printing .wrap{max-width:1040px}
   </div>
   <section class="card">
     <h2>Historique détaillé — semaine × créneau</h2>
-    <p class="sub">Une ligne par semaine, la plus récente en haut. Ligne grisée : rien de saisi cette semaine. Numéro de semaine en rouge : aucune garnie sur une semaine travaillée.</p>
+    <p class="sub">Une ligne par semaine, la plus récente en haut. Ligne grisée : pas d’infos cette semaine. Numéro de semaine en rouge : aucune garnie sur une semaine travaillée.</p>
     <div class="tablewrap mat-wrap"><table class="mat" id="f-table"></table></div>
   </section>
 </div>
@@ -622,7 +658,7 @@ const signed = v => v == null ? '—' : sgn(v) + nf0.format(Math.abs(v));
 const $ = s => document.querySelector(s);
 const setAll = (sel, txt) => document.querySelectorAll(sel).forEach(e => e.textContent = txt);
 // pourquoi une valeur manque : on l'affiche au lieu de la cacher
-const why = r => !r ? 'rien de saisi' : r.vide ? 'rien de saisi' : r.sansop ? 'opérateurs non saisis' : (state.unit === 'kg' && r.garnies == null) ? 'non converti en kg' : r.garnies_par_op == null ? '—' : null;
+const why = r => !r ? 'NA' : r.vide ? 'NA' : r.sansop ? 'opérateurs non saisis' : (state.unit === 'kg' && r.garnies == null) ? 'non converti en kg' : r.garnies_par_op == null ? '—' : null;
 const tone = (el, v) => { el.classList.toggle('good', v > 0); el.classList.toggle('bad', v < 0); };
 
 // ---------- data helpers ----------
@@ -710,7 +746,7 @@ function weekBars(box, rows, keys, o = {}) {
   }
   rows.forEach((r, i) => {
     const hit = S('rect', {x: m.l + i * band, y: m.t, width: band, height: H - m.t - m.b, fill: 'transparent'}, svg);
-    hit.addEventListener('pointermove', () => tp.show(r.off ? ['S' + r.semaine, 'Rien de saisi cette semaine (congés, arrêt ou oubli de saisie)'] : o.tip(r), m.l + i * band + band / 2, y(Math.max(...keys.map(k => r[k.k] || 0)))));
+    hit.addEventListener('pointermove', () => tp.show(r.off ? ['S' + r.semaine, 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)'] : o.tip(r), m.l + i * band + band / 2, y(Math.max(...keys.map(k => r[k.k] || 0)))));
     hit.addEventListener('pointerleave', () => tp.hide());
   });
 }
@@ -819,7 +855,7 @@ function drawTable() {
   const moys = {}; cols.forEach(k => moys[k] = avg(series(k)));
   const tb = tbl.createTBody();
   weeks.forEach(w => {
-    const tr = tb.insertRow(); tr.insertCell().textContent = 'S' + w; if (!get('TOUS', w)) tr.title = 'Rien de saisi cette semaine (congés, arrêt ou oubli de saisie)';
+    const tr = tb.insertRow(); tr.insertCell().textContent = 'S' + w; if (!get('TOUS', w)) tr.title = 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)';
     cols.forEach(k => { const r = get(k, w); const td = tr.insertCell(); const v = r ? r.garnies_par_op : null;
       if (v == null) { const y = why(r); td.textContent = y; td.className = y === 'opérateurs non saisis' ? 'hm-bad' : 'na'; if (r && r.sansop) td.title = fn(r.garnies) + ' ' + UN() + ' saisies mais 0 opérateur'; return; }
       td.textContent = f1(v); const d = moys[k] ? v / moys[k] - 1 : 0; if (d > 0.1) td.className = 'hm-good'; else if (d < -0.1) td.className = 'hm-bad';
@@ -901,7 +937,7 @@ function drawMKpis() {
   const prev = prevW != null ? sum(weekRows(prevW).map(r => sum(vals(r)))) : null;
   setAll('.m-scope', 'S' + ms.sem + ' · ' + scopeTxt()); setAll('.m-semnum', ms.sem); setAll('.m-ilot-nom', scopeTxt());
   $('#mk-tot').textContent = fn(tot);
-  const v = prev ? (tot / prev - 1) * 100 : null; const e = $('#mk-var'); const off = !MW.includes(ms.sem); e.textContent = off ? 'rien de saisi cette semaine' : prevW ? pct(v) + ' (S' + prevW + ' : ' + fn(prev) + ')' : '—'; tone(e, off ? 0 : v);
+  const v = prev ? (tot / prev - 1) * 100 : null; const e = $('#mk-var'); const off = !MW.includes(ms.sem); e.textContent = off ? 'pas d’infos cette semaine' : prevW ? pct(v) + ' (S' + prevW + ' : ' + fn(prev) + ')' : '—'; tone(e, off ? 0 : v);
   const act = rs.filter(r => sum(vals(r)) > 0);
   $('#mk-act').textContent = fn(act.length);
   const nbm = M.liste.filter((m, k) => inScope(k)).length; $('#mk-nb').textContent = fn(nbm); $('#mk-non').textContent = fn(nbm - act.length);
@@ -1006,7 +1042,7 @@ function barsSimple(box, items, o) {
 }
 
 function drawMSem() {
-  const items = MWF.map(w => { const v = sum(weekRows(w).map(r => sum(vals(r)))); return {w, v, label: 'S' + w, dim: w !== ms.sem, tip: MW.includes(w) ? ['S' + w + ' · ' + scopeTxt(), fn(v) + ' ' + UN()] : ['S' + w, 'Rien de saisi cette semaine (congés, arrêt ou oubli de saisie)']}; });
+  const items = MWF.map(w => { const v = sum(weekRows(w).map(r => sum(vals(r)))); return {w, v, label: 'S' + w, dim: w !== ms.sem, tip: MW.includes(w) ? ['S' + w + ' · ' + scopeTxt(), fn(v) + ' ' + UN()] : ['S' + w, 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)']}; });
   barsSimple($('#ch-msem'), items, {h: 250, label: 'Garnies par semaine', click: d => { ms.sem = d.w; $('#m-sem').value = d.w; drawMachines(); }});
 }
 
@@ -1042,7 +1078,7 @@ function drawMatrice() {
     th(h1, 'Machine', 'sticky', 0, 2); JOURS.forEach(([j, idx]) => th(h1, j, 'day', idx.length)); extra.forEach(t => th(h1, t, 'tot', 0, 2));
     const h2 = thead.insertRow(); M.creneaux.forEach((c, k) => th(h2, POSTE(k), JOURS.some(j => j[1][0] === k) ? 'day' : ''));
   } else {
-    th(h1, 'Machine', 'sticky'); cols.forEach(c => { const e = th(h1, ms.vue === 'jour' ? JOURS[c][0] : 'S' + c); if (ms.vue === 'semaine' && !MW.includes(c)) e.title = 'Rien de saisi cette semaine (congés, arrêt ou oubli de saisie)'; }); extra.forEach(t => th(h1, t, 'tot'));
+    th(h1, 'Machine', 'sticky'); cols.forEach(c => { const e = th(h1, ms.vue === 'jour' ? JOURS[c][0] : 'S' + c); if (ms.vue === 'semaine' && !MW.includes(c)) e.title = 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)'; }); extra.forEach(t => th(h1, t, 'tot'));
   }
   const dl = k => ms.vue === 'poste' && JOURS.some(j => j[1][0] === k);
   const tb = tbl.createTBody(); const ncol = cols.length + 1 + extra.length;
@@ -1108,7 +1144,7 @@ function drawFiche() {
   $('#fk-zero-sub').textContent = (lastG ? 'Dernière garnie : S' + lastG : 'Jamais garnie') + (zeros.length ? ' · ' + zeros.slice(-6).map(w => 'S' + w).join(', ') + (zeros.length > 6 ? '…' : '') : '');
   // par semaine
   barsSimple($('#f-ch-sem'), MWF.map(w => { const v = by.get(w) || 0, on = MW.includes(w); return {v, w, label: 'S' + w, color: on ? 'var(--c1)' : 'var(--grid)',
-    tip: on ? ['Machine ' + m.machine + ' · S' + w, fn(v) + ' ' + UN() + (v ? '' : ' — aucune garnie')] : ['S' + w, 'Rien de saisi cette semaine (congés, arrêt ou oubli de saisie)']}; }),
+    tip: on ? ['Machine ' + m.machine + ' · S' + w, fn(v) + ' ' + UN() + (v ? '' : ' — aucune garnie')] : ['S' + w, 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)']}; }),
     {h: 250, label: 'Garnies par semaine de la machine', refs: [{v: moyIlot, color: 'var(--c2)'}, {v: moy}]});
   // par créneau
   const cr = M.creneaux.map((c, j) => { const v = sum(M.rows.filter(r => r[1] === k).map(r => +r[2 + j] || 0)); return {v, label: '', color: PCOL[POSTE(j)], tip: [c, fn(v) + ' ' + UN() + ' (cumul)']}; });
@@ -1129,7 +1165,7 @@ function drawFiche() {
   [...MWF].reverse().forEach(w => {
     const tr = tb.insertRow(); const on = MW.includes(w), a = rmap.get(w) || [], t = sum(a);
     tr.className = !on ? 'off' : !t ? 'zero' : '';
-    const c0 = tr.insertCell(); c0.className = 'sticky'; c0.textContent = 'S' + w + (!on ? ' · rien de saisi' : !t ? ' · aucune garnie' : '');
+    const c0 = tr.insertCell(); c0.className = 'sticky'; c0.textContent = 'S' + w + (!on ? ' · NA' : !t ? ' · aucune garnie' : '');
     M.creneaux.forEach((c, j) => { const td = tr.insertCell(); if (JOURS.some(x => x[1][0] === j)) td.className = 'dl'; if (on) heatCell(td, +a[j] || 0, max); });
     const ct = tr.insertCell(); ct.className = 'tot'; ct.textContent = on ? fn(t) : '—';
   });
@@ -1145,7 +1181,7 @@ const aggr = rs => { const o = {g: 0, op: 0, pv: 0, po: 0, n: 0}; rs.forEach(r =
 const AW = () => range(ALLW[0], LASTW);
 const rowsOf = (k, ws) => ROWS.filter(r => r.ilot === k && ws.includes(r.semaine));
 function cellRatio(td, a, ref, extra) {
-  if (a.gpo == null) { td.textContent = a.g ? 'opérateurs non saisis' : 'rien de saisi'; td.className = a.g ? 'hm-bad' : 'na'; return; }
+  if (a.gpo == null) { td.textContent = a.g ? 'opérateurs non saisis' : 'NA'; td.className = a.g ? 'hm-bad' : 'na'; return; }
   td.textContent = f1(a.gpo); if (ref) { const d = a.gpo / ref - 1; if (d > 0.1) td.className = 'hm-good'; else if (d < -0.1) td.className = 'hm-bad'; }
   if (extra) { const sm = document.createElement('small'); sm.textContent = extra; td.appendChild(sm); }
   td.title = fn(a.g) + ' ' + UN() + ' / ' + fn(a.op) + ' opérateurs';
@@ -1175,7 +1211,7 @@ function drawAnnuel() {
       const svg = S('svg', {width: W, height: H, 'aria-hidden': 'true'}, box); S('path', {d: 'M' + pts.map((v, i) => xs(i) + ',' + ys(v)).join(' L'), fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2}, svg); } }
   // mois : graphe
   barsSimple($('#a-ch-mois'), mois.map(x => ({v: x.a.gpo || 0, label: MOIS[x.m], color: x.a.gpo == null ? 'var(--grid)' : 'var(--c2)',
-    tip: x.a.gpo == null ? [MOIS[x.m] + ' ' + an, 'Rien de saisi'] : [MOIS[x.m] + ' ' + an + ' · S' + x.wm[0] + ' à S' + x.wm[x.wm.length - 1], f1(x.a.gpo) + ' ' + UN() + ' / opérateur', fn(x.a.g) + ' ' + UN() + ' · ' + fn(x.a.op) + ' opérateurs', x.nsai + ' semaine' + (x.nsai > 1 ? 's' : '') + ' saisie' + (x.nsai > 1 ? 's' : '') + ' sur ' + x.wm.length]})),
+    tip: x.a.gpo == null ? [MOIS[x.m] + ' ' + an, 'Pas d’infos'] : [MOIS[x.m] + ' ' + an + ' · S' + x.wm[0] + ' à S' + x.wm[x.wm.length - 1], f1(x.a.gpo) + ' ' + UN() + ' / opérateur', fn(x.a.g) + ' ' + UN() + ' · ' + fn(x.a.op) + ' opérateurs', x.nsai + ' semaine' + (x.nsai > 1 ? 's' : '') + ' saisie' + (x.nsai > 1 ? 's' : '') + ' sur ' + x.wm.length]})),
     {h: 260, lw: 44, label: 'Garnies par opérateur par mois', refs: [{v: tous.gpo}]});
   { const svg = $('#a-ch-mois svg'); if (svg) { const W = +svg.getAttribute('width'), band = (W - 42) / mois.length; mois.forEach((x, i) => T(svg, 34 + i * band + band / 2, 12, x.nsai + '/' + x.wm.length + ' sem.', {'text-anchor': 'middle', style: x.nsai < x.wm.length ? 'fill:var(--bad);font-size:10.5px' : 'font-size:10.5px'})); } }
   // îlot × mois
@@ -1195,7 +1231,7 @@ function drawAnnuel() {
       qs.forEach(x => { const a = aggr(rowsOf(k, x.w)); cellRatio(tr.insertCell(), a, ilAvg[k], prev && prev.gpo && a.gpo ? pct((a.gpo / prev.gpo - 1) * 100) + ' vs T' + x.q : null); prev = a; }); }); }
   // cumul
   { let c = 0; const rows = ws.map(w => { const r = get('TOUS', w); c += r && r.garnies ? r.garnies : 0; return {semaine: w, v: c, g: r ? r.garnies : null}; });
-    lineChart($('#a-ch-cumul'), rows, r => r.v, {h: 260, label: 'Cumul annuel', tip: r => ['S' + r.semaine, 'Cumul : ' + fn(r.v) + ' ' + UN(), r.g == null ? 'Rien de saisi cette semaine' : 'Semaine : ' + fn(r.g) + ' ' + UN()]}); }
+    lineChart($('#a-ch-cumul'), rows, r => r.v, {h: 260, label: 'Cumul annuel', tip: r => ['S' + r.semaine, 'Cumul : ' + fn(r.v) + ' ' + UN(), r.g == null ? 'Pas d’infos cette semaine' : 'Semaine : ' + fn(r.g) + ' ' + UN()]}); }
   // part des îlots
   { const box = $('#a-ch-part'); box.replaceChildren(); const al = ILOTS.map(k => ({k, a: aggr(rowsOf(k, ws))}));
     const tg = sum(al.map(x => x.a.g)), to = sum(al.filter(x => x.a.g).map(x => x.a.op));
@@ -1306,6 +1342,15 @@ useg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   applyUnit(); if (!$('#tab-synthese').hidden) drawAll(); drawMachines(); drawFiche(); drawAnnuel();
 }));
 applyUnit();
+// ---------- bandeau : réseau ----------
+(() => { const svg = $('#net'); if (!svg) return; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pts = []; for (let i = 0; i < 70; i++) pts.push([300 + rnd() * 900, rnd() * 240, rnd()]);
+  const g = S('g', {}, svg);
+  pts.forEach((a, i) => pts.slice(i + 1).forEach(b => { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < 130) S('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'oklch(80% 0.06 230)', 'stroke-opacity': (0.35 * (1 - d / 130)).toFixed(3), 'stroke-width': 0.8}, g); }));
+  pts.forEach(([x, y, r]) => { const hot = r > 0.55; if (hot) S('circle', {cx: x, cy: y, r: 6 + r * 6, fill: 'oklch(75% 0.15 55)', 'fill-opacity': 0.12}, g);
+    S('circle', {cx: x, cy: y, r: hot ? 1.8 + r : 1.1, fill: hot ? 'oklch(82% 0.14 60)' : 'oklch(92% 0.03 230)', 'fill-opacity': hot ? 0.95 : 0.7}, g); });
+  for (let i = 0; i < 160; i++) S('circle', {cx: 380 + rnd() * 820, cy: rnd() * 240, r: 0.6 + rnd() * 0.9, fill: 'oklch(78% 0.14 55)', 'fill-opacity': (0.25 + rnd() * 0.5).toFixed(2)}, g);
+})();
 // ---------- export PDF ----------
 const PDF_ICON = '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>';
 function redrawVisible() { drawAll(); drawMachines(); drawFiche(); drawAnnuel(); }
@@ -1314,10 +1359,10 @@ function exportPdf(target, nom) {
   body.classList.add('printing', 'print-only'); target.classList.add('print-target');
   for (let e = target.parentElement; e && !e.classList.contains('wrap'); e = e.parentElement) e.classList.add('print-path');
   $('#print-unit').textContent = state.unit === 'kg' ? 'kg' : 'garnies';
-  const t0 = document.title;
-  document.title = ['Charge ilots', nom, state.unit === 'kg' ? 'kg' : 'garnies', 'S' + LASTW].join(' - ').replace(/[\/\\:*?"<>|]/g, '-');
+  const t0 = document.title; $('#doc-title').textContent = nom;
+  document.title = ['Charge ilots', nom, state.unit === 'kg' ? 'kg' : 'garnies', 'S' + LASTW].join(' - ').replace(/×/g, 'x').replace(/[\/\\:*?"<>|]/g, '-');
   redrawVisible();
-  const done = () => { body.classList.remove('printing', 'print-only'); target.classList.remove('print-target'); document.querySelectorAll('.print-path').forEach(e => e.classList.remove('print-path')); document.title = t0; redrawVisible(); window.removeEventListener('afterprint', done); };
+  const done = () => { body.classList.remove('printing', 'print-only'); target.classList.remove('print-target'); document.querySelectorAll('.print-path').forEach(e => e.classList.remove('print-path')); document.title = t0; $('#doc-title').textContent = ''; redrawVisible(); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   setTimeout(() => window.print(), 60);
 }
@@ -1327,14 +1372,14 @@ function pdfBtn(label, title, onClick, corner) {
 }
 const ficheNom = () => fs.k != null ? 'Fiche machine ' + M.liste[fs.k].machine + ' (' + NOMS[M.liste[fs.k].ilot] + ')' : 'Fiche machine';
 const machNom = () => 'Machines ' + scopeTxt() + ' S' + ms.sem;
-[['synthese', 'Synthèse', () => 'Synthese ' + (state.debut ? 'depuis S' + state.debut : '')], ['machines', 'Machines', machNom], ['fiche', 'Fiche', ficheNom], ['annuel', 'Année', () => 'Analyse annuelle ' + (DATA.annee || '')]].forEach(([id, lab, nom]) => {
+[['synthese', 'Synthèse', () => 'Synthèse ' + (state.debut ? 'depuis S' + state.debut : '')], ['machines', 'Machines', machNom], ['fiche', 'Fiche', ficheNom], ['annuel', 'Année', () => 'Analyse annuelle ' + (DATA.annee || '')]].forEach(([id, lab, nom]) => {
   const panel = $('#tab-' + id); const bar = document.createElement('div'); bar.className = 'pdf-bar';
   bar.appendChild(pdfBtn('Exporter l’onglet ' + lab + ' en PDF', 'Exporter tout l’onglet ' + lab, () => exportPdf(panel, nom())));
   panel.insertBefore(bar, panel.firstChild);
 });
-[['#sec-tous', 'Tous les ilots par semaine'], ['#sec-table', 'Tableau ilot x semaine'], ['#sec-comp', 'Comparatif des ilots'],
+[['#sec-tous', 'Tous les îlots par semaine'], ['#sec-table', 'Tableau îlot × semaine'], ['#sec-comp', 'Comparatif des îlots'],
  ['#sec-mcomp', () => 'Comparaison machines ' + NOMS[compIlot()] + ' S' + ms.sem], ['#sec-matrice', () => 'Garnies par machine ' + scopeTxt() + ' S' + ms.sem],
- ['#a-tbl-mois', 'Ilot x mois'], ['#a-tbl-trim', 'Trimestres'], ['#a-tbl-ops', 'Operateurs prevus vs realises'], ['#a-tbl-mach', 'Machines sur l annee'], ['#a-ch-part', 'Poids des ilots']
+ ['#a-tbl-mois', 'Îlot × mois'], ['#a-tbl-trim', 'Trimestres'], ['#a-tbl-ops', 'Opérateurs prévus vs réalisés'], ['#a-tbl-mach', 'Machines sur l’année'], ['#a-ch-part', 'Poids des îlots']
 ].forEach(([sel, nom]) => { const el = $(sel); if (!el) return; const card = el.closest('section') || el; card.classList.add('has-pdf');
   card.insertBefore(pdfBtn('PDF', 'Exporter ce bloc', () => exportPdf(card, typeof nom === 'function' ? nom() : nom), true), card.firstChild); });
 const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;
