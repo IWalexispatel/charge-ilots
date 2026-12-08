@@ -67,6 +67,44 @@ def machines(wb):
     return {"creneaux": CRENEAUX, "liste": liste, "rows": rows}
 
 
+def heures(wb, liste):
+    """Onglet COMPTEURS MÉTIERS : relevés des compteurs horaires (ligne 2 = dates, une ligne par machine).
+    Heures d'une semaine = écart entre deux relevés consécutifs, rattaché à la semaine ISO du relevé ;
+    un écart couvrant plusieurs semaines est réparti à parts égales (marqué estimé)."""
+    if "COMPTEURS MÉTIERS" not in wb.sheetnames:
+        return {"releves": None, "par_machine": {}}
+    ws = wb["COMPTEURS MÉTIERS"]
+    hdr = [c.value for c in ws[2]]
+    cols = [i for i, h in enumerate(hdr) if isinstance(h, datetime.datetime)]
+    idx = {(m["ilot"], str(m["machine"]).strip().upper()): k for k, m in enumerate(liste)}
+    out, last = {}, None
+    for r in ws.iter_rows(min_row=3, values_only=True):
+        if not isinstance(r[1], (int, float)) or not isinstance(r[2], str):
+            continue
+        nom = r[2].strip().upper()
+        code = CODES.get("AUTOMOBILE" if nom == "AUTO" else nom)
+        k = idx.get((code, str(r[3]).strip().upper())) if code else None
+        if k is None:
+            continue
+        pts = [(hdr[i].date(), float(r[i])) for i in cols if isinstance(r[i], (int, float)) and not isinstance(r[i], bool)]
+        if len(pts) < 2 or max(v for _, v in pts) <= 0:
+            continue
+        sem = {}
+        for (d1, v1), (d2, v2) in zip(pts, pts[1:]):
+            w1, w2 = d1.isocalendar()[1], d2.isocalendar()[1]
+            if d1.isocalendar()[0] != d2.isocalendar()[0] or w2 <= w1:
+                continue
+            h = v2 - v1
+            if h < 0:
+                continue
+            n = w2 - w1
+            for w in range(w1 + 1, w2 + 1):
+                sem[w] = [round(h / n, 2), 1 if n > 1 else 0]
+        out[k] = {"semaines": sem, "premier": pts[0][0].isoformat(), "dernier": pts[-1][0].isoformat()}
+        last = max(last or pts[-1][0], pts[-1][0])
+    return {"releves": last.isoformat() if last else None, "par_machine": out}
+
+
 def main(src, dst):
     wb = openpyxl.load_workbook(src, data_only=True)
     pg, op = wb["POSTES+GARNIES"], wb["OPÉRATEURS"]
@@ -99,8 +137,10 @@ def main(src, dst):
         {"label": "Classeur", "value": os.path.basename(src)},
         {"label": "Extrait le", "value": datetime.datetime.now().strftime("%d/%m/%Y %H:%M")},
     ]
+    mach = machines(wb)
+    mach["heures"] = heures(wb, mach["liste"])
     with open(dst, "w", encoding="utf-8") as f:
-        json.dump({"rows": rows, "machines": machines(wb), "meta": meta}, f, ensure_ascii=False)
+        json.dump({"rows": rows, "machines": mach, "meta": meta}, f, ensure_ascii=False)
     print(len(rows), "lignes, semaines", rows[0]["semaine"], "→", rows[-1]["semaine"])
 
 
