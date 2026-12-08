@@ -234,13 +234,20 @@ table.ann td small{display:block;font-size:10.5px;color:var(--muted);font-weight
 .pdf-bar{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .print-unit{display:none}
 body.printing .wrap{max-width:1040px}
-@page{@bottom-left{content:"International Wire Europe · Tresse Métallique J. Forissier — Bureau des méthodes · Document interne";font:8.5px/1.2 "Segoe UI",Arial,sans-serif;color:#7a6a5c;border-top:1.5px solid #c56a2d;vertical-align:top;padding-top:6px}
+body.printing .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.printing .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.printing .multiples{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.printing .hero{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}
+body.printing .hero-grid{grid-template-columns:minmax(0,1fr) auto}
+body.printing .h-area{min-height:80px;height:80px;flex:none}
+body.printing .h-area-wrap{min-height:80px;flex:none}
+@page{@top-left{content:"\00a0"}@top-center{content:"\00a0"}@top-right{content:"\00a0"}@bottom-center{content:"\00a0";border-top:1.5px solid #c56a2d;vertical-align:top}@bottom-left{content:"International Wire Europe · Tresse Métallique J. Forissier — Bureau des méthodes · Document interne";font:8.5px/1.2 "Segoe UI",Arial,sans-serif;color:#7a6a5c;border-top:1.5px solid #c56a2d;vertical-align:top;padding-top:6px}
   @bottom-right{content:counter(page) " / " counter(pages);font:8.5px/1.2 "Segoe UI",Arial,sans-serif;color:#7a6a5c;border-top:1.5px solid #c56a2d;vertical-align:top;padding-top:6px}}
 @media print{
   body,body *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   header.banner{border-radius:6px;box-shadow:none;padding:16px 22px 14px;gap:16px}
   header.banner h1{font-size:22px}
-  .doc-title{display:block;font-size:20px;font-weight:500;color:#c56a2d;text-align:center;margin:12px 0 6px;letter-spacing:-.01em}
+  .doc-title{display:block;font-size:19px;font-weight:500;color:#c56a2d;text-align:center;margin:8px 0 4px;letter-spacing:-.01em}
   .doc-title:empty{display:none}
   body.print-only .wrap>.doc-title{display:block!important}
   .pdf-btn,.pdf-bar,.unit-seg,.f-nav{display:none!important}
@@ -268,7 +275,25 @@ body.printing .wrap{max-width:1040px}
   .tab-panel[hidden]{display:flex!important}
   #tab-machines{break-before:page}
   .mat-wrap{max-height:none;overflow:visible}
-  @page{size:A4 landscape;margin:10mm}
+  @page{size:A4 landscape;margin:10mm 10mm 12mm}
+  .hero{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)!important;gap:14px!important}
+  .hero-grid{grid-template-columns:minmax(0,1fr) auto!important}
+  .hero-main{padding:18px 22px!important;break-inside:avoid;box-shadow:none!important}
+  .hero h2{font-size:26px!important;margin:8px 0 6px!important}
+  .lede{font-size:12.5px!important}
+  .ring{width:100px!important;height:100px!important}
+  .ring .rv b{font-size:22px!important}
+  .h-area-wrap{min-height:80px!important;flex:none!important;margin-top:10px!important}
+  .h-area{height:80px!important;min-height:80px!important;flex:none!important}
+  .hstats{margin-top:10px!important}
+  .hstat{padding:6px 10px!important}
+  .wk-list li{padding:4px 10px!important}
+  .tab-panel>section{break-inside:avoid}
+  h2,.sub{break-after:avoid}
+  .hero,.kpis,.grid2,.multiples,.weekcard,section.card,.f-head{break-inside:avoid}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .multiples{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .grid2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   :root{color-scheme:light;--bg:#fff;--fg:#1b2430;--muted:#5d6b7a;--line:#dde2e8;--grid:#eef1f4;--solid:#fff;--solid2:#f4f6f8;--ref:#333;--glass:#fff;--glass-strong:#fff;--edge:#ddd}
   body{background:#fff;font-size:12px}
   .card,.mini{break-inside:avoid;backdrop-filter:none;background:#fff;box-shadow:none;border-color:#ddd}
@@ -1353,7 +1378,8 @@ applyUnit();
 })();
 // ---------- export PDF ----------
 const PDF_ICON = '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>';
-function redrawVisible() { drawAll(); drawMachines(); drawFiche(); drawAnnuel(); }
+function redrawVisible() { drawAll(); drawMachines(); drawFiche(); drawAnnuel();
+  if (document.body.classList.contains('printing')) requestAnimationFrame(() => document.querySelectorAll('.chart svg, .h-area svg, .spark svg').forEach(v => { const w = v.getAttribute('width'), h = v.getAttribute('height'); if (w && h && !v.getAttribute('viewBox')) v.setAttribute('viewBox', '0 0 ' + w + ' ' + h); v.style.maxWidth = '100%'; v.style.height = 'auto'; })); }
 function exportPdf(target, nom) {
   const body = document.body;
   body.classList.add('printing', 'print-only'); target.classList.add('print-target');
@@ -1364,7 +1390,7 @@ function exportPdf(target, nom) {
   redrawVisible();
   const done = () => { body.classList.remove('printing', 'print-only'); target.classList.remove('print-target'); document.querySelectorAll('.print-path').forEach(e => e.classList.remove('print-path')); document.title = t0; $('#doc-title').textContent = ''; redrawVisible(); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
-  setTimeout(() => window.print(), 60);
+  setTimeout(() => window.print(), 250);
 }
 function pdfBtn(label, title, onClick, corner) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'pdf-btn' + (corner ? ' corner' : ''); b.innerHTML = PDF_ICON; b.append(label);
