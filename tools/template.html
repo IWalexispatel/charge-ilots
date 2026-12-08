@@ -1323,7 +1323,7 @@ function applyUnit() {
   document.querySelectorAll('.U').forEach(e => { if (e.dataset.g == null) e.dataset.g = e.textContent; e.textContent = kg ? e.dataset.kg : e.dataset.g; });
   document.querySelectorAll('#seg-unit button').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === state.unit));
   document.title = 'Charge des îlots de tressage — ' + (kg ? 'kg' : 'Garnies') + ' / opérateur';
-  const note = $('#kgnote'); note.hidden = !kg; note.replaceChildren(); $('#kg-methode').replaceChildren();
+  const note = $('#kgnote'); note.hidden = true; note.replaceChildren(); $('#kg-methode').replaceChildren();
   if (KGINFO) {
     const b = t => { const e = document.createElement('b'); e.textContent = t; return e; };
     const parts = [b('Conversion en kg : '), 'garnies × fuseaux de la machine × (poids maxi − poids à vide) de la canette, d’après la consigne C IW235-C.'];
