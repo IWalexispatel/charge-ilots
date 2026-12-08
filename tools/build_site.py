@@ -43,6 +43,11 @@ def build(src, out_dir, password=None):
         data = encrypt(data, password)
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     os.makedirs(out_dir, exist_ok=True)
+    A = os.path.join(HERE, "assets")
+    b64 = lambda n: base64.b64encode(open(os.path.join(A, n), "rb").read()).decode()
+    svg = open(os.path.join(A, "iw-europe-france.svg"), encoding="utf-8").read().strip()
+    tpl = (tpl.replace("__LOGO_SVG__", svg).replace("__MARK_PNG__", b64("iw-mark.png"))
+              .replace("__BG_JPG__", b64("bandeau-globe.jpg")))
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(tpl.replace("__DATA__", js))
     print("Site généré :", os.path.join(out_dir, "index.html"))
