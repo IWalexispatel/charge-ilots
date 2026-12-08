@@ -200,6 +200,8 @@ table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
 table.mat tr.off td{background:var(--grid);color:var(--muted);font-style:italic}
 table.mat tr.zero td.sticky{color:var(--bad);font-weight:650}
 /* annuel */
+section.card:has(> .a-fill){display:flex;flex-direction:column}
+.a-fill{flex:1;min-height:360px}
 .a-hbar text{font-size:12px;fill:var(--muted);font-family:var(--sans)}
 table.ann td.na{font-style:italic}
 table.ann td small{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
@@ -524,7 +526,7 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
       <h2>Cumul de l’année</h2>
       <p class="sub">Courbe : <span class="U" data-kg="kg">garnies</span> cumulées depuis janvier (axe de gauche). Barres : <span class="U" data-kg="kg">garnies</span> de chaque semaine (axe de droite) ; trait pointillé : moyenne par semaine saisie. Les semaines sans saisie font un palier.</p>
       <div class="legend"><span><i class="sw" style="background:var(--c2)"></i>Semaine</span><span><i class="sw" style="background:var(--c1)"></i>Cumul</span><span><i class="swl"></i>Moyenne / semaine</span></div>
-      <div class="chart" id="a-ch-cumul"></div>
+      <div class="chart a-fill" id="a-ch-cumul"></div>
     </section>
   </div>
   <div class="grid2">
@@ -1214,7 +1216,7 @@ function cellRatio(td, a, ref, extra) {
 }
 function cumulChart(box, rows) {
   box.replaceChildren(); if (!rows.length) return;
-  const W = Math.max(260, box.clientWidth), H = 450, m = {t: 18, r: 52, b: 26, l: 58};
+  const W = Math.max(260, box.clientWidth), H = Math.max(360, Math.floor(box.clientHeight) - 4), m = {t: 18, r: 52, b: 26, l: 58};
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'Cumul annuel et production par semaine'}, box);
   const n = rows.length, band = (W - m.l - m.r) / n, xc = i => m.l + i * band + band / 2;
   const cmax = rows[n - 1].v || 1, st = niceMax(cmax / 5), ymax = st * Math.ceil(cmax / st), y = lin(0, ymax, H - m.b, m.t);
