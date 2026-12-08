@@ -520,7 +520,7 @@ function buildKg() {
     ecart_op: t.op_realise - t.op_prevu, garnies_par_op: t.op_realise ? t.garnies / t.op_realise : null, garnies_par_poste: t.postes ? t.garnies / t.postes : null}); });
   ROWS_KG = out;
   MROWS_KG = MROWS_G.map(r => { const q = MLIST[r[1]].kgGar; return [r[0], r[1], ...r.slice(2).map(v => q == null ? 0 : (+v || 0) * q)]; });
-  KGINFO = {exclus, est: [...new Set(MLIST.filter(m => m.kgEst && m.can).map(m => m.can))], moy: MLIST.filter(m => m.canSrc === 'moyenne îlot').map(m => m.machine + ' (' + NOMS[m.ilot] + ')')};
+  KGINFO = {exclus, est: [...new Set(MLIST.filter(m => m.kgEst && m.can && m.canSrc !== 'moyenne îlot').map(m => m.can))], moy: MLIST.filter(m => m.canSrc === 'moyenne îlot').map(m => m.machine + ' (' + NOMS[m.ilot] + (m.can ? ', ' + m.can + ' sans poids dans la consigne' : '') + ')')};
 }
 buildKg();
 const state0unit = (() => { try { return localStorage.getItem(UNIT_KEY) === 'kg' && ROWS_KG ? 'kg' : 'g'; } catch (e) { return 'g'; } })();
@@ -1114,7 +1114,7 @@ function applyUnit() {
     const parts = [b('Conversion en kg : '), 'garnies × fuseaux de la machine × (poids maxi − poids à vide) de la canette, d’après la consigne C IW235-C.'];
     if (KGINFO.exclus.length) parts.push(' ' + KGINFO.exclus.map(k => NOMS[k]).join(', ') + ' : canette absente de la consigne, non converti (exclu de « Tous les îlots »).');
     if (KGINFO.est.length) parts.push(' Poids à vide estimé pour ' + KGINFO.est.join(', ') + '.');
-    if (KGINFO.moy.length) parts.push(' Machine sans canette connue, moyenne de l’îlot : ' + KGINFO.moy.join(', ') + '.');
+    if (KGINFO.moy.length) parts.push(' Poids moyen de l’îlot utilisé pour : ' + KGINFO.moy.join(', ') + '.');
     note.append(...parts.map(p => typeof p === 'string' ? document.createTextNode(p) : p));
     const p2 = $('#kg-methode'); p2.append(b('En kg'), document.createTextNode(' : chaque garnie est convertie machine par machine (onglet GARNIES PAR MACHINES PAR ÎLOT : canette et nombre de fuseaux ; à défaut de canette, celle que la consigne indique pour l’îlot et le nombre de fuseaux). Pour les semaines sans détail par machine, on applique le poids moyen par garnie de l’îlot. Les opérateurs et postes ne changent pas.'));
   }
