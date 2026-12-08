@@ -168,6 +168,16 @@ table.mat tr.mrow:hover td.sticky{color:var(--c1)}
 table.mat tr.sel td.sticky{color:var(--c1);font-weight:700}
 table.mat td.z{color:transparent}
 table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
+/* fiche machine */
+.f-search{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--glass-strong);color:var(--fg);width:150px}
+.f-nav{font:inherit;font-size:15px;width:34px;height:34px;border:1px solid var(--edge);border-radius:12px;background:var(--glass-strong);color:var(--fg);cursor:pointer}
+.f-nav:disabled{opacity:.35;cursor:default}
+.f-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.f-head .wk-num{width:auto;min-width:64px;padding:0 14px;font-size:26px}
+.f-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.f-empty{padding:30px;text-align:center;color:var(--muted)}
+table.mat tr.off td{background:var(--grid);color:var(--muted);font-style:italic}
+table.mat tr.zero td.sticky{color:var(--bad);font-weight:650}
 /* lock */
 #lock{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
 #lock[hidden]{display:none}
@@ -182,7 +192,8 @@ table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
   .app{grid-template-columns:minmax(0,1fr)}
   .eyebrow{white-space:normal}
   .tabs{position:fixed;top:auto;bottom:12px;left:12px;right:12px;height:auto;margin:0;flex-direction:row;justify-content:space-around;padding:8px;z-index:30;border-radius:24px}
-  .tabs button{border-radius:16px}
+  .tabs button{border-radius:16px;width:auto;flex:1}
+  .f-search{width:110px}
   .brand,.tabs .spacer{display:none}
   .wrap{padding:18px 14px 110px}
   h1{font-size:24px}.hero h2{font-size:26px}
@@ -211,6 +222,7 @@ table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
   <div class="brand" aria-hidden="true">IW</div>
   <button type="button" role="tab" data-tab="synthese" aria-selected="true" title="Synthèse garnies / opérateur"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/></svg>Synthèse</button>
   <button type="button" role="tab" data-tab="machines" aria-selected="false" title="Détail par machine"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>Machines</button>
+  <button type="button" role="tab" data-tab="fiche" aria-selected="false" title="Fiche d’une machine"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/><path d="M8.5 11h5M11 8.5v5"/></svg>Fiche</button>
   <div class="spacer"></div>
   <button type="button" id="logout" title="Se déconnecter"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>Quitter</button>
 </nav>
@@ -338,22 +350,54 @@ table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
   </div>
   <section class="card" id="sec-mcomp">
     <div class="sec-head"><h2>Comparaison des machines — <span class="mc-nom"></span> · S<span class="m-semnum"></span></h2><label id="mc-sel-wrap"><span class="tlabel">Îlot comparé</span><select id="mc-ilot"></select></label></div>
-    <p class="sub">Barre : <span class="U" data-kg="kg">garnies</span> de la semaine, par poste (matin · soir · nuit). Trait foncé : moyenne par semaine de la machine sur <span id="mc-per">—</span>. L’échelle est la même pour toutes les semaines. Cliquez une machine pour voir son historique.</p>
+    <p class="sub">Barre : <span class="U" data-kg="kg">garnies</span> de la semaine, par poste (matin · soir · nuit). Trait foncé : moyenne par semaine de la machine sur <span id="mc-per">—</span>. L’échelle est la même pour toutes les semaines. Cliquez une machine pour ouvrir sa fiche.</p>
     <div class="legend"><span><i class="sw" style="background:var(--pM)"></i>Matin</span><span><i class="sw" style="background:var(--pS)"></i>Soir</span><span><i class="sw" style="background:var(--pN)"></i>Nuit</span><span><i class="swl" style="border-top-style:solid;width:3px;height:12px;border-top:0;border-left:3px solid var(--ref);vertical-align:-2px"></i>Moyenne</span></div>
     <div class="chart" id="ch-mcomp"></div>
   </section>
   <section class="card" id="sec-matrice">
     <h2 id="m-titre">—</h2>
-    <p class="sub"><span class="U" data-kg="kg de fil">Nombre de garnies</span> par machine. Plus la case est foncée, plus il y en a. Cliquez une machine pour voir son historique.</p>
+    <p class="sub"><span class="U" data-kg="kg de fil">Nombre de garnies</span> par machine. Plus la case est foncée, plus il y en a. Cliquez une machine pour ouvrir sa fiche.</p>
     <div class="tablewrap mat-wrap"><table class="mat" id="m-table"></table></div>
   </section>
-  <section class="card" id="m-fiche" hidden>
-    <h2 id="mf-titre">—</h2>
-    <p class="sub" id="mf-sub">—</p>
-    <div class="grid2">
-      <div><div class="k-label"><span class="U" data-kg="kg">Garnies</span> par semaine (toutes les semaines saisies)</div><div class="chart" id="mf-ch"></div></div>
-      <div><div class="k-label"><span class="U" data-kg="kg">Garnies</span> par créneau, cumul sur toutes les semaines</div><div class="chart" id="mf-cr"></div></div>
-    </div>
+</div>
+<div class="tab-panel" id="tab-fiche" hidden>
+  <div class="toolbar">
+    <div><span class="tlabel">N° machine</span><input class="f-search" id="f-search" type="search" list="f-list" placeholder="ex. 1519" autocomplete="off"><datalist id="f-list"></datalist></div>
+    <div><span class="tlabel">Îlot</span><select id="f-ilot"></select></div>
+    <div><span class="tlabel">Machine</span><button type="button" class="f-nav" id="f-prev" title="Machine précédente de l’îlot">‹</button> <select id="f-mach"></select> <button type="button" class="f-nav" id="f-next" title="Machine suivante de l’îlot">›</button></div>
+  </div>
+  <section class="card f-head">
+    <div class="wk-num" id="f-num">—</div>
+    <div><h2 id="f-titre">—</h2><div class="f-chips" id="f-chips"></div></div>
+  </section>
+  <div class="kpis">
+    <div class="card"><div class="k-label">Dernière semaine · <span id="fk-semlab">—</span></div><div class="k-val" id="fk-last">—</div><div class="k-sub" id="fk-last-sub">—</div></div>
+    <div class="card"><div class="k-label">Moyenne par semaine travaillée</div><div class="k-val" id="fk-moy">—</div><div class="k-sub" id="fk-moy-sub">—</div></div>
+    <div class="card"><div class="k-label">Rang dans l’îlot (moyenne / semaine)</div><div class="k-val" id="fk-rang">—</div><div class="k-sub" id="fk-rang-sub">—</div></div>
+    <div class="card"><div class="k-label">Semaines travaillées sans garnie</div><div class="k-val" id="fk-zero">—</div><div class="k-sub" id="fk-zero-sub">—</div></div>
+  </div>
+  <section class="card">
+    <h2><span class="U" data-kg="kg">Garnies</span> par semaine</h2>
+    <p class="sub">Toutes les semaines depuis le début de la saisie par machine, y compris celles à zéro et les semaines sans saisie. Pointillés : moyenne de la machine (foncé) et moyenne des machines de l’îlot (clair).</p>
+    <div class="chart" id="f-ch-sem"></div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <h2><span class="U" data-kg="kg">Garnies</span> par créneau — cumul</h2>
+      <p class="sub">Somme de toutes les semaines, du lundi matin au samedi matin.</p>
+      <div class="legend"><span><i class="sw" style="background:var(--pM)"></i>Matin</span><span><i class="sw" style="background:var(--pS)"></i>Soir</span><span><i class="sw" style="background:var(--pN)"></i>Nuit</span></div>
+      <div class="chart" id="f-ch-cr"></div>
+    </section>
+    <section class="card">
+      <h2>Face aux autres machines de l’îlot</h2>
+      <p class="sub">Moyenne par semaine travaillée de chaque machine de l’îlot. La machine consultée est en couleur. Cliquez une barre pour ouvrir sa fiche.</p>
+      <div class="chart" id="f-ch-ilot"></div>
+    </section>
+  </div>
+  <section class="card">
+    <h2>Historique détaillé — semaine × créneau</h2>
+    <p class="sub">Une ligne par semaine, la plus récente en haut. Ligne grisée : rien de saisi cette semaine. Numéro de semaine en rouge : aucune garnie sur une semaine travaillée.</p>
+    <div class="tablewrap mat-wrap"><table class="mat" id="f-table"></table></div>
   </section>
 </div>
 <footer>Page générée automatiquement à partir du classeur Excel de calcul de charge.</footer>
@@ -831,7 +875,7 @@ function drawComp2() {
     const hit = S('rect', {x: 0, y: y0, width: W, height: bh, fill: 'transparent'}, svg); hit.style.cursor = 'pointer';
     hit.addEventListener('pointermove', () => tp.show(['Machine ' + M.liste[d.k].machine + ' · S' + ms.sem, fn(d.t) + ' ' + UN() + ' (matin ' + fn(d.p.M) + ' · soir ' + fn(d.p.S) + ' · nuit ' + fn(d.p.N) + ')', 'Moyenne ' + $('#mc-per').textContent + ' : ' + f1(d.moy) + ' / semaine', mInfo(d.k)], x(Math.max(d.t, d.moy)) / 2 + m.l / 2, y0));
     hit.addEventListener('pointerleave', () => tp.hide());
-    hit.addEventListener('click', () => { ms.machine = d.k; drawComp2(); drawMatrice(); drawFiche(); $('#m-fiche').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
+    hit.addEventListener('click', () => openMachine(d.k));
   });
 }
 
@@ -865,6 +909,7 @@ function barsSimple(box, items, o) {
   ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
   const band = (W - m.l - m.r) / items.length, bw = Math.max(2, band * 0.72), tp = tooltip(box);
   const every = Math.max(1, Math.ceil(items.length / Math.max(1, Math.floor((W - m.l - m.r) / (o.lw || 34)))));
+  (o.refs || []).forEach(rf => { if (rf.v == null) return; S('line', {x1: m.l, x2: W - m.r, y1: y(rf.v), y2: y(rf.v), stroke: rf.color || 'var(--ref)', 'stroke-dasharray': '5 4', 'stroke-width': 1.5}, svg); });
   items.forEach((d, i) => {
     const x0 = m.l + i * band + (band - bw) / 2;
     S('rect', {x: x0, y: y(d.v), width: bw, height: y(0) - y(d.v), rx: 2, fill: d.color || 'var(--c1)', opacity: d.dim ? 0.4 : 1}, svg);
@@ -932,7 +977,7 @@ function drawMatrice() {
       const arr = cols.map((c, j) => { const v = getV(k, c, rmap); sub[j] += v; grand[j] += v; const c2 = tr.insertCell(); if (dl(c)) c2.className = 'dl'; heatCell(c2, v, max); return v; });
       const t = sum(arr); const ct = tr.insertCell(); ct.className = 'tot'; ct.textContent = fn(t);
       if (ms.vue === 'semaine') { const a = tr.insertCell(); a.className = 'tot'; a.textContent = f1(t / nTrav); }
-      tr.addEventListener('click', () => { ms.machine = k; drawComp2(); drawMatrice(); drawFiche(); $('#m-fiche').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
+      tr.addEventListener('click', () => openMachine(k));
     });
     if (ms.ilot === 'TOUS') { const tr = tb.insertRow(); tr.className = 'sub'; const td = tr.insertCell(); td.className = 'sticky'; td.textContent = 'Total ' + NOMS[g]; addTotals(tr, sub); }
   });
@@ -940,24 +985,91 @@ function drawMatrice() {
   const tf = tbl.createTFoot().insertRow(); tf.className = 'sub'; const td = tf.insertCell(); td.className = 'sticky'; td.textContent = 'Total ' + scopeTxt(); addTotals(tf, grand);
 }
 
-function drawFiche() {
-  const k = ms.machine, box = $('#m-fiche');
-  if (k == null || !inScope(k)) { box.hidden = true; return; }
-  box.hidden = false; const m = M.liste[k];
-  $('#mf-titre').textContent = 'Machine ' + m.machine + ' — ' + NOMS[m.ilot];
-  const rs = M.rows.filter(r => r[1] === k).sort((a, b) => a[0] - b[0]);
-  const tot = sum(rs.map(r => sum(vals(r)))), nw = MW.length;
-  $('#mf-sub').textContent = [mInfo(k), 'échelles communes à toutes les machines de l’îlot ' + NOMS[m.ilot], fn(tot) + ' ' + UN() + ' sur ' + nw + ' semaine' + (nw > 1 ? 's' : '') + ' saisie' + (nw > 1 ? 's' : ''), 'moyenne ' + f1(nw ? tot / nw : null) + ' / semaine'].filter(Boolean).join(' · ');
-  const byW = new Map(rs.map(r => [r[0], sum(vals(r))]));
-  barsSimple($('#mf-ch'), MWF.map(w => { const v = byW.get(w) || 0; return {v, label: 'S' + w, dim: w !== ms.sem, tip: MW.includes(w) ? ['Machine ' + m.machine + ' · S' + w, fn(v) + ' ' + UN()] : ['S' + w, 'Rien de saisi cette semaine (congés, arrêt ou oubli de saisie)']}; }), {h: 220, max: ilotMax(m.ilot).week, label: 'Garnies par semaine de la machine'});
-  const cr = M.creneaux.map((c, j) => ({v: sum(rs.map(r => +r[2 + j] || 0)), label: c.split(' ')[1], color: PCOL[POSTE(j)], tip: [c, fn(sum(rs.map(r => +r[2 + j] || 0))) + ' ' + UN() + ' (cumul)']}));
-  cr.forEach((d, j) => { if (j % 3 === 0 || j === 15) d.label = JOURS.find(x => x[1][0] === j)[0]; else d.label = ''; });
-  barsSimple($('#mf-cr'), cr, {h: 220, lw: 10, max: ilotMax(m.ilot).cren, label: 'Garnies par créneau'});
+// ---------- onglet fiche machine ----------
+const fs = {k: null};
+const ordreIlot = g => M.liste.map((m, k) => k).filter(k => M.liste[k].ilot === g).sort((a, b) => String(M.liste[a].machine).localeCompare(String(M.liste[b].machine), 'fr', {numeric: true}));
+const wkTot = k => { const by = new Map(); M.rows.forEach(r => { if (r[1] === k) by.set(r[0], (by.get(r[0]) || 0) + sum(vals(r))); }); return by; };
+const moyMachine = k => { const by = wkTot(k); return MW.length ? sum([...by.values()]) / MW.length : null; };
+function openMachine(k) { fs.k = k; ms.machine = k; showTab('fiche'); window.scrollTo({top: 0, behavior: 'smooth'}); }
+function fillFicheSelects() {
+  const m = fs.k != null ? M.liste[fs.k] : null; const g = m ? m.ilot : $('#f-ilot').value || ILOTS[0];
+  $('#f-ilot').value = g;
+  const fm = $('#f-mach'); fm.replaceChildren(); ordreIlot(g).forEach(k => fm.appendChild(new Option(M.liste[k].machine + (M.liste[k].fuseaux ? ' · ' + M.liste[k].fuseaux + ' fx' : ''), k)));
+  if (fs.k != null) fm.value = fs.k;
+  const o = ordreIlot(g), i = o.indexOf(fs.k); $('#f-prev').disabled = i <= 0; $('#f-next').disabled = i < 0 || i >= o.length - 1;
 }
+function drawFiche() {
+  if ($('#tab-fiche').hidden) return;
+  if (fs.k == null) fs.k = ordreIlot(ILOTS[0])[0];
+  fillFicheSelects();
+  const k = fs.k, m = M.liste[k]; if (!m) return;
+  history.replaceState(null, '', '#fiche/' + m.ilot + '/' + encodeURIComponent(m.machine));
+  $('#f-num').textContent = m.machine; $('#f-titre').textContent = 'Machine ' + m.machine + ' — ' + NOMS[m.ilot];
+  const chips = $('#f-chips'); chips.replaceChildren();
+  const chip = (t, cls) => { const c = document.createElement('span'); c.className = 'chip' + (cls ? ' ' + cls : ''); c.textContent = t; chips.appendChild(c); };
+  chip(NOMS[m.ilot]); chip(m.canette ? 'Canette ' + m.canette : (m.can ? 'Canette ' + m.can + ' (déduite de la consigne)' : 'Canette non renseignée'), m.canette ? '' : 'bad');
+  chip(m.fuseaux ? m.fuseaux + ' fuseaux' : 'Fuseaux non renseignés', m.fuseaux ? '' : 'bad');
+  if (state.unit === 'kg') chip(m.kgGar != null ? f1(m.kgGar) + ' kg par garnie' + (m.kgEst ? ' (estimé)' : '') : 'Non converti en kg', m.kgGar != null && !m.kgEst ? '' : 'bad');
+  const by = wkTot(k), tot = sum([...by.values()]), moy = moyMachine(k);
+  const lastW = MW[MW.length - 1], prevW = MW[MW.length - 2];
+  const vl = by.get(lastW) || 0, vp = by.get(prevW) || 0;
+  $('#fk-semlab').textContent = 'S' + lastW; $('#fk-last').textContent = fn(vl);
+  const ls = $('#fk-last-sub'); ls.textContent = 'S' + prevW + ' : ' + fn(vp) + ' · vs moyenne ' + (moy ? pct((vl / moy - 1) * 100) : '—'); tone(ls, moy ? vl - moy : 0);
+  const others = ordreIlot(m.ilot).map(j => ({j, v: moyMachine(j) || 0})).sort((a, b) => b.v - a.v);
+  const moyIlot = others.length ? sum(others.map(o => o.v)) / others.length : null;
+  $('#fk-moy').textContent = f1(moy); $('#fk-moy-sub').textContent = fn(tot) + ' ' + UN() + ' sur ' + MW.length + ' semaines travaillées · moyenne des machines de l’îlot ' + f1(moyIlot);
+  const rang = others.findIndex(o => o.j === k) + 1;
+  $('#fk-rang').textContent = rang + (rang === 1 ? 're' : 'e') + ' / ' + others.length; $('#fk-rang-sub').textContent = 'parmi les machines ' + NOMS[m.ilot];
+  const zeros = MW.filter(w => !by.get(w)); const z = $('#fk-zero'); z.textContent = fn(zeros.length); z.className = 'k-val' + (zeros.length ? ' bad' : '');
+  const lastG = [...MW].reverse().find(w => by.get(w));
+  $('#fk-zero-sub').textContent = (lastG ? 'Dernière garnie : S' + lastG : 'Jamais garnie') + (zeros.length ? ' · ' + zeros.slice(-6).map(w => 'S' + w).join(', ') + (zeros.length > 6 ? '…' : '') : '');
+  // par semaine
+  barsSimple($('#f-ch-sem'), MWF.map(w => { const v = by.get(w) || 0, on = MW.includes(w); return {v, w, label: 'S' + w, color: on ? 'var(--c1)' : 'var(--grid)',
+    tip: on ? ['Machine ' + m.machine + ' · S' + w, fn(v) + ' ' + UN() + (v ? '' : ' — aucune garnie')] : ['S' + w, 'Rien de saisi cette semaine (congés, arrêt ou oubli de saisie)']}; }),
+    {h: 250, label: 'Garnies par semaine de la machine', refs: [{v: moyIlot, color: 'var(--c2)'}, {v: moy}]});
+  // par créneau
+  const cr = M.creneaux.map((c, j) => { const v = sum(M.rows.filter(r => r[1] === k).map(r => +r[2 + j] || 0)); return {v, label: '', color: PCOL[POSTE(j)], tip: [c, fn(v) + ' ' + UN() + ' (cumul)']}; });
+  cr.forEach((d, j) => { const jr = JOURS.find(x => x[1][0] === j); if (jr) d.label = jr[0]; });
+  barsSimple($('#f-ch-cr'), cr, {h: 230, lw: 10, label: 'Garnies par créneau'});
+  // îlot
+  barsSimple($('#f-ch-ilot'), others.map(o => ({v: o.v, j: o.j, label: M.liste[o.j].machine, color: o.j === k ? 'var(--c1)' : 'var(--c2)', dim: o.j !== k,
+    tip: ['Machine ' + M.liste[o.j].machine, f1(o.v) + ' ' + UN() + ' / semaine' + (o.v ? '' : ' — jamais garnie')]})), {h: 230, lw: 38, label: 'Machines de l’îlot', refs: [{v: moyIlot}], click: d => openMachine(d.j)});
+  // historique détaillé
+  const tbl = $('#f-table'); tbl.replaceChildren();
+  const rmap = new Map(M.rows.filter(r => r[1] === k).map(r => [r[0], vals(r)]));
+  let max = 0; rmap.forEach(a => a.forEach(v => max = Math.max(max, +v || 0)));
+  const th = (tr, txt, cls, cs, rs) => { const e = document.createElement('th'); e.textContent = txt; if (cls) e.className = cls; if (cs) e.colSpan = cs; if (rs) e.rowSpan = rs; tr.appendChild(e); };
+  const thead = tbl.createTHead(); const h1 = thead.insertRow();
+  th(h1, 'Semaine', 'sticky', 0, 2); JOURS.forEach(([j, idx]) => th(h1, j, 'day', idx.length)); th(h1, 'Total', 'tot', 0, 2);
+  const h2 = thead.insertRow(); M.creneaux.forEach((c, j) => th(h2, POSTE(j), JOURS.some(x => x[1][0] === j) ? 'day' : ''));
+  const tb = tbl.createTBody();
+  [...MWF].reverse().forEach(w => {
+    const tr = tb.insertRow(); const on = MW.includes(w), a = rmap.get(w) || [], t = sum(a);
+    tr.className = !on ? 'off' : !t ? 'zero' : '';
+    const c0 = tr.insertCell(); c0.className = 'sticky'; c0.textContent = 'S' + w + (!on ? ' · rien de saisi' : !t ? ' · aucune garnie' : '');
+    M.creneaux.forEach((c, j) => { const td = tr.insertCell(); if (JOURS.some(x => x[1][0] === j)) td.className = 'dl'; if (on) heatCell(td, +a[j] || 0, max); });
+    const ct = tr.insertCell(); ct.className = 'tot'; ct.textContent = on ? fn(t) : '—';
+  });
+  const tf = tbl.createTFoot().insertRow(); tf.className = 'sub'; const c0 = tf.insertCell(); c0.className = 'sticky'; c0.textContent = 'Total';
+  M.creneaux.forEach((c, j) => { const td = tf.insertCell(); td.textContent = fn(cr[j].v); if (JOURS.some(x => x[1][0] === j)) td.className = 'dl'; });
+  const ct = tf.insertCell(); ct.className = 'tot'; ct.textContent = fn(tot);
+}
+// contrôles fiche
+const fil = $('#f-ilot'); ILOTS.forEach(g => fil.appendChild(new Option(NOMS[g], g)));
+fil.addEventListener('change', () => { fs.k = ordreIlot(fil.value)[0]; drawFiche(); });
+$('#f-mach').addEventListener('change', ev => { fs.k = +ev.target.value; drawFiche(); });
+const step = d => { const o = ordreIlot(M.liste[fs.k].ilot), i = o.indexOf(fs.k) + d; if (i >= 0 && i < o.length) { fs.k = o[i]; drawFiche(); } };
+$('#f-prev').addEventListener('click', () => step(-1)); $('#f-next').addEventListener('click', () => step(1));
+const fl = $('#f-list'); M.liste.forEach(m => { const op = document.createElement('option'); op.value = m.machine; op.label = NOMS[m.ilot]; fl.appendChild(op); });
+const fsearch = $('#f-search');
+const findM = v => { v = String(v).trim().toUpperCase(); if (!v) return -1; let i = M.liste.findIndex(m => String(m.machine).toUpperCase() === v); if (i < 0) i = M.liste.findIndex(m => String(m.machine).toUpperCase().startsWith(v)); return i; };
+fsearch.addEventListener('change', () => { if (!fsearch.value.trim()) return; const i = findM(fsearch.value); if (i >= 0) { fs.k = i; drawFiche(); fsearch.value = ''; } else fsearch.setCustomValidity('Machine inconnue'), fsearch.reportValidity(); });
+fsearch.addEventListener('input', () => { fsearch.setCustomValidity(''); const v = fsearch.value.trim().toUpperCase(); const i = M.liste.findIndex(m => String(m.machine).toUpperCase() === v); if (i >= 0) { fs.k = i; drawFiche(); } });
+fsearch.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const i = findM(fsearch.value); if (i >= 0) { fs.k = i; drawFiche(); fsearch.value = ''; } } });
 
 function drawMachines() {
   if ($('#tab-machines').hidden) return;
-  drawMKpis(); drawJours(); drawMSem(); drawComp2(); drawMatrice(); drawFiche();
+  drawMKpis(); drawJours(); drawMSem(); drawComp2(); drawMatrice();
 }
 
 // contrôles de l'onglet
@@ -972,10 +1084,11 @@ function showTab(name) {
   document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
   document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== 'tab-' + name; if (!p.hidden) { p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter'); } });
   history.replaceState(null, '', '#' + name);
-  if (name === 'machines') drawMachines(); else drawAll();
+  if (name === 'machines') drawMachines(); else if (name === 'fiche') drawFiche(); else drawAll();
 }
 document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 if (location.hash === '#machines') showTab('machines');
+else if (location.hash.startsWith('#fiche')) { const [, g, n] = decodeURIComponent(location.hash).split('/'); const i = M.liste.findIndex(m => m.ilot === g && String(m.machine) === n); if (i >= 0) fs.k = i; showTab('fiche'); }
 
 // ---------- controls ----------
 $('#stamp-sem').textContent = 'S' + LASTW; $('#stamp-date').textContent = DATA.extrait_le || '—'; $('#stamp-src').textContent = DATA.source || '—';
@@ -986,7 +1099,7 @@ seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.da
 const sel = $('#sel-ilot');
 [['TOUS', 'Tous les îlots'], ...ILOTS.map(k => [k, NOMS[k]])].forEach(([k, n]) => sel.appendChild(new Option(n, k)));
 sel.addEventListener('change', () => { state.ilot = sel.value; drawDetail(); drawComp(); });
-let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!$('#tab-synthese').hidden) drawAll(); drawMachines(); }, 150); });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!$('#tab-synthese').hidden) drawAll(); drawMachines(); drawFiche(); }, 150); });
 window.addEventListener('beforeprint', () => { const h = $('#tab-machines').hidden; $('#tab-machines').hidden = false; drawAll(); drawMachines(); $('#tab-machines').hidden = h; });
 function applyUnit() {
   const kg = state.unit === 'kg';
@@ -1011,7 +1124,7 @@ if (!ROWS_KG) useg.closest('.unit-seg').hidden = true;
 useg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   if (state.unit === b.dataset.u) return; state.unit = b.dataset.u;
   try { localStorage.setItem(UNIT_KEY, state.unit); } catch (e) {}
-  applyUnit(); if (!$('#tab-synthese').hidden) drawAll(); drawMachines();
+  applyUnit(); if (!$('#tab-synthese').hidden) drawAll(); drawMachines(); drawFiche();
 }));
 applyUnit();
 const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;
