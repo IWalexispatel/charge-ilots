@@ -120,6 +120,7 @@ h2{font-size:16.5px;font-weight:650;letter-spacing:-.01em;margin:0 0 2px}
 .unit-seg[hidden]{display:none}
 .kgnote{font-size:12.5px;color:var(--muted);padding:10px 14px;border-radius:14px;background:var(--glass-strong);border:1px solid var(--edge)}
 .kgnote[hidden]{display:none}
+#hnote{margin:0}
 .kgnote b{color:var(--fg)}
 select{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--glass-strong);color:var(--fg)}
 /* kpis */
@@ -329,19 +330,20 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   </div>
   <div class="b-bottom">
     <h1>Charge des îlots de tressage</h1>
-    <div class="stamp"><span class="unit-seg"><span class="tlabel">Unité</span><span class="seg" id="seg-unit"><button type="button" data-u="g" aria-pressed="true">Garnies</button><button type="button" data-u="kg" aria-pressed="false">kg</button></span></span><span class="pill print-unit">Unité : <b id="print-unit">garnies</b></span><span class="pill">Données jusqu’à <b id="stamp-sem">—</b></span><span class="pill">Extraites le <span id="stamp-date">—</span></span><span class="pill" title="Classeur source">Source : <span id="stamp-src">—</span></span></div>
+    <div class="stamp"><span class="unit-seg"><span class="tlabel">Sortie</span><span class="seg" id="seg-unit"><button type="button" data-u="g" data-d="op">Garnies / opé</button><button type="button" data-u="g" data-d="h">Garnies / h</button><button type="button" data-u="kg" data-d="op">kg / opé</button><button type="button" data-u="kg" data-d="h">kg / h</button></span></span><span class="pill print-unit">Sortie : <b id="print-unit">garnies / opérateur</b></span><span class="pill">Données jusqu’à <b id="stamp-sem">—</b></span><span class="pill">Extraites le <span id="stamp-date">—</span></span><span class="pill" title="Classeur source">Source : <span id="stamp-src">—</span></span></div>
   </div>
 </header>
 <div class="doc-title" id="doc-title"></div>
 <p class="kgnote" id="kgnote" hidden></p>
+<p class="kgnote" id="hnote" hidden><b>Par heure de marche :</b> production des machines ÷ leurs heures au compteur horaire, uniquement sur les machines et semaines où le compteur est relevé (machines à compteur bloqué exclues). Les compteurs ne couvrent pas toute l’année pour tous les îlots (Aéro, Federal, Gaines et Petits bancs depuis mi-septembre) et s’arrêtent au dernier relevé : les semaines suivantes sont NA.</p>
 
 <div class="tab-panel" id="tab-synthese">
 <div class="hero">
   <section class="hero-main">
     <div class="hero-grid">
       <div>
-        <span class="tag">Semaine <span class="v-sem"></span> · <span class="U" data-kg="tous îlots hors Federal">tous îlots</span></span>
-        <h2><span id="h-gpo">—</span> <span class="U" data-kg="kg">garnies</span> <em>par opérateur</em></h2>
+        <span class="tag">Semaine <span class="v-sem"></span> · tous îlots</span>
+        <h2><span id="h-gpo">—</span> <span class="U" data-kg="kg">garnies</span> <em>par <span class="D">opérateur</span></em></h2>
         <p class="lede" id="lede">—</p>
         <div class="hstats">
           <div class="hstat"><b id="h-gar">—</b><span><span class="U" data-kg="kg de fil">garnies réalisées</span></span></div>
@@ -351,7 +353,7 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
       </div>
       <div class="ring" id="h-ring" title="Opérateurs réalisés ÷ opérateurs prévus"></div>
     </div>
-    <div class="h-area-wrap"><div class="h-area-lab"><span class="U" data-kg="kg">Garnies</span> / opérateur, tous îlots, depuis <span class="v-deb"></span></div><div class="h-area" id="h-area"></div></div>
+    <div class="h-area-wrap"><div class="h-area-lab"><span class="U" data-kg="kg">Garnies</span> / <span class="D">opérateur</span>, tous îlots, depuis <span class="v-deb"></span></div><div class="h-area" id="h-area"></div></div>
   </section>
   <section class="card weekcard">
     <div class="wk-top"><div class="wk-num" id="w-num">—</div><div><div class="wk-title">Semaine en cours d’analyse</div><div class="wk-dates" id="w-dates">—</div></div></div>
@@ -365,26 +367,26 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
 </div>
 
 <div class="kpis">
-  <div class="card"><div class="k-label"><span class="U" data-kg="kg">Garnies</span> / opérateur · tous îlots · <span class="v-sem"></span></div><div class="k-val" id="k-gpo">—</div><div class="k-sub"><span id="k-var">—</span> vs <span class="v-semp"></span></div><div class="spark" id="sp-gpo"></div></div>
-  <div class="card"><div class="k-label">Moyenne <span class="U" data-kg="kg">garnies</span> / opérateur · depuis <span class="v-deb"></span></div><div class="k-val" id="k-moy">—</div><div class="k-sub">Meilleure semaine : <span id="k-best">—</span></div><div class="spark" id="sp-moy"></div></div>
+  <div class="card"><div class="k-label"><span class="U" data-kg="kg">Garnies</span> / <span class="D">opérateur</span> · tous îlots · <span class="v-sem"></span></div><div class="k-val" id="k-gpo">—</div><div class="k-sub"><span id="k-var">—</span> vs <span class="v-semp"></span></div><div class="spark" id="sp-gpo"></div></div>
+  <div class="card"><div class="k-label">Moyenne <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span> · depuis <span class="v-deb"></span></div><div class="k-val" id="k-moy">—</div><div class="k-sub">Meilleure semaine : <span id="k-best">—</span></div><div class="spark" id="sp-moy"></div></div>
   <div class="card"><div class="k-label"><span class="U" data-kg="kg de fil">Garnies réalisées</span> · <span class="v-sem"></span></div><div class="k-val" id="k-gar">—</div><div class="k-sub"><span id="k-gar-var">—</span> vs <span class="v-semp"></span> · <span id="k-postes">—</span> postes</div><div class="spark" id="sp-gar"></div></div>
   <div class="card"><div class="k-label">Opérateurs réalisés (cumul jours) · <span class="v-sem"></span></div><div class="k-val" id="k-op">—</div><div class="k-sub">prévus <span id="k-prev">—</span> · écart <span id="k-ecart">—</span></div><div class="spark" id="sp-op"></div></div>
 </div>
 
 <section class="card" id="sec-tous">
-  <h2>Tous les îlots — <span class="U" data-kg="kg">garnies</span> / opérateur par semaine</h2>
-  <p class="sub">Total des <span class="U" data-kg="kg">garnies</span> ÷ total des opérateurs réalisés. Pointillés : moyenne de la période.</p>
+  <h2>Tous les îlots — <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span> par semaine</h2>
+  <p class="sub">Total des <span class="U" data-kg="kg">garnies</span> ÷ total des <span class="D" data-op="opérateurs réalisés" data-h="heures de marche (compteurs)">opérateurs réalisés</span>. Pointillés : moyenne de la période.</p>
   <div class="chart" id="ch-tous"></div>
 </section>
 
 <section>
-  <h2>Par îlot — <span class="U" data-kg="kg">garnies</span> / opérateur</h2>
+  <h2>Par îlot — <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span></h2>
   <p class="sub">Chiffre : dernière semaine. Variation vs semaine précédente ; pointillés : moyenne de l’îlot sur la période. Cliquez une carte pour l’afficher dans les graphes de détail.</p>
   <div class="multiples" id="multiples"></div>
 </section>
 
 <section class="card print-break" id="sec-table">
-  <h2>Tableau <span class="U" data-kg="kg">garnies</span> / opérateur — îlot × semaine</h2>
+  <h2>Tableau <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span> — îlot × semaine</h2>
   <p class="sub">Même tableau que l’onglet DASHBOARD. Vert : au-dessus de la moyenne de l’îlot sur la période ; rouge : en dessous (écart de plus de 10 %).</p>
   <div class="tablewrap"><table id="tbl"></table></div>
 </section>
@@ -392,12 +394,12 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
 <div class="grid2">
   <section class="card" id="sec-comp">
     <h2>Comparatif des îlots — <span class="v-sem"></span></h2>
-    <p class="sub">Barre : <span class="U" data-kg="kg">garnies</span> / opérateur de la semaine · trait foncé : moyenne de l’îlot sur la période.</p>
+    <p class="sub">Barre : <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span> de la semaine · trait foncé : moyenne de l’îlot sur la période.</p>
     <div class="chart" id="ch-comp"></div>
   </section>
   <section class="card" id="sec-vol">
-    <h2><span class="U" data-kg="kg et kg">Garnies et garnies</span> / opérateur — <span class="v-ilot"></span></h2>
-    <div class="legend"><span><i class="sw" style="background:var(--c2)"></i><span class="U" data-kg="kg de fil">Garnies réalisées</span></span><span><i class="sw" style="background:var(--c1)"></i><span class="U" data-kg="kg">Garnies</span> / opérateur</span></div>
+    <h2><span class="U" data-kg="kg et kg">Garnies et garnies</span> / <span class="D">opérateur</span> — <span class="v-ilot"></span></h2>
+    <div class="legend"><span><i class="sw" style="background:var(--c2)"></i><span class="U" data-kg="kg de fil">Garnies réalisées</span></span><span><i class="sw" style="background:var(--c1)"></i><span class="U" data-kg="kg">Garnies</span> / <span class="D">opérateur</span></span></div>
     <div class="chart" id="ch-vol"></div>
   </section>
 </div>
@@ -520,17 +522,17 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
 <div class="tab-panel" id="tab-annuel" hidden>
   <div class="kpis">
     <div class="card"><div class="k-label"><span class="U" data-kg="kg de fil">Garnies réalisées</span> · <span class="a-an"></span></div><div class="k-val" id="ak-tot">—</div><div class="k-sub" id="ak-tot-sub">—</div><div class="spark" id="ak-sp"></div></div>
-    <div class="card"><div class="k-label"><span class="U" data-kg="kg">Garnies</span> / opérateur · année</div><div class="k-val" id="ak-gpo">—</div><div class="k-sub" id="ak-gpo-sub">—</div></div>
+    <div class="card"><div class="k-label"><span class="U" data-kg="kg">Garnies</span> / <span class="D">opérateur</span> · année</div><div class="k-val" id="ak-gpo">—</div><div class="k-sub" id="ak-gpo-sub">—</div></div>
     <div class="card"><div class="k-label">Meilleur mois · moins bon mois</div><div class="k-val k-val-sm" id="ak-mois">—</div><div class="k-sub" id="ak-mois-sub">—</div></div>
     <div class="card"><div class="k-label">Opérateurs réalisés / prévus · année</div><div class="k-val" id="ak-pres">—</div><div class="k-sub" id="ak-pres-sub">—</div></div>
   </div>
   <section class="card">
-    <h2>Mois par mois — <span class="U" data-kg="kg">garnies</span> / opérateur</h2>
+    <h2>Mois par mois — <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span></h2>
     <p class="sub">Une semaine est rattachée au mois de son jeudi. Barre claire : tous les îlots ; trait foncé : moyenne de l’année. Sous chaque mois, le nombre de semaines saisies.</p>
     <div class="chart" id="a-ch-mois"></div>
   </section>
   <section class="card">
-    <h2>Îlot × mois — <span class="U" data-kg="kg">garnies</span> / opérateur</h2>
+    <h2>Îlot × mois — <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span></h2>
     <p class="sub">Vert : plus de 10 % au-dessus de la moyenne annuelle de l’îlot ; rouge : plus de 10 % en dessous. Les mois sans saisie restent affichés.</p>
     <div class="tablewrap"><table class="ann" id="a-tbl-mois"></table></div>
   </section>
@@ -541,7 +543,7 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   </section>
   <div class="grid2">
     <section class="card">
-      <h2>Trimestres — <span class="U" data-kg="kg">garnies</span> / opérateur</h2>
+      <h2>Trimestres — <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span></h2>
       <p class="sub">Variation par rapport au trimestre précédent. Le trimestre en cours est partiel.</p>
       <div class="tablewrap"><table class="ann" id="a-tbl-trim"></table></div>
     </section>
@@ -695,13 +697,17 @@ function buildKg() {
 buildKg();
 const state0unit = (() => { try { return localStorage.getItem(UNIT_KEY) === 'kg' && ROWS_KG ? 'kg' : 'g'; } catch (e) { return 'g'; } })();
 const UN = () => state.unit === 'kg' ? 'kg' : 'garnies';
+const DEN_KEY = 'charge-ilots-denom';
+const state0den = (() => { try { return localStorage.getItem(DEN_KEY) === 'h' ? 'h' : 'op'; } catch (e) { return 'op'; } })();
+const DEN = () => state.den === 'h' ? 'heure de marche' : 'opérateur';
 const PERIODES = [{v:36, t:'Depuis S36'}, {v:ALLW[0], t:'Depuis début ' + (DATA.annee || '')}].filter((p,i,a) => a.findIndex(q=>q.v===p.v)===i);
-const state = {debut: ALLW.includes(36) || ALLW[0] < 36 ? 36 : ALLW[0], ilot: 'TOUS', unit: state0unit};
+const state = {debut: ALLW.includes(36) || ALLW[0] < 36 ? 36 : ALLW[0], ilot: 'TOUS', unit: state0unit, den: state0den};
 
 // ---------- format ----------
 const nf1 = new Intl.NumberFormat('fr-FR', {minimumFractionDigits:1, maximumFractionDigits:1});
 const nf0 = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:1}), nfi = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:0});
-const f1 = v => v == null || !isFinite(v) ? '—' : nf1.format(v);
+const nf2 = new Intl.NumberFormat('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const f1 = v => v == null || !isFinite(v) ? '—' : (state.den === 'h' && state.unit !== 'kg' ? nf2 : nf1).format(v);
 const fn = v => v == null || !isFinite(v) ? '—' : (Math.abs(v) >= 100 && state.unit === 'kg' ? nfi : nf0).format(v);
 const sgn = v => v > 0 ? '+' : v < 0 ? '−' : '±';
 const pct = v => v == null || !isFinite(v) ? '—' : sgn(v) + nf1.format(Math.abs(v)) + ' %';
@@ -709,12 +715,13 @@ const signed = v => v == null ? '—' : sgn(v) + nf0.format(Math.abs(v));
 const $ = s => document.querySelector(s);
 const setAll = (sel, txt) => document.querySelectorAll(sel).forEach(e => e.textContent = txt);
 // pourquoi une valeur manque : on l'affiche au lieu de la cacher
-const why = r => !r ? 'NA' : r.vide ? 'NA' : r.sansop ? 'opérateurs non saisis' : (state.unit === 'kg' && r.garnies == null) ? 'non converti en kg' : r.garnies_par_op == null ? '—' : null;
+const why = r => !r ? 'NA' : r.vide ? 'NA' : r.sansop ? 'opérateurs non saisis' : (state.unit === 'kg' && r.garnies == null) ? 'non converti en kg' : r.garnies_par_op == null ? 'NA' : null;
 const tone = (el, v) => { el.classList.toggle('good', v > 0); el.classList.toggle('bad', v < 0); };
 
 // ---------- data helpers ----------
 const series = (ilot, deb = state.debut) => ROWS.filter(r => r.ilot === ilot && r.semaine >= deb && r.garnies_par_op != null).sort((a,b)=>a.semaine-b.semaine);
-const avg = rs => { const g = rs.reduce((s,r)=>s+r.garnies,0), o = rs.reduce((s,r)=>s+r.op_realise,0); return o ? g/o : null; };
+const RN = r => r.rn != null ? r.rn : r.garnies, RD = r => r.rd != null ? r.rd : r.op_realise;
+const avg = rs => { const g = rs.reduce((s,r)=>s+(RN(r)||0),0), o = rs.reduce((s,r)=>s+(RD(r)||0),0); return o ? g/o : null; };
 const avgPoste = rs => { const g = rs.reduce((s,r)=>s+r.garnies,0), p = rs.reduce((s,r)=>s+r.postes,0); return p ? g/p : null; };
 const get = (ilot, w) => ROWS.find(r => r.ilot === ilot && r.semaine === w);
 
@@ -820,7 +827,7 @@ function drawHeader() {
   const up = comp.filter(c => c.d > 10).sort((a,b)=>b.d-a.d), down = comp.filter(c => c.d < -10).sort((a,b)=>a.d-b.d);
   const lede = $('#lede'); lede.replaceChildren();
   const add = (t, b) => { const e = document.createElement(b ? 'b' : 'span'); e.textContent = t; lede.appendChild(e); };
-  add('En '); add('S' + last.semaine, 1); add(state.unit === 'kg' && KGINFO && KGINFO.exclus.length ? ', tous îlots confondus hors ' + KGINFO.exclus.map(k => NOMS[k]).join(', ') + ' : ' : ', tous îlots confondus : '); add(f1(last.garnies_par_op), 1); add(' ' + UN() + ' par opérateur (');
+  add('En '); add('S' + last.semaine, 1); add(state.unit === 'kg' && KGINFO && KGINFO.exclus.length ? ', tous îlots confondus hors ' + KGINFO.exclus.map(k => NOMS[k]).join(', ') + ' : ' : ', tous îlots confondus : '); add(f1(last.garnies_par_op), 1); add(' ' + UN() + ' par ' + DEN() + ' (');
   const vb = document.createElement('b'); vb.textContent = pct(v); tone(vb, v); lede.appendChild(vb);
   add(' vs S' + (prev ? prev.semaine : '—') + ', moyenne ' + f1(moy) + ' depuis S' + state.debut + '). ');
   if (up.length) add('Au-dessus de leur moyenne : ' + up.map(c => NOMS[c.k] + ' (' + pct(c.d) + ')').join(', ') + '. ');
@@ -868,11 +875,11 @@ function drawHeader() {
     S('path', {d: 'M' + pts, fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg);
     S('circle', {cx: xs(rows.length - 1), cy: ys(acc(rows[rows.length - 1])), r: 3, fill: 'var(--c1)'}, svg); };
   spark('sp-gpo', s, r => r.garnies_par_op);
-  const cum = []; let cg = 0, co = 0; s.forEach(r => { cg += r.garnies; co += r.op_realise; cum.push({v: cg / co}); });
+  const cum = []; let cg = 0, co = 0; s.forEach(r => { cg += RN(r); co += RD(r); cum.push({v: cg / co}); });
   spark('sp-moy', cum, r => r.v); spark('sp-gar', s, r => r.garnies); spark('sp-op', s, r => r.op_realise);
 }
 
-function tipGpo(r) { return ['S' + r.semaine + ' · ' + r.ilot_nom, f1(r.garnies_par_op) + ' ' + UN() + ' / opérateur', fn(r.garnies) + ' ' + UN() + ' · ' + fn(r.postes) + ' postes', fn(r.op_realise) + ' opérateurs réalisés (prévus ' + fn(r.op_prevu) + ')']; }
+function tipGpo(r) { return ['S' + r.semaine + ' · ' + r.ilot_nom, f1(r.garnies_par_op) + ' ' + UN() + ' / ' + DEN() + (state.den === 'h' && r.heures ? ' (' + fn(r.rn) + ' ' + UN() + ' en ' + nfi.format(r.heures) + ' h)' : ''), fn(r.garnies) + ' ' + UN() + ' · ' + fn(r.postes) + ' postes', fn(r.op_realise) + ' opérateurs réalisés (prévus ' + fn(r.op_prevu) + ')']; }
 
 function drawTous() { const s = series('TOUS'); lineChart($('#ch-tous'), s, r => r.garnies_par_op, {avg: avg(s), tip: tipGpo, h: 300, w0: Math.max(state.debut, ALLW[0]), w1: LASTW, label: UN() + ' par opérateur, tous îlots'}); }
 
@@ -935,7 +942,7 @@ function drawComp() {
     T(svg, Math.max(x(r.garnies_par_op), x(r.moy || 0)) + 6, y0 + bh / 2, f1(r.garnies_par_op), {dy: '0.32em', class: 'val'});
     bar.style.cursor = 'pointer';
     bar.addEventListener('click', () => { state.ilot = state.ilot === r.ilot ? 'TOUS' : r.ilot; $('#sel-ilot').value = state.ilot; drawDetail(); drawComp(); });
-    bar.addEventListener('pointermove', () => tp.show([r.ilot_nom + ' · S' + r.semaine, f1(r.garnies_par_op) + ' ' + UN() + ' / opérateur', 'Moyenne période : ' + f1(r.moy) + ' (' + pct((r.garnies_par_op / r.moy - 1) * 100) + ')', fn(r.garnies) + ' ' + UN() + ' · ' + fn(r.op_realise) + ' opérateurs'], (l + x(r.garnies_par_op)) / 2, y0 + 4));
+    bar.addEventListener('pointermove', () => tp.show([r.ilot_nom + ' · S' + r.semaine, f1(r.garnies_par_op) + ' ' + UN() + ' / ' + DEN(), 'Moyenne période : ' + f1(r.moy) + ' (' + pct((r.garnies_par_op / r.moy - 1) * 100) + ')', fn(r.garnies) + ' ' + UN() + ' · ' + fn(r.op_realise) + ' opérateurs'], (l + x(r.garnies_par_op)) / 2, y0 + 4));
     bar.addEventListener('pointerleave', () => tp.hide());
   });
 }
@@ -1173,6 +1180,19 @@ const KGW = new Map(); (MROWS_KG || []).forEach(r => { const key = r[1] + '_' + 
 const kgW = (k, w) => KGW.get(k + '_' + w) || 0;
 const fkh = v => v == null || !isFinite(v) ? 'NA' : nf1.format(v) + ' kg/h';
 function kgh(ks, ws) { let kg = 0, h = 0, n = 0; ks.forEach(k => { if (bloque(k) || M.liste[k].kgGar == null) return; ws.forEach(w => { const hv = hW(k, w); if (!hv || !MW.includes(w)) return; kg += kgW(k, w); h += hv; n++; }); }); return h ? {kg, h, n, v: kg / h} : null; }
+const GW = new Map(); MROWS_G.forEach(r => { const key = r[1] + '_' + r[0]; GW.set(key, (GW.get(key) || 0) + r.slice(2).reduce((a, b) => a + (+b || 0), 0)); });
+const _hrows = {};
+function hourRows(kg) {
+  if (_hrows[kg]) return _hrows[kg];
+  const base = kg ? ROWS_KG : ROWS_G, out = [];
+  const num = (k, w) => kg ? KGW.get(k + '_' + w) || 0 : GW.get(k + '_' + w) || 0;
+  const acc = {};
+  M.liste.forEach((m, k) => { if (bloque(k) || (kg && m.kgGar == null)) return; const e = hEntry(k); if (!e) return;
+    Object.keys(e.semaines).forEach(w => { const h = e.semaines[w][0]; if (!h) return; w = +w; [m.ilot, 'TOUS'].forEach(g => { const a = acc[g + '_' + w] = acc[g + '_' + w] || {n: 0, h: 0}; a.n += num(k, w); a.h += h; }); }); });
+  base.forEach(r => { const a = acc[r.ilot + '_' + r.semaine]; const ok = a && a.h > 0 && MW.includes(r.semaine);
+    out.push(Object.assign({}, r, {rn: ok ? a.n : 0, rd: ok ? a.h : 0, garnies_par_op: ok ? a.n / a.h : null, heures: ok ? a.h : null})); });
+  return _hrows[kg] = out;
+}
 const bloque = k => { const m = M.liste[k]; return m ? BLOQ[m.ilot + '|' + String(m.machine).trim()] || null : null; };
 // ---------- onglet fiche machine ----------
 const fs = {k: null};
@@ -1281,7 +1301,7 @@ function drawFiche() {
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const jeudi = w => { const d = new Date(Date.UTC(DATA.annee || 2026, 0, 4)); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + (w - 1) * 7 + 3); return d; };
 const moisDe = w => jeudi(w).getUTCMonth();
-const aggr = rs => { const o = {g: 0, op: 0, pv: 0, po: 0, n: 0}; rs.forEach(r => { if (r.garnies == null) return; o.g += r.garnies; o.op += r.op_realise; o.pv += r.op_prevu; o.po += r.postes; if (!r.vide) o.n++; }); o.gpo = o.op ? o.g / o.op : null; return o; };
+const aggr = rs => { const o = {g: 0, op: 0, pv: 0, po: 0, n: 0, rn: 0, rd: 0}; rs.forEach(r => { if (r.garnies == null) return; o.g += r.garnies; o.op += r.op_realise; o.pv += r.op_prevu; o.po += r.postes; if (r.garnies_par_op != null) { o.rn += RN(r); o.rd += RD(r); } if (!r.vide) o.n++; }); o.gpo = o.rd ? o.rn / o.rd : null; return o; };
 const AW = () => range(ALLW[0], LASTW);
 const rowsOf = (k, ws) => ROWS.filter(r => r.ilot === k && ws.includes(r.semaine));
 function cellRatio(td, a, ref, extra) {
@@ -1331,7 +1351,7 @@ function drawAnnuel() {
   const mv = mois.filter(x => x.a.gpo != null);
   const best = mv.reduce((a, b) => !a || b.a.gpo > a.a.gpo ? b : a, null), worst = mv.reduce((a, b) => !a || b.a.gpo < a.a.gpo ? b : a, null);
   $('#ak-mois').textContent = best ? MOIS[best.m] + ' · ' + MOIS[worst.m] : '—';
-  $('#ak-mois-sub').textContent = best ? f1(best.a.gpo) + ' et ' + f1(worst.a.gpo) + ' ' + UN() + ' / opérateur' : '—';
+  $('#ak-mois-sub').textContent = best ? f1(best.a.gpo) + ' et ' + f1(worst.a.gpo) + ' ' + UN() + ' / ' + DEN() : '—';
   $('#ak-pres').textContent = tous.pv ? Math.round(tous.op / tous.pv * 100) + ' %' : '—';
   $('#ak-pres-sub').textContent = fn(tous.op) + ' réalisés pour ' + fn(tous.pv) + ' prévus (cumul des jours) · écart ' + signed(tous.op - tous.pv);
   // sparkline cumul
@@ -1340,7 +1360,7 @@ function drawAnnuel() {
       const svg = S('svg', {width: W, height: H, 'aria-hidden': 'true'}, box); S('path', {d: 'M' + pts.map((v, i) => xs(i) + ',' + ys(v)).join(' L'), fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2}, svg); } }
   // mois : graphe
   barsSimple($('#a-ch-mois'), mois.map(x => ({v: x.a.gpo || 0, label: MOIS[x.m], color: x.a.gpo == null ? 'var(--grid)' : 'var(--c2)',
-    tip: x.a.gpo == null ? [MOIS[x.m] + ' ' + an, 'Pas d’infos'] : [MOIS[x.m] + ' ' + an + ' · S' + x.wm[0] + ' à S' + x.wm[x.wm.length - 1], f1(x.a.gpo) + ' ' + UN() + ' / opérateur', fn(x.a.g) + ' ' + UN() + ' · ' + fn(x.a.op) + ' opérateurs', x.nsai + ' semaine' + (x.nsai > 1 ? 's' : '') + ' saisie' + (x.nsai > 1 ? 's' : '') + ' sur ' + x.wm.length]})),
+    tip: x.a.gpo == null ? [MOIS[x.m] + ' ' + an, 'Pas d’infos'] : [MOIS[x.m] + ' ' + an + ' · S' + x.wm[0] + ' à S' + x.wm[x.wm.length - 1], f1(x.a.gpo) + ' ' + UN() + ' / ' + DEN(), fn(x.a.g) + ' ' + UN() + ' · ' + fn(x.a.op) + ' opérateurs', x.nsai + ' semaine' + (x.nsai > 1 ? 's' : '') + ' saisie' + (x.nsai > 1 ? 's' : '') + ' sur ' + x.wm.length]})),
     {h: 260, lw: 44, label: 'Garnies par opérateur par mois', refs: [{v: tous.gpo}]});
   { const svg = $('#a-ch-mois svg'); if (svg) { const W = +svg.getAttribute('width'), band = (W - 42) / mois.length; mois.forEach((x, i) => T(svg, 34 + i * band + band / 2, 12, x.nsai + '/' + x.wm.length + ' sem.', {'text-anchor': 'middle', style: x.nsai < x.wm.length ? 'fill:var(--bad);font-size:10.5px' : 'font-size:10.5px'})); } }
   // îlot × mois
@@ -1382,7 +1402,7 @@ function drawAnnuel() {
       const b = S('rect', {x: l, y: y0 + 6, width: Math.max(1, x(d.pg) - l), height: bh - 12, rx: 3, fill: d.pg >= d.po ? 'var(--c1)' : 'var(--c2)'}, svg);
       S('line', {x1: x(d.po), x2: x(d.po), y1: y0 + 2, y2: y0 + bh - 2, stroke: 'var(--ref)', 'stroke-width': 2.5}, svg);
       T(svg, Math.max(x(d.pg), x(d.po)) + 6, y0 + bh / 2, nf1.format(d.pg) + ' % · op. ' + nf1.format(d.po) + ' %', {dy: '0.32em', class: 'val'});
-      b.addEventListener('pointermove', () => tp.show([NOMS[d.k], fn(d.a.g) + ' ' + UN() + ' (' + nf1.format(d.pg) + ' % du total)', fn(d.a.op) + ' opérateurs (' + nf1.format(d.po) + ' %)', f1(d.a.gpo) + ' ' + UN() + ' / opérateur'], (l + x(d.pg)) / 2, y0)); b.addEventListener('pointerleave', () => tp.hide()); }); }
+      b.addEventListener('pointermove', () => tp.show([NOMS[d.k], fn(d.a.g) + ' ' + UN() + ' (' + nf1.format(d.pg) + ' % du total)', fn(d.a.op) + ' opérateurs (' + nf1.format(d.po) + ' %)', f1(d.a.gpo) + ' ' + UN() + ' / ' + DEN()], (l + x(d.pg)) / 2, y0)); b.addEventListener('pointerleave', () => tp.hide()); }); }
   // opérateurs
   { const tbl = $('#a-tbl-ops'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow(); ['Îlot', 'Prévus', 'Réalisés', 'Écart', 'Taux', 'Sem. sans saisie'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
     const tb = tbl.createTBody();
@@ -1456,11 +1476,15 @@ let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTime
 window.addEventListener('beforeprint', () => { if (document.body.classList.contains('print-only')) return; const h = $('#tab-machines').hidden; $('#tab-machines').hidden = false; drawAll(); drawMachines(); $('#tab-machines').hidden = h; });
 function applyUnit() {
   const kg = state.unit === 'kg';
-  ROWS = kg ? ROWS_KG : ROWS_G; M.rows = kg ? MROWS_KG : MROWS_G;
+  ROWS = state.den === 'h' ? hourRows(kg) : (kg ? ROWS_KG : ROWS_G); M.rows = kg ? MROWS_KG : MROWS_G;
+  const hd = state.den === 'h';
+  document.querySelectorAll('.D').forEach(e => { if (e.dataset.op == null) e.dataset.op = e.textContent; e.textContent = hd ? (e.dataset.h || 'heure de marche') : e.dataset.op; });
+  const hn = $('#hnote'); if (hn) hn.hidden = !hd;
+  $('#print-unit').textContent = UN() + ' / ' + DEN();
   for (const k in _cache) delete _cache[k];
   document.querySelectorAll('.U').forEach(e => { if (e.dataset.g == null) e.dataset.g = e.textContent; e.textContent = kg ? e.dataset.kg : e.dataset.g; });
-  document.querySelectorAll('#seg-unit button').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === state.unit));
-  document.title = 'Charge des îlots de tressage — ' + (kg ? 'kg' : 'Garnies') + ' / opérateur';
+  document.querySelectorAll('#seg-unit button').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === state.unit && b.dataset.d === state.den));
+  document.title = 'Charge des îlots de tressage — ' + (kg ? 'kg' : 'Garnies') + ' / ' + (hd ? 'heure' : 'opérateur');
   const note = $('#kgnote'); note.hidden = true; note.replaceChildren(); $('#kg-methode').replaceChildren();
   if (KGINFO) {
     const b = t => { const e = document.createElement('b'); e.textContent = t; return e; };
@@ -1475,11 +1499,12 @@ function applyUnit() {
 const useg = $('#seg-unit');
 if (!ROWS_KG) useg.closest('.unit-seg').hidden = true;
 useg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-  if (state.unit === b.dataset.u) return; state.unit = b.dataset.u;
-  try { localStorage.setItem(UNIT_KEY, state.unit); } catch (e) {}
+  if (state.unit === b.dataset.u && state.den === b.dataset.d) return; state.unit = b.dataset.u; state.den = b.dataset.d;
+  try { localStorage.setItem(UNIT_KEY, state.unit); localStorage.setItem(DEN_KEY, state.den); } catch (e) {}
   applyUnit(); if (!$('#tab-synthese').hidden) drawAll(); drawMachines(); drawFiche(); drawAnnuel();
 }));
 applyUnit();
+if (location.hash === '#annuel') drawAnnuel(); else if (!$('#tab-machines').hidden) drawMachines();
 // ---------- bandeau : réseau ----------
 (() => { const svg = $('#net'); if (!svg) return; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pts = []; for (let i = 0; i < 70; i++) pts.push([300 + rnd() * 900, rnd() * 240, rnd()]);
@@ -1497,9 +1522,9 @@ function exportPdf(target, nom) {
   const body = document.body;
   body.classList.add('printing', 'print-only'); target.classList.add('print-target');
   for (let e = target.parentElement; e && !e.classList.contains('wrap'); e = e.parentElement) e.classList.add('print-path');
-  $('#print-unit').textContent = state.unit === 'kg' ? 'kg' : 'garnies';
+  $('#print-unit').textContent = UN() + ' / ' + DEN();
   const t0 = document.title; $('#doc-title').textContent = nom;
-  document.title = ['Charge ilots', nom, state.unit === 'kg' ? 'kg' : 'garnies', 'S' + LASTW].join(' - ').replace(/×/g, 'x').replace(/[\/\\:*?"<>|]/g, '-');
+  document.title = ['Charge ilots', nom, (state.unit === 'kg' ? 'kg' : 'garnies') + (state.den === 'h' ? ' par h' : ' par ope'), 'S' + LASTW].join(' - ').replace(/×/g, 'x').replace(/[\/\\:*?"<>|]/g, '-');
   redrawVisible();
   const done = () => { body.classList.remove('printing', 'print-only'); target.classList.remove('print-target'); document.querySelectorAll('.print-path').forEach(e => e.classList.remove('print-path')); document.title = t0; $('#doc-title').textContent = ''; redrawVisible(); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
