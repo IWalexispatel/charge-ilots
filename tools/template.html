@@ -200,6 +200,24 @@ table.mat .mref{color:var(--muted);font-size:11px;margin-left:6px}
 .f-empty{padding:30px;text-align:center;color:var(--muted)}
 table.mat tr.off td{background:var(--grid);color:var(--muted);font-style:italic}
 table.mat tr.zero td.sticky{color:var(--bad);font-weight:650}
+/* unités, sommaire, alertes */
+.kunit{font-size:.42em;font-weight:500;color:var(--muted);margin-left:6px;letter-spacing:0}
+.hero .kunit{color:oklch(100% 0 0 / .8)}
+.chart text.axu{font-size:10.5px;fill:var(--muted);font-weight:600}
+.toc{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--edge);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.toc .tlabel{margin-right:2px}
+.toc a{font-size:12.5px;padding:5px 11px;border-radius:999px;color:var(--fg);text-decoration:none;background:oklch(100% 0 0 / .6);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--c1);color:var(--c1)}
+.toc a.al{background:var(--badbg);color:var(--bad);border-color:transparent;font-weight:650}
+.tab-panel section, .tab-panel .kpis{scroll-margin-top:70px}
+.alerts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.alerts li{display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-radius:12px;background:oklch(100% 0 0 / .6);border:1px solid var(--line);font-size:13.5px}
+.alerts li .sev{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.alerts li .sev.h{background:var(--badbg);color:var(--bad)}.alerts li .sev.m{background:oklch(80% 0.12 75 / .25);color:oklch(48% 0.12 70)}.alerts li .sev.i{background:oklch(40% 0.03 255 / .08);color:var(--muted)}
+.alerts a{color:inherit;font-weight:650}
+details.al-more summary{font-size:13px;color:var(--muted);margin-top:8px}
+@media print{.toc{display:none!important}}
+@media (max-width:760px){.toc{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.toc a{white-space:nowrap}}
 /* annuel */
 section.card:has(> .a-fill){display:flex;flex-direction:column}
 .a-fill{flex:1;min-height:360px}
@@ -367,10 +385,13 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   <div><span class="tlabel">Îlot (graphes de détail)</span><select id="sel-ilot"></select></div>
 </div>
 
-<div class="kpis">
+<section class="card" id="sec-alertes"><div class="sec-head"><h2>Points à vérifier</h2><span class="chip bad" id="al-count">—</span></div><p class="sub">Détection automatique à chaque mise à jour : compteurs, saisies manquantes, machines non garnies, TRS incohérents. Cliquez une machine pour ouvrir sa fiche.</p><ul class="alerts" id="al-list"></ul><details class="al-more" id="al-more" hidden><summary>Voir les autres points</summary><ul class="alerts" id="al-list2"></ul></details></section>
+
+<div class="kpis" id="kpis-syn">
   <div class="card"><div class="k-label"><span class="U" data-kg="kg">Garnies</span> / <span class="D">opérateur</span> · tous îlots · <span class="v-sem"></span></div><div class="k-val" id="k-gpo">—</div><div class="k-sub"><span id="k-var">—</span> vs <span class="v-semp"></span></div><div class="spark" id="sp-gpo"></div></div>
   <div class="card"><div class="k-label">Moyenne <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span> · depuis <span class="v-deb"></span></div><div class="k-val" id="k-moy">—</div><div class="k-sub">Meilleure semaine : <span id="k-best">—</span></div><div class="spark" id="sp-moy"></div></div>
   <div class="card"><div class="k-label"><span class="U" data-kg="kg de fil">Garnies réalisées</span> · <span class="v-sem"></span></div><div class="k-val" id="k-gar">—</div><div class="k-sub"><span id="k-gar-var">—</span> vs <span class="v-semp"></span> · <span id="k-postes">—</span> postes</div><div class="spark" id="sp-gar"></div></div>
+  <div class="card"><div class="k-label">TRS machines · tous îlots · <span id="k-trs-w">—</span></div><div class="k-val" id="k-trs">—</div><div class="k-sub" id="k-trs-sub">—</div><div class="spark" id="sp-trs"></div></div>
   <div class="card"><div class="k-label">Opérateurs réalisés (cumul jours) · <span class="v-sem"></span></div><div class="k-val" id="k-op">—</div><div class="k-sub">prévus <span id="k-prev">—</span> · écart <span id="k-ecart">—</span></div><div class="spark" id="sp-op"></div></div>
 </div>
 
@@ -485,6 +506,7 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
       <div class="card"><div class="k-label">Semaine · <span id="fh-wlab">—</span></div><div class="k-val" id="fh-w">—</div><div class="k-sub" id="fh-w-sub">—</div></div>
       <div class="card"><div class="k-label">Mois · <span id="fh-mlab">—</span></div><div class="k-val" id="fh-m">—</div><div class="k-sub" id="fh-m-sub">—</div></div>
       <div class="card"><div class="k-label">Année · <span class="a-an"></span></div><div class="k-val" id="fh-y">—</div><div class="k-sub" id="fh-y-sub">—</div></div>
+      <div class="card"><div class="k-label">TRS · année (heures de marche ÷ heures d’ouverture)</div><div class="k-val" id="fh-trs">—</div><div class="k-sub" id="fh-trs-sub">—</div></div>
       <div class="card"><div class="k-label">kg par heure de marche · année</div><div class="k-val" id="fh-gph">—</div><div class="k-sub" id="fh-gph-sub">—</div></div>
     </div>
     <div class="grid2" style="margin-top:16px">
@@ -503,7 +525,7 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   </section>
   <div class="grid2">
     <section class="card">
-      <h2><span class="U" data-kg="kg">Garnies</span> par créneau — cumul</h2>
+      <h2><span class="U" data-kg="kg">Garnies</span> par poste — cumul</h2>
       <p class="sub">Somme de toutes les semaines, du lundi matin au samedi matin.</p>
       <div class="legend"><span><i class="sw" style="background:var(--pM)"></i>Matin</span><span><i class="sw" style="background:var(--pS)"></i>Soir</span><span><i class="sw" style="background:var(--pN)"></i>Nuit</span></div>
       <div class="chart" id="f-ch-cr"></div>
@@ -515,7 +537,7 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
     </section>
   </div>
   <section class="card">
-    <h2>Historique détaillé — semaine × créneau</h2>
+    <h2>Historique détaillé — semaine × poste</h2>
     <p class="sub">Une ligne par semaine, la plus récente en haut. Ligne grisée : pas d’infos cette semaine. Numéro de semaine en rouge : aucune garnie sur une semaine travaillée.</p>
     <div class="tablewrap mat-wrap"><table class="mat" id="f-table"></table></div>
   </section>
@@ -536,6 +558,11 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
     <h2>Îlot × mois — <span class="U" data-kg="kg">garnies</span> / <span class="D">opérateur</span></h2>
     <p class="sub">Vert : plus de 10 % au-dessus de la moyenne annuelle de l’îlot ; rouge : plus de 10 % en dessous. Les mois sans saisie restent affichés.</p>
     <div class="tablewrap"><table class="ann" id="a-tbl-mois"></table></div>
+  </section>
+  <section class="card">
+    <h2>TRS — îlot × mois</h2>
+    <p class="sub">TRS = heures de marche au compteur ÷ heures d’ouverture. Heures d’ouverture d’une machine = postes ouverts de l’îlot dans la semaine × durée moyenne du poste (onglet HEURES : matin <span class="a-hp0"></span> h, soir <span class="a-hp1"></span> h, nuit <span class="a-hp2"></span> h). Machines à compteur bloqué exclues. Vert / rouge : plus de 5 points au-dessus / en dessous de la moyenne annuelle de l’îlot.</p>
+    <div class="tablewrap"><table class="ann" id="a-tbl-trs"></table></div>
   </section>
   <section class="card">
     <h2>kg par heure de marche — îlot × mois</h2>
@@ -706,6 +733,8 @@ const UN = () => state.unit === 'kg' ? 'kg' : 'garnies';
 const DEN_KEY = 'charge-ilots-denom';
 const state0den = (() => { try { return localStorage.getItem(DEN_KEY) === 'h' ? 'h' : 'op'; } catch (e) { return 'op'; } })();
 const DEN = () => state.den === 'h' ? 'heure de marche' : 'opérateur';
+const RU = () => (state.unit === 'kg' ? 'kg' : 'garnies') + ' / ' + (state.den === 'h' ? 'h' : 'opé');
+const uv = (el, txt, unit) => { el.textContent = txt; if (unit && txt !== '—' && txt !== 'NA') { const sp = document.createElement('span'); sp.className = 'kunit'; sp.textContent = unit; el.appendChild(sp); } };
 const PERIODES = [{v:36, t:'Depuis S36'}, {v:ALLW[0], t:'Depuis début ' + (DATA.annee || '')}].filter((p,i,a) => a.findIndex(q=>q.v===p.v)===i);
 const state = {debut: ALLW.includes(36) || ALLW[0] < 36 ? 36 : ALLW[0], ilot: 'TOUS', unit: state0unit, den: state0den};
 
@@ -756,6 +785,7 @@ function lineChart(box, rows, acc, o = {}) {
   const ymax = o.mini ? vmax : niceMax(vmax / 5) * Math.ceil(vmax / niceMax(vmax / 5));
   const y = lin(0, ymax, H - m.b, m.t);
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
+  if (o.unit && !o.mini) T(svg, 2, 10, o.unit, {class: 'axu'});
   if (!o.mini) {
     ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
     const n = Math.max(1, Math.ceil((w1 - w0 + 1) / Math.max(1, Math.floor((W - m.l - m.r) / 40))));
@@ -791,6 +821,7 @@ function weekBars(box, rows, keys, o = {}) {
   const vmax = Math.max(1, ...rows.flatMap(r => keys.map(k => r[k.k] || 0))) * 1.12;
   const st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
+  if (o.unit) T(svg, 2, 10, o.unit, {class: 'axu'}); if (o.unit2) T(svg, W - 2, 10, o.unit2, {class: 'axu', 'text-anchor': 'end'});
   ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
   const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((W - m.l - m.r) / 40))));
   const tp = tooltip(box);
@@ -822,11 +853,11 @@ function drawHeader() {
   const v = prev ? (last.garnies_par_op / prev.garnies_par_op - 1) * 100 : null;
   const vg = prev ? (last.garnies / prev.garnies - 1) * 100 : null;
   setAll('.v-sem', 'S' + last.semaine); setAll('.v-semp', prev ? 'S' + prev.semaine : '—'); setAll('.v-deb', 'S' + state.debut);
-  $('#k-gpo').textContent = f1(last.garnies_par_op);
+  uv($('#k-gpo'), f1(last.garnies_par_op), RU());
   const kv = $('#k-var'); kv.textContent = pct(v); tone(kv, v);
-  $('#k-moy').textContent = f1(moy); $('#k-best').textContent = 'S' + best.semaine + ' (' + f1(best.garnies_par_op) + ')';
-  $('#k-gar').textContent = fn(last.garnies); const kg = $('#k-gar-var'); kg.textContent = pct(vg); tone(kg, vg); $('#k-postes').textContent = fn(last.postes);
-  $('#k-op').textContent = fn(last.op_realise); $('#k-prev').textContent = fn(last.op_prevu); $('#k-ecart').textContent = signed(last.ecart_op);
+  uv($('#k-moy'), f1(moy), RU()); $('#k-best').textContent = 'S' + best.semaine + ' (' + f1(best.garnies_par_op) + ')';
+  uv($('#k-gar'), fn(last.garnies), UN()); const kg = $('#k-gar-var'); kg.textContent = pct(vg); tone(kg, vg); $('#k-postes').textContent = fn(last.postes);
+  uv($('#k-op'), fn(last.op_realise), 'opé · jours'); $('#k-prev').textContent = fn(last.op_prevu); $('#k-ecart').textContent = signed(last.ecart_op);
   // lede
   const compAll = ILOTS.map(k => { const r = get(k, last.semaine); const sr = series(k); return r && r.garnies_par_op != null ? {k, v: r.garnies_par_op, d: (r.garnies_par_op / avg(sr) - 1) * 100} : {k, v: null, d: null, why: why(r)}; });
   const comp = compAll.filter(c => c.v != null);
@@ -881,13 +912,19 @@ function drawHeader() {
     S('path', {d: 'M' + pts, fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg);
     S('circle', {cx: xs(rows.length - 1), cy: ys(acc(rows[rows.length - 1])), r: 3, fill: 'var(--c1)'}, svg); };
   spark('sp-gpo', s, r => r.garnies_par_op);
+  { const all = M.liste.map((m, i) => i); const tw = range(Math.max(state.debut, ALLW[0]), LASTW).filter(w => w <= (HR_LASTW || 0)).map(w => ({w, t: trs(all, [w])})).filter(x => x.t);
+    const lt = tw[tw.length - 1], pt = tw[tw.length - 2], mt = trs(all, tw.map(x => x.w));
+    $('#k-trs-w').textContent = lt ? 'S' + lt.w : '—'; uv($('#k-trs'), lt ? nf1.format(lt.t.v * 100) : 'NA', '%');
+    const ts = $('#k-trs-sub'); ts.textContent = lt ? (pt ? sgn(lt.t.v - pt.t.v) + nf1.format(Math.abs(lt.t.v - pt.t.v) * 100) + ' pts vs S' + pt.w : '') + ' · moyenne ' + ftrs(mt) + ' depuis S' + Math.max(state.debut, ALLW[0]) : 'Pas de relevé compteur'; tone(ts, lt && pt ? lt.t.v - pt.t.v : 0);
+    spark('sp-trs', tw, x => x.t.v); }
+  drawAlertes();
   const cum = []; let cg = 0, co = 0; s.forEach(r => { cg += RN(r); co += RD(r); cum.push({v: cg / co}); });
   spark('sp-moy', cum, r => r.v); spark('sp-gar', s, r => r.garnies); spark('sp-op', s, r => r.op_realise);
 }
 
 function tipGpo(r) { return ['S' + r.semaine + ' · ' + r.ilot_nom, f1(r.garnies_par_op) + ' ' + UN() + ' / ' + DEN() + (state.den === 'h' && r.heures ? ' (' + fn(r.rn) + ' ' + UN() + ' en ' + nfi.format(r.heures) + ' h)' : ''), fn(r.garnies) + ' ' + UN() + ' · ' + fn(r.postes) + ' postes', fn(r.op_realise) + ' opérateurs réalisés (prévus ' + fn(r.op_prevu) + ')']; }
 
-function drawTous() { const s = series('TOUS'); lineChart($('#ch-tous'), s, r => r.garnies_par_op, {avg: avg(s), tip: tipGpo, h: 300, w0: Math.max(state.debut, ALLW[0]), w1: LASTW, label: UN() + ' par opérateur, tous îlots'}); }
+function drawTous() { const s = series('TOUS'); lineChart($('#ch-tous'), s, r => r.garnies_par_op, {unit: RU(), avg: avg(s), tip: tipGpo, h: 300, w0: Math.max(state.debut, ALLW[0]), w1: LASTW, label: UN() + ' par opérateur, tous îlots'}); }
 
 function drawMultiples() {
   const box = $('#multiples'); box.replaceChildren();
@@ -897,7 +934,7 @@ function drawMultiples() {
     const v = last && prev && prev.garnies_par_op ? (last.garnies_par_op / prev.garnies_par_op - 1) * 100 : null;
     const head = document.createElement('div'); head.className = 'mini-head';
     const nm = document.createElement('span'); nm.className = 'mini-name'; nm.textContent = NOMS[k];
-    const val = document.createElement('span'); val.className = 'mini-val'; val.textContent = last ? f1(last.garnies_par_op) : why(rl); if (!last) { val.className += ' bad'; val.style.fontSize = '14px'; }
+    const val = document.createElement('span'); val.className = 'mini-val'; if (last) uv(val, f1(last.garnies_par_op), RU()); else val.textContent = why(rl); if (!last) { val.className += ' bad'; val.style.fontSize = '14px'; }
     head.append(nm, val);
     const ch = document.createElement('div'); ch.className = 'chart';
     const sub = document.createElement('div'); sub.className = 'mini-sub';
@@ -957,14 +994,52 @@ function drawDetail() {
   const k = state.ilot; setAll('.v-ilot', NOMS[k] || k);
   const s = ROWS.filter(r => r.ilot === k && r.semaine >= state.debut).sort((a,b)=>a.semaine-b.semaine);
   const sg = s.filter(r => r.garnies_par_op != null);
-  weekBars($('#ch-vol'), fillWeeks(sg, state.debut), [{k: 'garnies', color: 'var(--c2)'}], {line: r => r.garnies_par_op, tip: tipGpo, h: 260, label: 'Garnies et garnies par opérateur'});
-  weekBars($('#ch-ops'), fillWeeks(s.filter(r => r.op_prevu || r.op_realise), state.debut), [{k: 'op_prevu', color: 'var(--c2)'}, {k: 'op_realise', color: 'var(--c1)'}], {valKey: 'op_realise', h: 260, label: 'Opérateurs prévus et réalisés',
+  weekBars($('#ch-vol'), fillWeeks(sg, state.debut), [{k: 'garnies', color: 'var(--c2)'}], {unit: UN(), unit2: RU(), line: r => r.garnies_par_op, tip: tipGpo, h: 260, label: 'Garnies et garnies par opérateur'});
+  weekBars($('#ch-ops'), fillWeeks(s.filter(r => r.op_prevu || r.op_realise), state.debut), [{k: 'op_prevu', color: 'var(--c2)'}, {k: 'op_realise', color: 'var(--c1)'}], {unit: 'opérateurs (cumul jours)', valKey: 'op_realise', h: 260, label: 'Opérateurs prévus et réalisés',
     tip: r => ['S' + r.semaine + ' · ' + r.ilot_nom, 'Prévus : ' + fn(r.op_prevu), 'Réalisés : ' + fn(r.op_realise), 'Écart : ' + signed(r.ecart_op)]});
   const sp = s.filter(r => r.garnies_par_poste != null);
-  lineChart($('#ch-poste'), sp, r => r.garnies_par_poste, {avg: avgPoste(sp), h: 260, w0: Math.max(state.debut, ALLW[0]), w1: LASTW, label: 'Garnies par poste',
+  lineChart($('#ch-poste'), sp, r => r.garnies_par_poste, {unit: UN() + ' / poste', avg: avgPoste(sp), h: 260, w0: Math.max(state.debut, ALLW[0]), w1: LASTW, label: 'Garnies par poste',
     tip: r => ['S' + r.semaine + ' · ' + r.ilot_nom, f1(r.garnies_par_poste) + ' ' + UN() + ' / poste', fn(r.garnies) + ' ' + UN() + ' · ' + fn(r.postes) + ' postes']});
 }
 
+function drawAlertes() {
+  const H = [], Mm = [], I = []; const all = M.liste.map((m, i) => i); const lastG = MW[MW.length - 1];
+  const mlink = k => { const a = document.createElement('a'); a.href = '#'; a.textContent = 'Machine ' + M.liste[k].machine + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); return a; };
+  const add = (lst, parts) => lst.push(parts);
+  // compteurs
+  all.forEach(k => { if (bloque(k)) add(H, [mlink(k), ' : ' + bloque(k).toLowerCase() + ' — heures, kg/h et TRS non calculés.']); });
+  if (HR_LASTW && LASTW - HR_LASTW >= 1) add(Mm, ['Dernier relevé des compteurs : S' + HR_LASTW + ' (' + new Date(HR.releves).toLocaleDateString('fr-FR') + '). Heures, kg/h et TRS en NA pour ' + (HR_LASTW + 1 === LASTW ? 'S' + LASTW : 'S' + (HR_LASTW + 1) + ' à S' + LASTW) + ' : pensez au prochain relevé.']);
+  const sansCpt = all.filter(k => !hEntry(k)); if (sansCpt.length) add(Mm, [sansCpt.length + ' machine(s) sans relevé compteur exploitable : ' + sansCpt.map(k => M.liste[k].machine).join(', ') + '.']);
+  // TRS > 100 % et garnies sans heures (4 dernières semaines relevées)
+  const recent = range(Math.max(1, (HR_LASTW || 0) - 3), HR_LASTW || 0); const over = {}, big = new Map();
+  all.forEach(k => { if (bloque(k)) return; const g = M.liste[k].ilot;
+    recent.forEach(w => { const hv = hW(k, w), ov = ouvW(g, w), gv = GW.get(k + '_' + w) || 0;
+      if (hv != null && ov && hv > ov * 1.05) { const o = over[g] = over[g] || new Map(); o.set(k, Math.max(o.get(k) || 0, hv / ov)); }
+      if (hv != null && hv >= 150) big.set(k, Math.max(big.get(k) || 0, hv));
+    });
+    const zw = recent.filter(w => hW(k, w) === 0 && (GW.get(k + '_' + w) || 0) > 0); if (zw.length) { const gz = zw.reduce((t, w) => t + (GW.get(k + '_' + w) || 0), 0);
+      const e = hEntry(k); const frozen = e && Object.keys(e.semaines).length && Object.values(e.semaines).every(v => !v[0]);
+      add(H, [mlink(k), ' : ' + gz + ' garnie(s) sur ' + zw.map(w => 'S' + w).join(', ') + ' mais 0 h au compteur' + (frozen ? ' — compteur figé toute l’année : compteur bloqué ?' : ' : compteur bloqué ou relevé erroné ?')]); } });
+  big.forEach((v, k) => add(H, [mlink(k), ' : ' + nfi.format(v) + ' h au compteur sur une semaine (une semaine fait 168 h) : marche nuit et week-end, ou erreur de relevé ?']));
+  Object.keys(over).forEach(g => { const o = [...over[g].entries()].sort((a, b) => b[1] - a[1]); const parts = ['Îlot ' + NOMS[g] + ' : ' + o.length + ' machine(s) avec un TRS au-dessus de 100 % sur S' + recent[0] + '–S' + recent[recent.length - 1] + ' (max ' + nf1.format(o[0][1] * 100) + ' %) : '];
+    o.slice(0, 6).forEach(([k, v], i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = M.liste[k].machine + ' (' + nf1.format(v * 100) + ' %)'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
+    parts.push((o.length > 6 ? ' …' : '') + ' — les postes ouverts sont déduits des garnies saisies : un poste sans garnie n’est pas compté, donc l’ouverture est sous-estimée pour les îlots peu garnis (machines qui tournent sans être regarnies).'); add(Mm, parts); });
+  // machines non garnies récemment
+  all.forEach(k => { const ws = MW.slice(-4); const any = ws.some(w => (GW.get(k + '_' + w) || 0) > 0); if (any) return;
+    const lastW = MW.filter(w => (GW.get(k + '_' + w) || 0) > 0).pop(); const hrec = recent.reduce((a, w) => a + (hW(k, w) || 0), 0);
+    if (hrec > 20) add(H, [mlink(k), ' : aucune garnie depuis ' + (lastW ? 'S' + lastW : 'le début de la saisie') + ' mais ' + nfi.format(hrec) + ' h au compteur sur S' + recent[0] + '–S' + recent[recent.length - 1] + ' : garnies non saisies ?']);
+    else add(lastW ? I : Mm, [mlink(k), lastW ? ' : pas garnie depuis S' + lastW + ' (' + MW.filter(w => w > lastW).length + ' semaines).' : ' : jamais garnie depuis S' + MW[0] + '.']); });
+  // saisies îlots
+  ILOTS.forEach(g => { const r = get(g, LASTW); if (!r || r.vide) add(H, ['Îlot ' + NOMS[g] + ' : rien de saisi en S' + LASTW + '.']); else if (r.sansop) add(H, ['Îlot ' + NOMS[g] + ' S' + LASTW + ' : garnies saisies mais 0 opérateur.']);
+    const rr = ROWS_G.find(x => x.ilot === g && x.semaine === LASTW); if (rr && rr.op_prevu && Math.abs(rr.op_realise - rr.op_prevu) / rr.op_prevu > 0.2) add(Mm, ['Îlot ' + NOMS[g] + ' S' + LASTW + ' : ' + fn(rr.op_realise) + ' opérateurs réalisés pour ' + fn(rr.op_prevu) + ' prévus (' + pct((rr.op_realise / rr.op_prevu - 1) * 100) + ').']); });
+  const trou = range(ALLW[0], LASTW).filter(w => !get('TOUS', w)); if (trou.length) add(I, ['Semaines sans saisie : ' + trou.map(w => 'S' + w).join(', ') + ' (congés ?).']);
+  // rendu
+  const render = (ul, items) => { ul.replaceChildren(); items.forEach(([sev, parts]) => { const li = document.createElement('li'); const b = document.createElement('span'); b.className = 'sev ' + sev; b.textContent = sev === 'h' ? 'À traiter' : sev === 'm' ? 'À vérifier' : 'Info'; const t = document.createElement('span'); parts.forEach(p => t.append(p)); li.append(b, t); ul.appendChild(li); }); };
+  const items = [...H.map(p => ['h', p]), ...Mm.map(p => ['m', p]), ...I.map(p => ['i', p])];
+  render($('#al-list'), items.slice(0, 8)); render($('#al-list2'), items.slice(8)); $('#al-more').hidden = items.length <= 8;
+  const c = $('#al-count'); c.textContent = H.length + ' à traiter · ' + Mm.length + ' à vérifier'; c.className = 'chip ' + (H.length ? 'bad' : '');
+  const tl = document.querySelector('.toc a[data-al]'); if (tl) { tl.textContent = 'Points à vérifier (' + (H.length + Mm.length) + ')'; tl.classList.toggle('al', H.length > 0); }
+}
 function drawAll() { drawHeader(); drawTous(); drawMultiples(); drawTable(); drawComp(); drawDetail(); }
 
 // ---------- onglet détail par machine ----------
@@ -1000,10 +1075,10 @@ function drawMKpis() {
   const tot = sum(rs.map(r => sum(vals(r))));
   const prev = prevW != null ? sum(weekRows(prevW).map(r => sum(vals(r)))) : null;
   setAll('.m-scope', 'S' + ms.sem + ' · ' + scopeTxt()); setAll('.m-semnum', ms.sem); setAll('.m-ilot-nom', scopeTxt());
-  $('#mk-tot').textContent = fn(tot);
+  uv($('#mk-tot'), fn(tot), UN());
   const v = prev ? (tot / prev - 1) * 100 : null; const e = $('#mk-var'); const off = !MW.includes(ms.sem); e.textContent = off ? 'pas d’infos cette semaine' : prevW ? pct(v) + ' (S' + prevW + ' : ' + fn(prev) + ')' : '—'; tone(e, off ? 0 : v);
   const act = rs.filter(r => sum(vals(r)) > 0);
-  $('#mk-act').textContent = fn(act.length);
+  uv($('#mk-act'), fn(act.length), 'machines');
   const nbm = M.liste.filter((m, k) => inScope(k)).length; $('#mk-nb').textContent = fn(nbm); $('#mk-non').textContent = fn(nbm - act.length);
   const best = act.reduce((a, b) => !a || sum(vals(b)) > sum(vals(a)) ? b : a, null);
   $('#mk-best').textContent = best ? mLabel(best[1]) : '—';
@@ -1068,7 +1143,7 @@ function drawJours() {
   const data = JOURS.map(([j, idx]) => { const o = {j, M: 0, S: 0, N: 0}; rs.forEach(r => idx.forEach(k => o[POSTE(k)] += +r[2 + k] || 0)); o.t = o.M + o.S + o.N; return o; });
   const W = Math.max(260, box.clientWidth), H = 250, m = {t: 22, r: 8, b: 26, l: 34};
   const vmax = Math.max(1, ...data.map(d => d.t), jourMax()) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
-  const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': UN() + ' par jour et par poste'}, box);
+  const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': UN() + ' par jour et par poste'}, box); T(svg, 2, 10, UN(), {class: 'axu'});
   ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
   const band = (W - m.l - m.r) / data.length, bw = band * 0.6, tp = tooltip(box);
   data.forEach((d, i) => {
@@ -1089,6 +1164,7 @@ function barsSimple(box, items, o) {
   const W = Math.max(260, box.clientWidth), H = o.h || 230, m = {t: 20, r: 8, b: 26, l: 34};
   const vmax = Math.max(1, o.max || 0, ...items.map(d => d.v)) * 1.12, st = niceMax(vmax / 5), ymax = st * Math.ceil(vmax / st), y = lin(0, ymax, H - m.b, m.t);
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': o.label || ''}, box);
+  if (o.unit) T(svg, 2, 10, o.unit, {class: 'axu'});
   ticks(ymax).forEach(v => { S('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)'}, svg); T(svg, m.l - 6, y(v), fn(v), {'text-anchor': 'end', dy: '0.32em'}); });
   const band = (W - m.l - m.r) / items.length, bw = Math.max(2, band * 0.72), tp = tooltip(box);
   const every = Math.max(1, Math.ceil(items.length / Math.max(1, Math.floor((W - m.l - m.r) / (o.lw || 34)))));
@@ -1107,7 +1183,7 @@ function barsSimple(box, items, o) {
 
 function drawMSem() {
   const items = MWF.map(w => { const v = sum(weekRows(w).map(r => sum(vals(r)))); return {w, v, label: 'S' + w, dim: w !== ms.sem, tip: MW.includes(w) ? ['S' + w + ' · ' + scopeTxt(), fn(v) + ' ' + UN()] : ['S' + w, 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)']}; });
-  barsSimple($('#ch-msem'), items, {h: 250, label: 'Garnies par semaine', click: d => { ms.sem = d.w; $('#m-sem').value = d.w; drawMachines(); }});
+  barsSimple($('#ch-msem'), items, {unit: UN(), h: 250, label: 'Garnies par semaine', click: d => { ms.sem = d.w; $('#m-sem').value = d.w; drawMachines(); }});
 }
 
 function drawMatrice() {
@@ -1137,7 +1213,7 @@ function drawMatrice() {
   // head
   const th = (tr, txt, cls, cs, rs) => { const e = document.createElement('th'); e.textContent = txt; if (cls) e.className = cls; if (cs) e.colSpan = cs; if (rs) e.rowSpan = rs; tr.appendChild(e); return e; };
   const thead = tbl.createTHead(); const h1 = thead.insertRow();
-  const extra = ms.vue === 'semaine' ? ['Total', 'Moy.'] : ['Total', 'Heures', 'kg/h'];
+  const extra = ms.vue === 'semaine' ? ['Total (' + UN() + ')', 'Moy. / sem.'] : ['Total (' + UN() + ')', 'Heures', 'kg / h', 'TRS'];
   if (ms.vue === 'poste') {
     th(h1, 'Machine', 'sticky', 0, 2); JOURS.forEach(([j, idx]) => th(h1, j, 'day', idx.length)); extra.forEach(t => th(h1, t, 'tot', 0, 2));
     const h2 = thead.insertRow(); M.creneaux.forEach((c, k) => th(h2, POSTE(k), JOURS.some(j => j[1][0] === k) ? 'day' : ''));
@@ -1148,7 +1224,7 @@ function drawMatrice() {
   const tb = tbl.createTBody(); const ncol = cols.length + 1 + extra.length;
   const addTotals = (tr, arr, cls, kks) => { cols.forEach((c, j) => { const td = tr.insertCell(); td.textContent = arr[j] ? fn(arr[j]) : ''; if (dl(c)) td.className = 'dl'; });
     const t = sum(arr); const td = tr.insertCell(); td.className = 'tot'; td.textContent = fn(t);
-    if (ms.vue !== 'semaine') { const hc = tr.insertCell(); hc.className = 'tot'; hc.textContent = cls == null ? '' : fh(cls); const kc = tr.insertCell(); kc.className = 'tot'; const r = kks ? kgh(kks, [ms.sem]) : null; kc.textContent = r ? nf1.format(r.v) : 'NA'; }
+    if (ms.vue !== 'semaine') { const hc = tr.insertCell(); hc.className = 'tot'; hc.textContent = cls == null ? '' : fh(cls); const kc = tr.insertCell(); kc.className = 'tot'; const r = kks ? kgh(kks, [ms.sem]) : null; kc.textContent = r ? nf1.format(r.v) : 'NA'; const tc = tr.insertCell(); tc.className = 'tot'; const t2 = kks ? trs(kks, [ms.sem]) : null; tc.textContent = ftrs(t2); }
     if (ms.vue === 'semaine') { const n = arr.filter((v, j) => true).length; const a = tr.insertCell(); a.className = 'tot'; a.textContent = f1(t / nTrav); } };
   const grand = cols.map(() => 0); let grandH = 0;
   groups.forEach(([g, ks]) => {
@@ -1160,8 +1236,8 @@ function drawMatrice() {
       const inf = mInfo(k); if (inf) { const sp = document.createElement('span'); sp.className = 'mref'; sp.textContent = inf; td.appendChild(sp); }
       const arr = cols.map((c, j) => { const v = getV(k, c, rmap); sub[j] += v; grand[j] += v; const c2 = tr.insertCell(); if (dl(c)) c2.className = 'dl'; heatCell(c2, v, max); return v; });
       const t = sum(arr); const ct = tr.insertCell(); ct.className = 'tot'; ct.textContent = fn(t);
-      if (ms.vue !== 'semaine' && bloque(k)) { const hc = tr.insertCell(); hc.className = 'tot hm-bad'; hc.textContent = 'bloqué'; hc.title = bloque(k) + ' : heures non fiables'; const kc = tr.insertCell(); kc.className = 'tot hm-bad'; kc.textContent = 'bloqué'; }
-      else if (ms.vue !== 'semaine') { const hv = hW(k, ms.sem); const hc = tr.insertCell(); hc.className = 'tot' + (hv == null ? ' na' : (!hv && t > 0 ? ' hm-bad' : '')); hc.textContent = fh(hv); hc.title = hv == null ? 'Compteur pas relevé pour cette semaine' : (!hv && t > 0) ? 'Garnies saisies mais compteur à l’arrêt : compteur bloqué ou relevé erroné ?' : (hEst(k, ms.sem) ? 'Estimé (relevé couvrant plusieurs semaines)' : 'Écart entre deux relevés du compteur'); if (hv != null) { subH += hv; grandH += hv; } } if (ms.vue !== 'semaine' && !bloque(k)) { const r = kgh([k], [ms.sem]); const kc = tr.insertCell(); kc.className = 'tot' + (r ? '' : ' na'); kc.textContent = r ? nf1.format(r.v) : 'NA'; kc.title = r ? nfi.format(r.kg) + ' kg en ' + nfi.format(r.h) + ' h' : 'Pas de garnie convertie ou compteur non relevé'; }
+      if (ms.vue !== 'semaine' && bloque(k)) { const hc = tr.insertCell(); hc.className = 'tot hm-bad'; hc.textContent = 'bloqué'; hc.title = bloque(k) + ' : heures non fiables'; const kc = tr.insertCell(); kc.className = 'tot hm-bad'; kc.textContent = 'bloqué'; const tc = tr.insertCell(); tc.className = 'tot hm-bad'; tc.textContent = 'bloqué'; }
+      else if (ms.vue !== 'semaine') { const hv = hW(k, ms.sem); const hc = tr.insertCell(); hc.className = 'tot' + (hv == null ? ' na' : (!hv && t > 0 ? ' hm-bad' : '')); hc.textContent = fh(hv); hc.title = hv == null ? 'Compteur pas relevé pour cette semaine' : (!hv && t > 0) ? 'Garnies saisies mais compteur à l’arrêt : compteur bloqué ou relevé erroné ?' : (hEst(k, ms.sem) ? 'Estimé (relevé couvrant plusieurs semaines)' : 'Écart entre deux relevés du compteur'); if (hv != null) { subH += hv; grandH += hv; } } if (ms.vue !== 'semaine' && !bloque(k)) { const r = kgh([k], [ms.sem]); const kc = tr.insertCell(); kc.className = 'tot' + (r ? '' : ' na'); kc.textContent = r ? nf1.format(r.v) : 'NA'; kc.title = r ? nfi.format(r.kg) + ' kg en ' + nfi.format(r.h) + ' h' : 'Pas de garnie convertie ou compteur non relevé'; const t2 = trs([k], [ms.sem]); const tc = tr.insertCell(); tc.className = 'tot' + (!t2 ? ' na' : t2.v > 1.05 ? ' hm-bad' : ''); tc.textContent = ftrs(t2); tc.title = t2 ? nfi.format(t2.h) + ' h de marche / ' + nfi.format(t2.o) + ' h d’ouverture' : 'Compteur non relevé ou îlot fermé'; }
       if (ms.vue === 'semaine') { const a = tr.insertCell(); a.className = 'tot'; a.textContent = f1(t / nTrav); }
       tr.addEventListener('click', () => openMachine(k));
     });
@@ -1199,6 +1275,12 @@ function hourRows(kg) {
     out.push(Object.assign({}, r, {rn: ok ? a.n : 0, rd: ok ? a.h : 0, garnies_par_op: ok ? a.n / a.h : null, heures: ok ? a.h : null})); });
   return _hrows[kg] = out;
 }
+// ---- TRS = heures de marche (compteur) ÷ heures d'ouverture (postes ouverts × durée du poste)
+const HP = DATA.heures_poste || [7.75, 7.75, 8.5];
+const _ouv = new Map(); ROWS_G.forEach(r => { if (r.postes_msn) _ouv.set(r.ilot + '_' + r.semaine, r.postes_msn[0] * HP[0] + r.postes_msn[1] * HP[1] + r.postes_msn[2] * HP[2]); });
+const ouvW = (g, w) => _ouv.get(g + '_' + w) || 0;
+function trs(ks, ws) { let h = 0, o = 0, n = 0; ks.forEach(k => { if (bloque(k)) return; const g = M.liste[k].ilot; ws.forEach(w => { const hv = hW(k, w), ov = ouvW(g, w); if (hv == null || !ov) return; h += hv; o += ov; n++; }); }); return o ? {h, o, n, v: h / o} : null; }
+const ftrs = r => r ? nf1.format(r.v * 100) + ' %' : 'NA';
 const bloque = k => { const m = M.liste[k]; return m ? BLOQ[m.ilot + '|' + String(m.machine).trim()] || null : null; };
 // ---------- onglet fiche machine ----------
 const fs = {k: null};
@@ -1228,34 +1310,34 @@ function drawFiche() {
   const by = wkTot(k), tot = sum([...by.values()]), moy = moyMachine(k);
   const lastW = MW[MW.length - 1], prevW = MW[MW.length - 2];
   const vl = by.get(lastW) || 0, vp = by.get(prevW) || 0;
-  $('#fk-semlab').textContent = 'S' + lastW; $('#fk-last').textContent = fn(vl);
+  $('#fk-semlab').textContent = 'S' + lastW; uv($('#fk-last'), fn(vl), UN());
   const ls = $('#fk-last-sub'); ls.textContent = 'S' + prevW + ' : ' + fn(vp) + ' · vs moyenne ' + (moy ? pct((vl / moy - 1) * 100) : '—'); tone(ls, moy ? vl - moy : 0);
   const others = ordreIlot(m.ilot).map(j => ({j, v: moyMachine(j) || 0})).sort((a, b) => b.v - a.v);
   const moyIlot = others.length ? sum(others.map(o => o.v)) / others.length : null;
-  $('#fk-moy').textContent = f1(moy); $('#fk-moy-sub').textContent = fn(tot) + ' ' + UN() + ' sur ' + MW.length + ' semaines travaillées · moyenne des machines de l’îlot ' + f1(moyIlot);
+  uv($('#fk-moy'), f1(moy), UN() + ' / sem.'); $('#fk-moy-sub').textContent = fn(tot) + ' ' + UN() + ' sur ' + MW.length + ' semaines travaillées · moyenne des machines de l’îlot ' + f1(moyIlot);
   const rang = others.findIndex(o => o.j === k) + 1;
   $('#fk-rang').textContent = rang + (rang === 1 ? 're' : 'e') + ' / ' + others.length; $('#fk-rang-sub').textContent = 'parmi les machines ' + NOMS[m.ilot];
-  const zeros = MW.filter(w => !by.get(w)); const z = $('#fk-zero'); z.textContent = fn(zeros.length); z.className = 'k-val' + (zeros.length ? ' bad' : '');
+  const zeros = MW.filter(w => !by.get(w)); const z = $('#fk-zero'); uv(z, fn(zeros.length), 'semaines'); z.className = 'k-val' + (zeros.length ? ' bad' : '');
   const lastG = [...MW].reverse().find(w => by.get(w));
   $('#fk-zero-sub').textContent = (lastG ? 'Dernière garnie : S' + lastG : 'Jamais garnie') + (zeros.length ? ' · ' + zeros.slice(-6).map(w => 'S' + w).join(', ') + (zeros.length > 6 ? '…' : '') : '');
   // par semaine
   barsSimple($('#f-ch-sem'), MWF.map(w => { const v = by.get(w) || 0, on = MW.includes(w); return {v, w, label: 'S' + w, color: on ? 'var(--c1)' : 'var(--grid)',
     tip: on ? ['Machine ' + m.machine + ' · S' + w, fn(v) + ' ' + UN() + (v ? '' : ' — aucune garnie')] : ['S' + w, 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)']}; }),
-    {h: 250, label: 'Garnies par semaine de la machine', refs: [{v: moyIlot, color: 'var(--c2)'}, {v: moy}]});
-  // par créneau
-  const cr = M.creneaux.map((c, j) => { const v = sum(M.rows.filter(r => r[1] === k).map(r => +r[2 + j] || 0)); return {v, label: '', color: PCOL[POSTE(j)], tip: [c, fn(v) + ' ' + UN() + ' (cumul)']}; });
+    {unit: UN(), h: 250, label: 'Garnies par semaine de la machine', refs: [{v: moyIlot, color: 'var(--c2)'}, {v: moy}]});
+  // par poste
+  const cr = M.creneaux.map((c, j) => { const v = sum(M.rows.filter(r => r[1] === k).map(r => +r[2 + j] || 0)); return {v, label: '', color: PCOL[POSTE(j)], tip: [c, fn(v) + ' ' + UN() + ' (cumul sur l’année)']}; });
   cr.forEach((d, j) => { const jr = JOURS.find(x => x[1][0] === j); if (jr) d.label = jr[0]; });
-  barsSimple($('#f-ch-cr'), cr, {h: 230, lw: 10, label: 'Garnies par créneau'});
+  barsSimple($('#f-ch-cr'), cr, {h: 230, lw: 10, label: 'Garnies par poste', unit: UN()});
   // îlot
   barsSimple($('#f-ch-ilot'), others.map(o => ({v: o.v, j: o.j, label: M.liste[o.j].machine, color: o.j === k ? 'var(--c1)' : 'var(--c2)', dim: o.j !== k,
-    tip: ['Machine ' + M.liste[o.j].machine, f1(o.v) + ' ' + UN() + ' / semaine' + (o.v ? '' : ' — jamais garnie')]})), {h: 230, lw: 38, label: 'Machines de l’îlot', refs: [{v: moyIlot}], click: d => openMachine(d.j)});
+    tip: ['Machine ' + M.liste[o.j].machine, f1(o.v) + ' ' + UN() + ' / semaine' + (o.v ? '' : ' — jamais garnie')]})), {unit: UN() + ' / sem.', h: 230, lw: 38, label: 'Machines de l’îlot', refs: [{v: moyIlot}], click: d => openMachine(d.j)});
   // heures de marche
   { const an = DATA.annee || 2026; setAll('.a-an', an); const e = hEntry(k); const MOISL = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
     const jeu = w => { const d = new Date(Date.UTC(an, 0, 4)); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + (w - 1) * 7 + 3); return d; };
     const mo = w => jeu(w).getUTCMonth(); const allW = range(1, LASTW);
     const bq = bloque(k); $('#f-heures').classList.toggle('bloque', !!bq);
-    ['fh-w','fh-m','fh-y','fh-gph'].forEach(id => $('#' + id).className = 'k-val'); $('#fh-sub').style.color = ''; $('#fh-sub').style.fontWeight = '';
-    if (!e) { ['fh-w','fh-m','fh-y','fh-gph'].forEach(id => { $('#' + id).textContent = 'NA'; }); ['fh-w-sub','fh-m-sub','fh-y-sub','fh-gph-sub'].forEach(id => $('#' + id).textContent = 'pas de relevé de compteur pour cette machine');
+    ['fh-w','fh-m','fh-y','fh-gph','fh-trs'].forEach(id => $('#' + id).className = 'k-val'); $('#fh-sub').style.color = ''; $('#fh-sub').style.fontWeight = '';
+    if (!e) { ['fh-w','fh-m','fh-y','fh-gph','fh-trs'].forEach(id => { $('#' + id).textContent = 'NA'; }); ['fh-w-sub','fh-m-sub','fh-y-sub','fh-gph-sub','fh-trs-sub'].forEach(id => $('#' + id).textContent = 'pas de relevé de compteur pour cette machine');
       $('#fh-sub').textContent = 'Aucun relevé exploitable dans l’onglet COMPTEURS MÉTIERS pour cette machine (pas de compteur ou un seul relevé).'; $('#fh-wlab').textContent = '—'; $('#fh-mlab').textContent = '—'; $('#fh-sem').replaceChildren(); $('#fh-mois').replaceChildren(); $('#fh-kgh-sem').replaceChildren(); $('#fh-kgh-mois').replaceChildren(); }
     else {
       const lw = HR_LASTW; const keepBq = !!bq; const vw = hW(k, lw), vwp = hW(k, lw - 1);
@@ -1266,20 +1348,22 @@ function drawFiche() {
       $('#fh-mlab').textContent = MOISL[m]; $('#fh-m').textContent = fh(sm && sm.h); $('#fh-m-sub').textContent = sm ? sm.n + ' semaine' + (sm.n > 1 ? 's' : '') + ' relevée' + (sm.n > 1 ? 's' : '') + ' sur ' + wm.length + (wm.some(w => w > lw) ? ' (mois en cours)' : '') : 'NA';
       const sy = hSum(k, allW); $('#fh-y').textContent = fh(sy && sy.h); $('#fh-y-sub').textContent = sy ? sy.n + ' semaines relevées · moyenne ' + nfi.format(sy.h / sy.n) + ' h / semaine' : 'NA';
       const wg = allW.filter(w => hW(k, w) != null && MW.includes(w)); const gg = sum(wg.map(w => by.get(w) || 0)), hh = sum(wg.map(w => hW(k, w)));
+      { const ty = trs([k], allW), tw = trs([k], [lw]), tm = trs([k], wm), ti = trs(ordreIlot(m0.ilot), allW); uv($('#fh-trs'), ty ? nf1.format(ty.v * 100) : 'NA', ty ? '%' : '');
+        $('#fh-trs-sub').textContent = ty ? 'S' + lw + ' : ' + ftrs(tw) + ' · ' + MOISL[m] + ' : ' + ftrs(tm) + ' · îlot : ' + ftrs(ti) + ' (' + nfi.format(ty.h) + ' h / ' + nfi.format(ty.o) + ' h d’ouverture)' : 'pas de semaine avec compteur et postes connus'; }
       const ky = kgh([k], allW), kwk = kgh([k], [lw]), kmo = kgh([k], wm), kil = kgh(ordreIlot(m0.ilot), allW);
       $('#fh-gph').textContent = ky ? fkh(ky.v) : 'NA';
       $('#fh-gph-sub').textContent = ky ? 'S' + lw + ' : ' + fkh(kwk && kwk.v) + ' · ' + MOISL[m] + ' : ' + fkh(kmo && kmo.v) + ' · îlot ' + NOMS[m0.ilot] + ' : ' + fkh(kil && kil.v) + ' (' + nfi.format(ky.kg) + ' kg / ' + nfi.format(ky.h) + ' h)' : (m0.kgGar == null ? 'machine non convertie en kg' : 'pas de semaine avec garnies et compteur connus');
       const ilW = allW.filter(w => w >= (isoW(new Date(e.premier)) + 1));
-      barsSimple($('#fh-sem'), ilW.map(w => { const v = hW(k, w); return {v: v || 0, w, label: 'S' + w, color: v == null ? 'var(--grid)' : hEst(k, w) ? 'var(--c2)' : 'var(--c1)', tip: v == null ? ['S' + w, 'NA — compteur pas encore relevé'] : ['S' + w, fh(v) + (hEst(k, w) ? ' (estimé : relevé sur plusieurs semaines)' : '')]}; }), {h: 230, label: 'Heures de marche par semaine', refs: [{v: sy ? sy.h / sy.n : null}]});
+      barsSimple($('#fh-sem'), ilW.map(w => { const v = hW(k, w); return {v: v || 0, w, label: 'S' + w, color: v == null ? 'var(--grid)' : hEst(k, w) ? 'var(--c2)' : 'var(--c1)', tip: v == null ? ['S' + w, 'NA — compteur pas encore relevé'] : ['S' + w, fh(v) + (hEst(k, w) ? ' (estimé : relevé sur plusieurs semaines)' : ''), 'Ouverture : ' + fh(ouvW(m0.ilot, w)) + ' · TRS ' + ftrs(trs([k], [w]))]}; }), {unit: 'heures', h: 230, label: 'Heures de marche par semaine', refs: [{v: sy ? sy.h / sy.n : null}]});
       const mois = []; for (let mm = 0; mm <= mo(LASTW); mm++) { const wmm = allW.filter(w => mo(w) === mm); const s2 = hSum(k, wmm); mois.push({v: s2 ? Math.round(s2.h) : 0, label: MOISL[mm].slice(0, 4) + (MOISL[mm].length > 4 ? '.' : ''), color: s2 ? 'var(--c1)' : 'var(--grid)', tip: [MOISL[mm] + ' ' + an, s2 ? fh(s2.h) + ' · ' + s2.n + '/' + wmm.length + ' semaines relevées' : 'NA — pas de relevé']}); }
-      barsSimple($('#fh-mois'), mois, {h: 230, lw: 40, label: 'Heures de marche par mois'});
-      barsSimple($('#fh-kgh-sem'), ilW.map(w => { const r = kgh([k], [w]); return {v: r ? r.v : 0, label: 'S' + w, color: r ? (hEst(k, w) ? 'var(--c2)' : 'var(--c1)') : 'var(--grid)', tip: r ? ['S' + w, fkh(r.v), nfi.format(r.kg) + ' kg en ' + nfi.format(r.h) + ' h' + (hEst(k, w) ? ' (heures estimées)' : '')] : ['S' + w, 'NA — pas de garnie ou compteur non relevé']}; }), {h: 230, label: 'kg par heure par semaine', refs: [{v: kil && kil.v, color: 'var(--c2)'}, {v: ky && ky.v}]});
+      barsSimple($('#fh-mois'), mois, {unit: 'heures', h: 230, lw: 40, label: 'Heures de marche par mois'});
+      barsSimple($('#fh-kgh-sem'), ilW.map(w => { const r = kgh([k], [w]); return {v: r ? r.v : 0, label: 'S' + w, color: r ? (hEst(k, w) ? 'var(--c2)' : 'var(--c1)') : 'var(--grid)', tip: r ? ['S' + w, fkh(r.v), nfi.format(r.kg) + ' kg en ' + nfi.format(r.h) + ' h' + (hEst(k, w) ? ' (heures estimées)' : '')] : ['S' + w, 'NA — pas de garnie ou compteur non relevé']}; }), {unit: 'kg / h', h: 230, label: 'kg par heure par semaine', refs: [{v: kil && kil.v, color: 'var(--c2)'}, {v: ky && ky.v}]});
       const km = []; for (let mm = 0; mm <= mo(LASTW); mm++) { const r = kgh([k], allW.filter(w => mo(w) === mm)); km.push({v: r ? Math.round(r.v * 10) / 10 : 0, label: MOISL[mm].slice(0, 4) + (MOISL[mm].length > 4 ? '.' : ''), color: r ? 'var(--c1)' : 'var(--grid)', tip: [MOISL[mm] + ' ' + an, r ? fkh(r.v) + ' · ' + nfi.format(r.kg) + ' kg / ' + nfi.format(r.h) + ' h' : 'NA']}); }
-      barsSimple($('#fh-kgh-mois'), km, {h: 230, lw: 40, label: 'kg par heure par mois'});
+      barsSimple($('#fh-kgh-mois'), km, {unit: 'kg / h', h: 230, lw: 40, label: 'kg par heure par mois'});
     } }
   if (bloque(k)) { const bq = bloque(k);
-    { ['fh-w','fh-m','fh-y','fh-gph'].forEach(id => { const el = $('#' + id); el.textContent = 'Bloqué'; el.className = 'k-val bad'; });
-      ['fh-w-sub','fh-m-sub','fh-y-sub','fh-gph-sub'].forEach(id => $('#' + id).textContent = 'heures non fiables');
+    { ['fh-w','fh-m','fh-y','fh-gph','fh-trs'].forEach(id => { const el = $('#' + id); el.textContent = 'Bloqué'; el.className = 'k-val bad'; });
+      ['fh-w-sub','fh-m-sub','fh-y-sub','fh-gph-sub','fh-trs-sub'].forEach(id => $('#' + id).textContent = 'heures non fiables');
       $('#fh-sub').textContent = bq + ' : les relevés de cette machine ne reflètent pas son temps de marche réel. Les graphes ci-dessous sont affichés pour mémoire.'; $('#fh-sub').style.color = 'var(--bad)'; $('#fh-sub').style.fontWeight = '600';
       $('#fh-wlab').textContent = '—'; $('#fh-mlab').textContent = '—'; $('#fh-kgh-sem').replaceChildren(); $('#fh-kgh-mois').replaceChildren(); }
   }
@@ -1320,6 +1404,7 @@ function cumulChart(box, rows) {
   box.replaceChildren(); if (!rows.length) return;
   const W = Math.max(260, box.clientWidth), H = Math.max(360, Math.floor(box.clientHeight) - 4), m = {t: 18, r: 52, b: 26, l: 58};
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'Cumul annuel et production par semaine'}, box);
+  T(svg, 2, 10, 'cumul (' + UN() + ')', {class: 'axu'}); T(svg, W - 2, 10, UN() + ' / sem.', {class: 'axu', 'text-anchor': 'end'});
   const n = rows.length, band = (W - m.l - m.r) / n, xc = i => m.l + i * band + band / 2;
   const cmax = rows[n - 1].v || 1, st = niceMax(cmax / 5), ymax = st * Math.ceil(cmax / st), y = lin(0, ymax, H - m.b, m.t);
   const gv = rows.map(r => r.g || 0), gmax0 = Math.max(1, ...gv) * 1.05, st2 = niceMax(gmax0 / 4), gmax = st2 * Math.ceil(gmax0 / st2), y2 = lin(0, gmax, H - m.b, m.t + (H - m.t - m.b) * 0.45);
@@ -1347,10 +1432,10 @@ function drawAnnuel() {
   const ws = AW(), worked = ws.filter(w => get('TOUS', w));
   const tous = aggr(rowsOf('TOUS', ws));
   // KPI
-  $('#ak-tot').textContent = fn(tous.g) + (state.unit === 'kg' ? ' kg' : '');
+  uv($('#ak-tot'), fn(tous.g), UN());
   $('#ak-tot-sub').textContent = worked.length + ' semaines saisies sur ' + ws.length + ' (S' + ws[0] + ' à S' + LASTW + ') · ' + fn(tous.g / Math.max(1, worked.length)) + ' / semaine';
   const ilAvg = {}; [...ILOTS, 'TOUS'].forEach(k => ilAvg[k] = aggr(rowsOf(k, ws)).gpo);
-  $('#ak-gpo').textContent = f1(tous.gpo);
+  uv($('#ak-gpo'), f1(tous.gpo), RU());
   const h1 = aggr(rowsOf('TOUS', ws.filter(w => moisDe(w) < 6))), h2 = aggr(rowsOf('TOUS', ws.filter(w => moisDe(w) >= 6)));
   const hs = $('#ak-gpo-sub'); hs.textContent = '1er semestre ' + f1(h1.gpo) + ' · 2e semestre ' + f1(h2.gpo) + (h1.gpo && h2.gpo ? ' (' + pct((h2.gpo / h1.gpo - 1) * 100) + ')' : ''); tone(hs, h1.gpo && h2.gpo ? h2.gpo - h1.gpo : 0);
   const mois = []; for (let m = 0; m < 12; m++) { const wm = ws.filter(w => moisDe(w) === m); if (!wm.length) continue; const a = aggr(rowsOf('TOUS', wm)); mois.push({m, wm, a, nsai: wm.filter(w => get('TOUS', w)).length}); }
@@ -1367,7 +1452,7 @@ function drawAnnuel() {
   // mois : graphe
   barsSimple($('#a-ch-mois'), mois.map(x => ({v: x.a.gpo || 0, label: MOIS[x.m], color: x.a.gpo == null ? 'var(--grid)' : 'var(--c2)',
     tip: x.a.gpo == null ? [MOIS[x.m] + ' ' + an, 'Pas d’infos'] : [MOIS[x.m] + ' ' + an + ' · S' + x.wm[0] + ' à S' + x.wm[x.wm.length - 1], f1(x.a.gpo) + ' ' + UN() + ' / ' + DEN(), fn(x.a.g) + ' ' + UN() + ' · ' + fn(x.a.op) + ' opérateurs', x.nsai + ' semaine' + (x.nsai > 1 ? 's' : '') + ' saisie' + (x.nsai > 1 ? 's' : '') + ' sur ' + x.wm.length]})),
-    {h: 260, lw: 44, label: 'Garnies par opérateur par mois', refs: [{v: tous.gpo}]});
+    {unit: RU(), h: 260, lw: 44, label: 'Garnies par opérateur par mois', refs: [{v: tous.gpo}]});
   { const svg = $('#a-ch-mois svg'); if (svg) { const W = +svg.getAttribute('width'), band = (W - 42) / mois.length; mois.forEach((x, i) => T(svg, 34 + i * band + band / 2, 12, x.nsai + '/' + x.wm.length + ' sem.', {'text-anchor': 'middle', style: x.nsai < x.wm.length ? 'fill:var(--bad);font-size:10.5px' : 'font-size:10.5px'})); } }
   // îlot × mois
   { const tbl = $('#a-tbl-mois'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
@@ -1378,6 +1463,15 @@ function drawAnnuel() {
       const td = tr.insertCell(); td.style.fontWeight = '650'; td.textContent = f1(ilAvg[k]); });
     const tr = tb.insertRow(); tr.className = 'avg'; tr.insertCell().textContent = UN() === 'kg' ? 'kg (tous)' : 'Garnies (tous)';
     mois.forEach(x => tr.insertCell().textContent = fn(x.a.g)); tr.insertCell().textContent = fn(tous.g); }
+  // TRS
+  { [0, 1, 2].forEach(i => setAll('.a-hp' + i, nf1.format(HP[i]))); const tbl = $('#a-tbl-trs'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
+    ['Îlot', ...mois.map(x => MOIS[x.m]), 'Année', 'Heures de marche', 'Heures d’ouverture'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
+    const tb = tbl.createTBody();
+    [...ILOTS, 'TOUS'].forEach(g => { const ks = g === 'TOUS' ? M.liste.map((m, i) => i) : ordreIlot(g); const yr = trs(ks, ws);
+      const tr = tb.insertRow(); if (g === 'TOUS') tr.className = 'total'; tr.insertCell().textContent = g === 'TOUS' ? 'Tous les îlots' : NOMS[g];
+      mois.forEach(x => { const r = trs(ks, x.wm); const td = tr.insertCell(); if (!r) { td.textContent = 'NA'; td.className = 'na'; return; } td.textContent = ftrs(r); td.title = nfi.format(r.h) + ' h de marche / ' + nfi.format(r.o) + ' h d’ouverture';
+        if (r.v > 1.05) td.className = 'hm-bad'; else if (yr) { const d = r.v - yr.v; if (d > 0.05) td.className = 'hm-good'; else if (d < -0.05) td.className = 'hm-bad'; } });
+      const ty = tr.insertCell(); ty.style.fontWeight = '650'; ty.textContent = ftrs(yr); tr.insertCell().textContent = yr ? fh(yr.h) : 'NA'; tr.insertCell().textContent = yr ? fh(yr.o) : 'NA'; }); }
   // kg / heure
   { const tbl = $('#a-tbl-kgh'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
     ['Îlot', ...mois.map(x => MOIS[x.m]), 'Année', 'Heures année'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
@@ -1430,7 +1524,7 @@ function machStats() {
       const last = [...pm.entries()].filter(e => e[1] > 0).map(e => e[0]).sort((a, b) => b - a)[0] || null;
       const hy = hSum(k, allW); const kh = kgh([k], allW);
       return {k, g, tot, moy: tot / nWg, util: wOn.length / nWg, nOn: wOn.length, nWg: wg.size, last, sinceLast: last ? MW.filter(w => w > last).length : null,
-        h: bloque(k) ? null : (hy ? hy.h : null), hpw: bloque(k) ? null : (hy ? hy.h / hy.n : null), kgh: kh ? kh.v : null, bq: !!bloque(k)}; });
+        h: bloque(k) ? null : (hy ? hy.h : null), hpw: bloque(k) ? null : (hy ? hy.h / hy.n : null), kgh: kh ? kh.v : null, trs: (t => t ? t.v : null)(trs([k], allW)), bq: !!bloque(k)}; });
     const tg = sum(items.map(d => d.tot)), mg = items.length ? sum(items.map(d => d.moy)) / items.length : 0;
     items.sort((a, b) => b.tot - a.tot).forEach((d, i) => { d.rang = i + 1; d.n = items.length; d.part = tg ? d.tot / tg : 0; d.ecart = mg ? d.moy / mg - 1 : null;
       d.statut = d.bq ? 'Compteur bloqué' : !d.tot ? 'Jamais garnie' : d.moy < mg / 4 ? 'Peu garnie' : d.moy > mg * 1.5 ? 'Très sollicitée' : ''; out.push(d); });
@@ -1443,7 +1537,7 @@ function drawMachAnnuel() {
   const link = (k, txt) => { const a = document.createElement('a'); a.href = '#'; a.textContent = txt; a.style.color = 'inherit'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); return a; };
   // synthèse îlot
   { const tbl = $('#a-tbl-mach'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
-    ['Îlot', 'Machines actives', 'Total année', 'Moy. / machine / sem.', 'Meilleure · moins bonne (moy./sem.)', 'Concentration top 3', 'Utilisation moy.', 'Heures année', 'kg / h', 'Peu garnies', 'Jamais garnies'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
+    ['Îlot', 'Machines actives', 'Total année (' + UN() + ')', 'Moy. / machine / sem. (' + UN() + ')', 'Meilleure · moins bonne (' + UN() + ' / sem.)', 'Concentration top 3', 'Utilisation moy.', 'Heures de marche', 'TRS', 'kg / h', 'Peu garnies', 'Jamais garnies'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
     const tb = tbl.createTBody();
     ILOTS.forEach(g => { const it = st.filter(d => d.g === g); if (!it.length) return; const act = it.filter(d => d.tot > 0); const tg = sum(it.map(d => d.tot));
       const tr = tb.insertRow(); const c0 = tr.insertCell(); c0.textContent = NOMS[g]; const sm = document.createElement('small'); sm.textContent = it[0].nWg + ' sem. îlot' + (it[0].nWg < MW.length ? ' sur ' + MW.length : ''); if (it[0].nWg < MW.length) sm.style.color = 'var(--bad)'; c0.appendChild(sm);
@@ -1455,6 +1549,7 @@ function drawMachAnnuel() {
       tr.insertCell().textContent = pc(tg ? sum(it.slice(0, 3).map(d => d.tot)) / tg : null);
       const u = tr.insertCell(); const um = sum(it.map(d => d.util)) / it.length; u.textContent = pc(um); if (um < 0.5) u.className = 'hm-bad';
       const hy = sum(it.filter(d => d.h).map(d => d.h)); tr.insertCell().textContent = hy ? fh(hy) : 'NA';
+      tr.insertCell().textContent = ftrs(trs(it.map(d => d.k), range(1, LASTW)));
       const kh = kgh(it.map(d => d.k), range(1, LASTW)); tr.insertCell().textContent = kh ? nf1.format(kh.v) : 'NA';
       const put = (list, bad) => { const td = tr.insertCell(); td.style.whiteSpace = 'normal'; td.style.textAlign = 'left'; if (!list.length) { td.textContent = '0'; return; } if (bad) td.className = 'hm-bad';
         const b = document.createElement('b'); b.textContent = list.length + ' : '; td.appendChild(b); list.forEach((d, i) => { if (i) td.appendChild(document.createTextNode(', ')); td.appendChild(link(d.k, M.liste[d.k].machine)); }); };
@@ -1463,9 +1558,9 @@ function drawMachAnnuel() {
   const sel = $('#a-mdet-ilot'); if (!sel.options.length) { [['TOUS', 'Tous les îlots'], ...ILOTS.map(k => [k, NOMS[k]])].forEach(([k, n]) => sel.appendChild(new Option(n, k))); sel.addEventListener('change', () => { amd.ilot = sel.value; drawMachAnnuel(); }); }
   sel.value = amd.ilot;
   const cols = [['rang', 'Rang', d => d.rang + ' / ' + d.n], ['machine', 'Machine', null], ['ilot', 'Îlot', d => NOMS[d.g]], ['can', 'Canette · fx', d => [M.liste[d.k].canette || M.liste[d.k].can, M.liste[d.k].fuseaux ? M.liste[d.k].fuseaux + ' fx' : null].filter(Boolean).join(' · ')],
-    ['tot', 'Total année', d => fn(d.tot)], ['moy', 'Moy. / sem.', d => f1(d.moy)], ['ecart', 'Écart vs îlot', d => d.ecart == null ? 'NA' : pct(d.ecart * 100)], ['part', 'Part de l’îlot', d => pc(d.part)],
+    ['tot', 'Total année (' + UN() + ')', d => fn(d.tot)], ['moy', 'Moy. / sem. (' + UN() + ')', d => f1(d.moy)], ['ecart', 'Écart vs îlot', d => d.ecart == null ? 'NA' : pct(d.ecart * 100)], ['part', 'Part de l’îlot', d => pc(d.part)],
     ['util', 'Utilisation', d => pc(d.util) + ' (' + d.nOn + '/' + d.nWg + ')'], ['last', 'Dernière garnie', d => d.last ? 'S' + d.last : 'jamais'], ['sinceLast', 'Sem. sans garnie depuis', d => d.sinceLast == null ? '—' : d.sinceLast],
-    ['h', 'Heures année', d => d.bq ? 'bloqué' : fh(d.h)], ['hpw', 'h / sem.', d => d.bq ? 'bloqué' : d.hpw == null ? 'NA' : nfi.format(d.hpw)], ['kgh', 'kg / h', d => d.bq ? 'bloqué' : d.kgh == null ? 'NA' : nf1.format(d.kgh)], ['statut', 'Statut', d => d.statut || '—']];
+    ['h', 'Heures de marche', d => d.bq ? 'bloqué' : fh(d.h)], ['hpw', 'h / sem.', d => d.bq ? 'bloqué' : d.hpw == null ? 'NA' : nfi.format(d.hpw)], ['trs', 'TRS', d => d.bq ? 'bloqué' : d.trs == null ? 'NA' : nf1.format(d.trs * 100) + ' %'], ['kgh', 'kg / h', d => d.bq ? 'bloqué' : d.kgh == null ? 'NA' : nf1.format(d.kgh)], ['statut', 'Statut', d => d.statut || '—']];
   const keyv = (d, k) => k === 'machine' ? String(M.liste[d.k].machine) : k === 'ilot' ? ORDER.indexOf(d.g) : k === 'can' ? String(M.liste[d.k].canette || '') : k === 'statut' ? d.statut : k === 'last' ? (d.last || 0) : d[k] == null ? -1e9 : d[k];
   const rows = st.filter(d => amd.ilot === 'TOUS' || d.g === amd.ilot).sort((a, b) => { const x = keyv(a, amd.key), y = keyv(b, amd.key); return (typeof x === 'string' ? x.localeCompare(y, 'fr', {numeric: true}) : x - y) * amd.dir; });
   const tbl = $('#a-tbl-mdet'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
@@ -1478,7 +1573,8 @@ function drawMachAnnuel() {
     if (k === 'util' && d.util < 0.5) td.className = 'hm-bad';
     if (k === 'sinceLast' && d.sinceLast >= 4) td.className = 'hm-bad';
     if (k === 'statut' && d.statut) td.className = d.statut === 'Très sollicitée' ? 'hm-good' : 'hm-bad';
-    if (['h', 'hpw', 'kgh'].includes(k) && d.bq) td.className = 'hm-bad'; }); });
+    if (['h', 'hpw', 'kgh', 'trs'].includes(k) && d.bq) td.className = 'hm-bad';
+    if (k === 'trs' && d.trs != null && d.trs > 1.05) td.className = 'hm-bad'; }); });
 }
 // contrôles fiche
 const fil = $('#f-ilot'); ILOTS.forEach(g => fil.appendChild(new Option(NOMS[g], g)));
@@ -1568,6 +1664,16 @@ if (location.hash === '#annuel') drawAnnuel(); else if (!$('#tab-machines').hidd
     S('circle', {cx: x, cy: y, r: hot ? 1.8 + r : 1.1, fill: hot ? 'oklch(82% 0.14 60)' : 'oklch(92% 0.03 230)', 'fill-opacity': hot ? 0.95 : 0.7}, g); });
   for (let i = 0; i < 160; i++) S('circle', {cx: 380 + rnd() * 820, cy: rnd() * 240, r: 0.6 + rnd() * 0.9, fill: 'oklch(78% 0.14 55)', 'fill-opacity': (0.25 + rnd() * 0.5).toFixed(2)}, g);
 })();
+// ---------- sommaire des onglets ----------
+(() => { const slug = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  document.querySelectorAll('.tab-panel').forEach(panel => { const nav = document.createElement('nav'); nav.className = 'toc'; const lab = document.createElement('span'); lab.className = 'tlabel'; lab.textContent = 'Aller à'; nav.appendChild(lab);
+    const targets = [...panel.querySelectorAll(':scope > section, :scope > .grid2 > section, :scope > .kpis, :scope > .hero')];
+    targets.forEach((sec, i) => { const h = sec.querySelector('h2'); let t = sec.classList.contains('kpis') ? 'Chiffres clés' : sec.classList.contains('hero') ? 'Synthèse de la semaine' : h ? h.textContent.split(' — ')[0].replace(/\s+/g, ' ').trim() : null;
+      if (!t || t === '—') { if (sec.id === 'm-fiche') return; t = sec.id === 'sec-matrice' ? 'Tableau des garnies par machine' : t; } if (!t) return;
+      if (!sec.id) sec.id = panel.id + '-' + slug(t) + '-' + i;
+      const a = document.createElement('a'); a.href = '#'; a.textContent = t; if (sec.id === 'sec-alertes') a.dataset.al = '1';
+      a.addEventListener('click', ev => { ev.preventDefault(); sec.scrollIntoView({behavior: 'smooth', block: 'start'}); }); nav.appendChild(a); });
+    panel.insertBefore(nav, panel.firstChild); }); })();
 // ---------- export PDF ----------
 const PDF_ICON = '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>';
 function redrawVisible() { drawAll(); drawMachines(); drawFiche(); drawAnnuel();
@@ -1597,7 +1703,7 @@ const machNom = () => 'Machines ' + scopeTxt() + ' S' + ms.sem;
 });
 [['#sec-tous', 'Tous les îlots par semaine'], ['#sec-table', 'Tableau îlot × semaine'], ['#sec-comp', 'Comparatif des îlots'],
  ['#sec-mcomp', () => 'Comparaison machines ' + NOMS[compIlot()] + ' S' + ms.sem], ['#sec-matrice', () => 'Garnies par machine ' + scopeTxt() + ' S' + ms.sem],
- ['#a-tbl-mois', 'Îlot × mois'], ['#a-tbl-kgh', 'kg par heure de marche'], ['#a-tbl-trim', 'Trimestres'], ['#a-tbl-ops', 'Opérateurs prévus vs réalisés'], ['#a-tbl-mach', 'Machines sur l’année'], ['#a-tbl-mdet', 'Détail machine par machine'], ['#a-ch-part', 'Poids des îlots']
+ ['#a-tbl-mois', 'Îlot × mois'], ['#a-tbl-trs', 'TRS îlot × mois'], ['#sec-alertes', 'Points à vérifier'], ['#a-tbl-kgh', 'kg par heure de marche'], ['#a-tbl-trim', 'Trimestres'], ['#a-tbl-ops', 'Opérateurs prévus vs réalisés'], ['#a-tbl-mach', 'Machines sur l’année'], ['#a-tbl-mdet', 'Détail machine par machine'], ['#a-ch-part', 'Poids des îlots']
 ].forEach(([sel, nom]) => { const el = $(sel); if (!el) return; const card = el.closest('section') || el; card.classList.add('has-pdf');
   card.insertBefore(pdfBtn('PDF', 'Exporter ce bloc', () => exportPdf(card, typeof nom === 'function' ? nom() : nom), true), card.firstChild); });
 const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;

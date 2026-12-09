@@ -110,6 +110,7 @@ def main(src, dst):
     pg, op = wb["POSTES+GARNIES"], wb["OPÉRATEURS"]
     garnies = block(pg, "AF", "AG")
     postes = block(pg, "AF", "BZ")
+    pM, pS, pN = block(pg, "AF", "AY"), block(pg, "AF", "BH"), block(pg, "AF", "BQ")
     prevu = block(op, "W", "X")
     realise = block(op, "W", "AG")
 
@@ -130,6 +131,7 @@ def main(src, dst):
                 "ecart_op": round(rll - pvv, 2),
                 "garnies_par_op": round(gg / rll, 3) if rll else None,
                 "garnies_par_poste": round(gg / pp, 3) if pp else None,
+                "postes_msn": [round(sum(x.get(s, [0] * 9)) if k == "TOUS" else x.get(s, [0] * 9)[ILOTS.index(k)], 2) for x in (pM, pS, pN)],
             })
     code = open(os.path.abspath(__file__), encoding="utf-8").read()
     meta = [
@@ -137,10 +139,15 @@ def main(src, dst):
         {"label": "Classeur", "value": os.path.basename(src)},
         {"label": "Extrait le", "value": datetime.datetime.now().strftime("%d/%m/%Y %H:%M")},
     ]
+    hp = [7.75, 7.75, 8.5]
+    if "HEURES" in wb.sheetnames:
+        v = [wb["HEURES"].cell(16, c).value for c in (4, 5, 6)]
+        if all(isinstance(x, (int, float)) for x in v):
+            hp = [round(x, 4) for x in v]
     mach = machines(wb)
     mach["heures"] = heures(wb, mach["liste"])
     with open(dst, "w", encoding="utf-8") as f:
-        json.dump({"rows": rows, "machines": mach, "meta": meta}, f, ensure_ascii=False)
+        json.dump({"rows": rows, "machines": mach, "heures_poste": hp, "meta": meta}, f, ensure_ascii=False)
     print(len(rows), "lignes, semaines", rows[0]["semaine"], "→", rows[-1]["semaine"])
 
 
