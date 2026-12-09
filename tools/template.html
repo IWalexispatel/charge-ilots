@@ -482,11 +482,15 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
       <div class="card"><div class="k-label">Semaine · <span id="fh-wlab">—</span></div><div class="k-val" id="fh-w">—</div><div class="k-sub" id="fh-w-sub">—</div></div>
       <div class="card"><div class="k-label">Mois · <span id="fh-mlab">—</span></div><div class="k-val" id="fh-m">—</div><div class="k-sub" id="fh-m-sub">—</div></div>
       <div class="card"><div class="k-label">Année · <span class="a-an"></span></div><div class="k-val" id="fh-y">—</div><div class="k-sub" id="fh-y-sub">—</div></div>
-      <div class="card"><div class="k-label"><span class="U" data-kg="kg par heure de marche">Heures de marche par garnie</span> · année</div><div class="k-val" id="fh-gph">—</div><div class="k-sub" id="fh-gph-sub">—</div></div>
+      <div class="card"><div class="k-label">kg par heure de marche · année</div><div class="k-val" id="fh-gph">—</div><div class="k-sub" id="fh-gph-sub">—</div></div>
     </div>
     <div class="grid2" style="margin-top:16px">
       <div><div class="k-label">Heures par semaine <span class="a-legend-note">(barre claire : estimée, relevé couvrant plusieurs semaines)</span></div><div class="chart" id="fh-sem"></div></div>
       <div><div class="k-label">Heures par mois</div><div class="chart" id="fh-mois"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div><div class="k-label">kg par heure de marche, par semaine <span class="a-legend-note">(pointillés : machine sur l’année · clair : îlot)</span></div><div class="chart" id="fh-kgh-sem"></div></div>
+      <div><div class="k-label">kg par heure de marche, par mois</div><div class="chart" id="fh-kgh-mois"></div></div>
     </div>
   </section>
   <section class="card">
@@ -529,6 +533,11 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
     <h2>Îlot × mois — <span class="U" data-kg="kg">garnies</span> / opérateur</h2>
     <p class="sub">Vert : plus de 10 % au-dessus de la moyenne annuelle de l’îlot ; rouge : plus de 10 % en dessous. Les mois sans saisie restent affichés.</p>
     <div class="tablewrap"><table class="ann" id="a-tbl-mois"></table></div>
+  </section>
+  <section class="card">
+    <h2>kg par heure de marche — îlot × mois</h2>
+    <p class="sub">kg de fil des machines ÷ leurs heures de marche (compteurs horaires), sur les semaines où les deux sont connus. Machines à compteur bloqué exclues. Vert / rouge : plus de 10 % au-dessus / en dessous de la moyenne annuelle de l’îlot. Les compteurs d’Aéro, Federal, Gaines et Petits bancs ne sont relevés que depuis mi-septembre : avant, « Tous les îlots » ne compte que les 5 autres îlots, d’où la baisse apparente à partir de septembre.</p>
+    <div class="tablewrap"><table class="ann" id="a-tbl-kgh"></table></div>
   </section>
   <div class="grid2">
     <section class="card">
@@ -1115,7 +1124,7 @@ function drawMatrice() {
   // head
   const th = (tr, txt, cls, cs, rs) => { const e = document.createElement('th'); e.textContent = txt; if (cls) e.className = cls; if (cs) e.colSpan = cs; if (rs) e.rowSpan = rs; tr.appendChild(e); return e; };
   const thead = tbl.createTHead(); const h1 = thead.insertRow();
-  const extra = ms.vue === 'semaine' ? ['Total', 'Moy.'] : ['Total', 'Heures'];
+  const extra = ms.vue === 'semaine' ? ['Total', 'Moy.'] : ['Total', 'Heures', 'kg/h'];
   if (ms.vue === 'poste') {
     th(h1, 'Machine', 'sticky', 0, 2); JOURS.forEach(([j, idx]) => th(h1, j, 'day', idx.length)); extra.forEach(t => th(h1, t, 'tot', 0, 2));
     const h2 = thead.insertRow(); M.creneaux.forEach((c, k) => th(h2, POSTE(k), JOURS.some(j => j[1][0] === k) ? 'day' : ''));
@@ -1124,9 +1133,9 @@ function drawMatrice() {
   }
   const dl = k => ms.vue === 'poste' && JOURS.some(j => j[1][0] === k);
   const tb = tbl.createTBody(); const ncol = cols.length + 1 + extra.length;
-  const addTotals = (tr, arr, cls) => { cols.forEach((c, j) => { const td = tr.insertCell(); td.textContent = arr[j] ? fn(arr[j]) : ''; if (dl(c)) td.className = 'dl'; });
+  const addTotals = (tr, arr, cls, kks) => { cols.forEach((c, j) => { const td = tr.insertCell(); td.textContent = arr[j] ? fn(arr[j]) : ''; if (dl(c)) td.className = 'dl'; });
     const t = sum(arr); const td = tr.insertCell(); td.className = 'tot'; td.textContent = fn(t);
-    if (ms.vue !== 'semaine') { const hc = tr.insertCell(); hc.className = 'tot'; hc.textContent = cls == null ? '' : fh(cls); }
+    if (ms.vue !== 'semaine') { const hc = tr.insertCell(); hc.className = 'tot'; hc.textContent = cls == null ? '' : fh(cls); const kc = tr.insertCell(); kc.className = 'tot'; const r = kks ? kgh(kks, [ms.sem]) : null; kc.textContent = r ? nf1.format(r.v) : 'NA'; }
     if (ms.vue === 'semaine') { const n = arr.filter((v, j) => true).length; const a = tr.insertCell(); a.className = 'tot'; a.textContent = f1(t / nTrav); } };
   const grand = cols.map(() => 0); let grandH = 0;
   groups.forEach(([g, ks]) => {
@@ -1138,15 +1147,15 @@ function drawMatrice() {
       const inf = mInfo(k); if (inf) { const sp = document.createElement('span'); sp.className = 'mref'; sp.textContent = inf; td.appendChild(sp); }
       const arr = cols.map((c, j) => { const v = getV(k, c, rmap); sub[j] += v; grand[j] += v; const c2 = tr.insertCell(); if (dl(c)) c2.className = 'dl'; heatCell(c2, v, max); return v; });
       const t = sum(arr); const ct = tr.insertCell(); ct.className = 'tot'; ct.textContent = fn(t);
-      if (ms.vue !== 'semaine' && bloque(k)) { const hc = tr.insertCell(); hc.className = 'tot hm-bad'; hc.textContent = 'bloqué'; hc.title = bloque(k) + ' : heures non fiables'; }
-      else if (ms.vue !== 'semaine') { const hv = hW(k, ms.sem); const hc = tr.insertCell(); hc.className = 'tot' + (hv == null ? ' na' : (!hv && t > 0 ? ' hm-bad' : '')); hc.textContent = fh(hv); hc.title = hv == null ? 'Compteur pas relevé pour cette semaine' : (!hv && t > 0) ? 'Garnies saisies mais compteur à l’arrêt : compteur bloqué ou relevé erroné ?' : (hEst(k, ms.sem) ? 'Estimé (relevé couvrant plusieurs semaines)' : 'Écart entre deux relevés du compteur'); if (hv != null) { subH += hv; grandH += hv; } }
+      if (ms.vue !== 'semaine' && bloque(k)) { const hc = tr.insertCell(); hc.className = 'tot hm-bad'; hc.textContent = 'bloqué'; hc.title = bloque(k) + ' : heures non fiables'; const kc = tr.insertCell(); kc.className = 'tot hm-bad'; kc.textContent = 'bloqué'; }
+      else if (ms.vue !== 'semaine') { const hv = hW(k, ms.sem); const hc = tr.insertCell(); hc.className = 'tot' + (hv == null ? ' na' : (!hv && t > 0 ? ' hm-bad' : '')); hc.textContent = fh(hv); hc.title = hv == null ? 'Compteur pas relevé pour cette semaine' : (!hv && t > 0) ? 'Garnies saisies mais compteur à l’arrêt : compteur bloqué ou relevé erroné ?' : (hEst(k, ms.sem) ? 'Estimé (relevé couvrant plusieurs semaines)' : 'Écart entre deux relevés du compteur'); if (hv != null) { subH += hv; grandH += hv; } } if (ms.vue !== 'semaine' && !bloque(k)) { const r = kgh([k], [ms.sem]); const kc = tr.insertCell(); kc.className = 'tot' + (r ? '' : ' na'); kc.textContent = r ? nf1.format(r.v) : 'NA'; kc.title = r ? nfi.format(r.kg) + ' kg en ' + nfi.format(r.h) + ' h' : 'Pas de garnie convertie ou compteur non relevé'; }
       if (ms.vue === 'semaine') { const a = tr.insertCell(); a.className = 'tot'; a.textContent = f1(t / nTrav); }
       tr.addEventListener('click', () => openMachine(k));
     });
-    if (ms.ilot === 'TOUS') { const tr = tb.insertRow(); tr.className = 'sub'; const td = tr.insertCell(); td.className = 'sticky'; td.textContent = 'Total ' + NOMS[g]; addTotals(tr, sub, subH); }
+    if (ms.ilot === 'TOUS') { const tr = tb.insertRow(); tr.className = 'sub'; const td = tr.insertCell(); td.className = 'sticky'; td.textContent = 'Total ' + NOMS[g]; addTotals(tr, sub, subH, ks); }
   });
   if (!groups.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = ncol; td.textContent = 'Aucune garnie saisie pour cette sélection.'; return; }
-  const tf = tbl.createTFoot().insertRow(); tf.className = 'sub'; const td = tf.insertCell(); td.className = 'sticky'; td.textContent = 'Total ' + scopeTxt(); addTotals(tf, grand, grandH);
+  const tf = tbl.createTFoot().insertRow(); tf.className = 'sub'; const td = tf.insertCell(); td.className = 'sticky'; td.textContent = 'Total ' + scopeTxt(); addTotals(tf, grand, grandH, groups.flatMap(g => g[1]));
 }
 
 // ---------- heures de marche (compteurs) ----------
@@ -1159,6 +1168,11 @@ const isoW = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d
 const HR_LASTW = HR.releves ? isoW(new Date(HR.releves)) : null;
 const fh = v => v == null ? 'NA' : nfi.format(v) + ' h';
 const BLOQ = (DATA.compteurs && DATA.compteurs.bloques) || {};
+// kg par heure de marche (kg toujours, quelle que soit l'unité affichée)
+const KGW = new Map(); (MROWS_KG || []).forEach(r => { const key = r[1] + '_' + r[0]; KGW.set(key, (KGW.get(key) || 0) + r.slice(2).reduce((a, b) => a + (+b || 0), 0)); });
+const kgW = (k, w) => KGW.get(k + '_' + w) || 0;
+const fkh = v => v == null || !isFinite(v) ? 'NA' : nf1.format(v) + ' kg/h';
+function kgh(ks, ws) { let kg = 0, h = 0, n = 0; ks.forEach(k => { if (bloque(k) || M.liste[k].kgGar == null) return; ws.forEach(w => { const hv = hW(k, w); if (!hv || !MW.includes(w)) return; kg += kgW(k, w); h += hv; n++; }); }); return h ? {kg, h, n, v: kg / h} : null; }
 const bloque = k => { const m = M.liste[k]; return m ? BLOQ[m.ilot + '|' + String(m.machine).trim()] || null : null; };
 // ---------- onglet fiche machine ----------
 const fs = {k: null};
@@ -1216,28 +1230,32 @@ function drawFiche() {
     const bq = bloque(k); $('#f-heures').classList.toggle('bloque', !!bq);
     ['fh-w','fh-m','fh-y','fh-gph'].forEach(id => $('#' + id).className = 'k-val'); $('#fh-sub').style.color = ''; $('#fh-sub').style.fontWeight = '';
     if (!e) { ['fh-w','fh-m','fh-y','fh-gph'].forEach(id => { $('#' + id).textContent = 'NA'; }); ['fh-w-sub','fh-m-sub','fh-y-sub','fh-gph-sub'].forEach(id => $('#' + id).textContent = 'pas de relevé de compteur pour cette machine');
-      $('#fh-sub').textContent = 'Aucun relevé exploitable dans l’onglet COMPTEURS MÉTIERS pour cette machine (pas de compteur ou un seul relevé).'; $('#fh-wlab').textContent = '—'; $('#fh-mlab').textContent = '—'; $('#fh-sem').replaceChildren(); $('#fh-mois').replaceChildren(); }
+      $('#fh-sub').textContent = 'Aucun relevé exploitable dans l’onglet COMPTEURS MÉTIERS pour cette machine (pas de compteur ou un seul relevé).'; $('#fh-wlab').textContent = '—'; $('#fh-mlab').textContent = '—'; $('#fh-sem').replaceChildren(); $('#fh-mois').replaceChildren(); $('#fh-kgh-sem').replaceChildren(); $('#fh-kgh-mois').replaceChildren(); }
     else {
       const lw = HR_LASTW; const keepBq = !!bq; const vw = hW(k, lw), vwp = hW(k, lw - 1);
       $('#fh-sub').textContent = 'Écart entre deux relevés du compteur horaire de la machine (onglet COMPTEURS MÉTIERS). Relevés du ' + new Date(e.premier).toLocaleDateString('fr-FR') + ' au ' + new Date(e.dernier).toLocaleDateString('fr-FR') + ' : les semaines suivantes sont NA tant que le compteur n’est pas relevé.';
       $('#fh-wlab').textContent = 'S' + lw + ' (dernier relevé)'; $('#fh-w').textContent = fh(vw);
       const ws1 = $('#fh-w-sub'); ws1.textContent = 'S' + (lw - 1) + ' : ' + fh(vwp) + (hEst(k, lw) ? ' · estimé' : ''); tone(ws1, vw != null && vwp != null ? vw - vwp : 0);
-      const m = mo(lw), wm = allW.filter(w => mo(w) === m), sm = hSum(k, wm);
+      const m0 = M.liste[k]; const m = mo(lw), wm = allW.filter(w => mo(w) === m), sm = hSum(k, wm);
       $('#fh-mlab').textContent = MOISL[m]; $('#fh-m').textContent = fh(sm && sm.h); $('#fh-m-sub').textContent = sm ? sm.n + ' semaine' + (sm.n > 1 ? 's' : '') + ' relevée' + (sm.n > 1 ? 's' : '') + ' sur ' + wm.length + (wm.some(w => w > lw) ? ' (mois en cours)' : '') : 'NA';
       const sy = hSum(k, allW); $('#fh-y').textContent = fh(sy && sy.h); $('#fh-y-sub').textContent = sy ? sy.n + ' semaines relevées · moyenne ' + nfi.format(sy.h / sy.n) + ' h / semaine' : 'NA';
       const wg = allW.filter(w => hW(k, w) != null && MW.includes(w)); const gg = sum(wg.map(w => by.get(w) || 0)), hh = sum(wg.map(w => hW(k, w)));
-      $('#fh-gph').textContent = hh && gg ? (state.unit === 'kg' ? f1(gg / hh) + ' kg/h' : nf1.format(hh / gg) + ' h') : 'NA';
-      $('#fh-gph-sub').textContent = hh ? fn(gg) + ' ' + UN() + ' pour ' + nfi.format(hh) + ' h, sur les ' + wg.length + ' semaines où garnies et compteur sont connus' : 'pas de semaine avec garnies et compteur connus';
+      const ky = kgh([k], allW), kwk = kgh([k], [lw]), kmo = kgh([k], wm), kil = kgh(ordreIlot(m0.ilot), allW);
+      $('#fh-gph').textContent = ky ? fkh(ky.v) : 'NA';
+      $('#fh-gph-sub').textContent = ky ? 'S' + lw + ' : ' + fkh(kwk && kwk.v) + ' · ' + MOISL[m] + ' : ' + fkh(kmo && kmo.v) + ' · îlot ' + NOMS[m0.ilot] + ' : ' + fkh(kil && kil.v) + ' (' + nfi.format(ky.kg) + ' kg / ' + nfi.format(ky.h) + ' h)' : (m0.kgGar == null ? 'machine non convertie en kg' : 'pas de semaine avec garnies et compteur connus');
       const ilW = allW.filter(w => w >= (isoW(new Date(e.premier)) + 1));
       barsSimple($('#fh-sem'), ilW.map(w => { const v = hW(k, w); return {v: v || 0, w, label: 'S' + w, color: v == null ? 'var(--grid)' : hEst(k, w) ? 'var(--c2)' : 'var(--c1)', tip: v == null ? ['S' + w, 'NA — compteur pas encore relevé'] : ['S' + w, fh(v) + (hEst(k, w) ? ' (estimé : relevé sur plusieurs semaines)' : '')]}; }), {h: 230, label: 'Heures de marche par semaine', refs: [{v: sy ? sy.h / sy.n : null}]});
       const mois = []; for (let mm = 0; mm <= mo(LASTW); mm++) { const wmm = allW.filter(w => mo(w) === mm); const s2 = hSum(k, wmm); mois.push({v: s2 ? Math.round(s2.h) : 0, label: MOISL[mm].slice(0, 4) + (MOISL[mm].length > 4 ? '.' : ''), color: s2 ? 'var(--c1)' : 'var(--grid)', tip: [MOISL[mm] + ' ' + an, s2 ? fh(s2.h) + ' · ' + s2.n + '/' + wmm.length + ' semaines relevées' : 'NA — pas de relevé']}); }
       barsSimple($('#fh-mois'), mois, {h: 230, lw: 40, label: 'Heures de marche par mois'});
+      barsSimple($('#fh-kgh-sem'), ilW.map(w => { const r = kgh([k], [w]); return {v: r ? r.v : 0, label: 'S' + w, color: r ? (hEst(k, w) ? 'var(--c2)' : 'var(--c1)') : 'var(--grid)', tip: r ? ['S' + w, fkh(r.v), nfi.format(r.kg) + ' kg en ' + nfi.format(r.h) + ' h' + (hEst(k, w) ? ' (heures estimées)' : '')] : ['S' + w, 'NA — pas de garnie ou compteur non relevé']}; }), {h: 230, label: 'kg par heure par semaine', refs: [{v: kil && kil.v, color: 'var(--c2)'}, {v: ky && ky.v}]});
+      const km = []; for (let mm = 0; mm <= mo(LASTW); mm++) { const r = kgh([k], allW.filter(w => mo(w) === mm)); km.push({v: r ? Math.round(r.v * 10) / 10 : 0, label: MOISL[mm].slice(0, 4) + (MOISL[mm].length > 4 ? '.' : ''), color: r ? 'var(--c1)' : 'var(--grid)', tip: [MOISL[mm] + ' ' + an, r ? fkh(r.v) + ' · ' + nfi.format(r.kg) + ' kg / ' + nfi.format(r.h) + ' h' : 'NA']}); }
+      barsSimple($('#fh-kgh-mois'), km, {h: 230, lw: 40, label: 'kg par heure par mois'});
     } }
   if (bloque(k)) { const bq = bloque(k);
     { ['fh-w','fh-m','fh-y','fh-gph'].forEach(id => { const el = $('#' + id); el.textContent = 'Bloqué'; el.className = 'k-val bad'; });
       ['fh-w-sub','fh-m-sub','fh-y-sub','fh-gph-sub'].forEach(id => $('#' + id).textContent = 'heures non fiables');
       $('#fh-sub').textContent = bq + ' : les relevés de cette machine ne reflètent pas son temps de marche réel. Les graphes ci-dessous sont affichés pour mémoire.'; $('#fh-sub').style.color = 'var(--bad)'; $('#fh-sub').style.fontWeight = '600';
-      $('#fh-wlab').textContent = '—'; $('#fh-mlab').textContent = '—'; }
+      $('#fh-wlab').textContent = '—'; $('#fh-mlab').textContent = '—'; $('#fh-kgh-sem').replaceChildren(); $('#fh-kgh-mois').replaceChildren(); }
   }
   // historique détaillé
   const tbl = $('#f-table'); tbl.replaceChildren();
@@ -1334,6 +1352,15 @@ function drawAnnuel() {
       const td = tr.insertCell(); td.style.fontWeight = '650'; td.textContent = f1(ilAvg[k]); });
     const tr = tb.insertRow(); tr.className = 'avg'; tr.insertCell().textContent = UN() === 'kg' ? 'kg (tous)' : 'Garnies (tous)';
     mois.forEach(x => tr.insertCell().textContent = fn(x.a.g)); tr.insertCell().textContent = fn(tous.g); }
+  // kg / heure
+  { const tbl = $('#a-tbl-kgh'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
+    ['Îlot', ...mois.map(x => MOIS[x.m]), 'Année', 'Heures année'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
+    const tb = tbl.createTBody();
+    [...ILOTS, 'TOUS'].forEach(g => { const ks = g === 'TOUS' ? M.liste.map((m, i) => i) : ordreIlot(g); const yr = kgh(ks, ws);
+      const tr = tb.insertRow(); if (g === 'TOUS') tr.className = 'total'; tr.insertCell().textContent = g === 'TOUS' ? 'Tous les îlots' : NOMS[g];
+      mois.forEach(x => { const r = kgh(ks, x.wm); const td = tr.insertCell(); if (!r) { td.textContent = 'NA'; td.className = 'na'; return; } td.textContent = nf1.format(r.v); td.title = nfi.format(r.kg) + ' kg / ' + nfi.format(r.h) + ' h';
+        if (yr) { const d = r.v / yr.v - 1; if (d > 0.1) td.className = 'hm-good'; else if (d < -0.1) td.className = 'hm-bad'; } });
+      const ty = tr.insertCell(); ty.style.fontWeight = '650'; ty.textContent = yr ? nf1.format(yr.v) : 'NA'; tr.insertCell().textContent = yr ? fh(yr.h) : 'NA'; }); }
   // trimestres
   { const tbl = $('#a-tbl-trim'); tbl.replaceChildren(); const qs = [0, 1, 2, 3].map(q => ws.filter(w => Math.floor(moisDe(w) / 3) === q)).map((w, q) => ({q, w})).filter(x => x.w.length);
     const h = tbl.createTHead().insertRow(); ['Îlot', ...qs.map(x => 'T' + (x.q + 1) + (x.w[x.w.length - 1] === LASTW && moisDe(LASTW) % 3 !== 2 ? ' (partiel)' : ''))].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
@@ -1491,7 +1518,7 @@ const machNom = () => 'Machines ' + scopeTxt() + ' S' + ms.sem;
 });
 [['#sec-tous', 'Tous les îlots par semaine'], ['#sec-table', 'Tableau îlot × semaine'], ['#sec-comp', 'Comparatif des îlots'],
  ['#sec-mcomp', () => 'Comparaison machines ' + NOMS[compIlot()] + ' S' + ms.sem], ['#sec-matrice', () => 'Garnies par machine ' + scopeTxt() + ' S' + ms.sem],
- ['#a-tbl-mois', 'Îlot × mois'], ['#a-tbl-trim', 'Trimestres'], ['#a-tbl-ops', 'Opérateurs prévus vs réalisés'], ['#a-tbl-mach', 'Machines sur l’année'], ['#a-ch-part', 'Poids des îlots']
+ ['#a-tbl-mois', 'Îlot × mois'], ['#a-tbl-kgh', 'kg par heure de marche'], ['#a-tbl-trim', 'Trimestres'], ['#a-tbl-ops', 'Opérateurs prévus vs réalisés'], ['#a-tbl-mach', 'Machines sur l’année'], ['#a-ch-part', 'Poids des îlots']
 ].forEach(([sel, nom]) => { const el = $(sel); if (!el) return; const card = el.closest('section') || el; card.classList.add('has-pdf');
   card.insertBefore(pdfBtn('PDF', 'Exporter ce bloc', () => exportPdf(card, typeof nom === 'function' ? nom() : nom), true), card.firstChild); });
 const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;
