@@ -34,6 +34,7 @@ def build(src, out_dir, password=None):
         "rows": ext["rows"],
         "machines": ext["machines"],
         "heures_poste": ext.get("heures_poste"),
+        "ouverture": ext.get("ouverture"),
         "source": os.path.basename(src),
         "extrait_le": datetime.datetime.now().strftime("%d/%m/%Y à %H:%M"),
         "annee": 2026,

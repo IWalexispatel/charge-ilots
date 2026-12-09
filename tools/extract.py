@@ -105,6 +105,29 @@ def heures(wb, liste):
     return {"releves": last.isoformat() if last else None, "par_machine": out}
 
 
+def ouverture(wb):
+    """Onglet OUVERTURE POSTES : 1/0 par poste (colonnes C… jusqu'à « Postes M »), durées en ligne 5.
+    Renvoie {"S_ILOT": heures d'ouverture par machine}."""
+    if "OUVERTURE POSTES" not in wb.sheetnames:
+        return None
+    ws = wb["OUVERTURE POSTES"]
+    hdr = [c.value for c in ws[7]]
+    try:
+        fin = hdr.index("Postes M")
+    except ValueError:
+        return None
+    dur = [ws.cell(5, c + 1).value or 0 for c in range(2, fin)]
+    inv = {v: k for k, v in NOMS.items()}
+    out = {}
+    for r in ws.iter_rows(min_row=8, values_only=True):
+        if not isinstance(r[0], (int, float)) or r[1] not in inv:
+            continue
+        h = sum((float(v) if isinstance(v, (int, float)) else 0) * float(d) for v, d in zip(r[2:fin], dur))
+        if h > 0:
+            out["%d_%s" % (int(r[0]), inv[r[1]])] = round(h, 3)
+    return out
+
+
 def jours_ouverts(wb):
     """Onglet OPÉRATEURS : une ligne par jour (B = semaine sur le lundi, C = jour), réalisés en M:U.
     Renvoie {semaine: {"lv": [jours lun-ven avec opérateurs]*9, "sam": [samedi avec opérateurs]*9}}."""
@@ -189,7 +212,7 @@ def main(src, dst):
             row["postes_ouv"] = tot.get(row["semaine"], row["postes_msn"])
     mach["heures"] = heures(wb, mach["liste"])
     with open(dst, "w", encoding="utf-8") as f:
-        json.dump({"rows": rows, "machines": mach, "heures_poste": hp, "meta": meta}, f, ensure_ascii=False)
+        json.dump({"rows": rows, "machines": mach, "heures_poste": hp, "ouverture": ouverture(wb), "meta": meta}, f, ensure_ascii=False)
     print(len(rows), "lignes, semaines", rows[0]["semaine"], "→", rows[-1]["semaine"])
 
 

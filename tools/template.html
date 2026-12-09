@@ -561,7 +561,7 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   </section>
   <section class="card">
     <h2>TRS — îlot × mois</h2>
-    <p class="sub">TRS = heures de marche au compteur ÷ heures d’ouverture. Heures d’ouverture d’une machine = postes ouverts de l’îlot dans la semaine (matin et soir de chaque jour où l’îlot a des opérateurs, même sans garnie ; nuit si des garnies de nuit sont saisies) × durée moyenne du poste (onglet HEURES : matin <span class="a-hp0"></span> h, soir <span class="a-hp1"></span> h, nuit <span class="a-hp2"></span> h). Machines à compteur bloqué exclues. Vert / rouge : plus de 5 points au-dessus / en dessous de la moyenne annuelle de l’îlot.</p>
+    <p class="sub">TRS = heures de marche au compteur ÷ heures d’ouverture. Heures d’ouverture d’une machine = somme des durées des postes réalisés par l’îlot dans la semaine, lues dans l’onglet OUVERTURE POSTES du classeur (1 = poste réalisé ; durées du potentiel d’heures travaillées : lundi à jeudi 7,75 h matin et soir, nuit 8,5 h ; vendredi 8 h matin, 6 h soir ; samedi 7,33 h matin, nuit du vendredi 6 h). Machines à compteur bloqué exclues. Vert / rouge : plus de 5 points au-dessus / en dessous de la moyenne annuelle de l’îlot.</p>
     <div class="tablewrap"><table class="ann" id="a-tbl-trs"></table></div>
   </section>
   <section class="card">
@@ -1287,7 +1287,8 @@ function hourRows(kg) {
 // ---- TRS = heures de marche (compteur) ÷ heures d'ouverture (postes ouverts × durée du poste)
 const HP = DATA.heures_poste || [7.75, 7.75, 8.5];
 const _ouv = new Map(); ROWS_G.forEach(r => { const p = r.postes_ouv || r.postes_msn; if (p) _ouv.set(r.ilot + '_' + r.semaine, p[0] * HP[0] + p[1] * HP[1] + p[2] * HP[2]); });
-const ouvW = (g, w) => _ouv.get(g + '_' + w) || 0;
+const OUV = DATA.ouverture || null;
+const ouvW = (g, w) => OUV ? (OUV[w + '_' + g] || 0) : (_ouv.get(g + '_' + w) || 0);
 function trs(ks, ws) { let h = 0, o = 0, n = 0; ks.forEach(k => { if (bloque(k)) return; const g = M.liste[k].ilot; ws.forEach(w => { const hv = hW(k, w), ov = ouvW(g, w); if (hv == null || !ov) return; h += hv; o += ov; n++; }); }); return o ? {h, o, n, v: h / o} : null; }
 const ftrs = r => r ? nf1.format(r.v * 100) + ' %' : 'NA';
 const bloque = k => { const m = M.liste[k]; return m ? BLOQ[m.ilot + '|' + String(m.machine).trim()] || null : null; };
