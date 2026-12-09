@@ -1028,7 +1028,11 @@ function drawAlertes() {
     o.slice(0, 6).forEach(([k, v], i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = M.liste[k].machine + ' (' + nf1.format(v * 100) + ' %)'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
     parts.push((o.length > 6 ? ' …' : '') + ' : heures au compteur supérieures aux heures d’ouverture (marche hors postes ou relevé à vérifier).'); add(Mm, parts); });
   // machines non garnies récemment
-  all.forEach(k => { const ws = MW.slice(-4); const any = ws.some(w => (GW.get(k + '_' + w) || 0) > 0); if (any) return;
+  const SGC = (DATA.compteurs && DATA.compteurs.sans_garnie_confirme) || {}; const okSG = k => (M.liste[k].ilot + '|' + String(M.liste[k].machine).trim()) in SGC;
+  { const cf = all.filter(okSG); if (cf.length) { const parts = ['Machines sans garnie, situation confirmée : '];
+    cf.forEach((k, i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = M.liste[k].machine + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
+    parts.push('.'); add(I, parts); } }
+  all.forEach(k => { if (okSG(k)) return; const ws = MW.slice(-4); const any = ws.some(w => (GW.get(k + '_' + w) || 0) > 0); if (any) return;
     const lastW = MW.filter(w => (GW.get(k + '_' + w) || 0) > 0).pop(); const hrec = recent.reduce((a, w) => a + (hW(k, w) || 0), 0);
     if (hrec > 20) add(H, [mlink(k), ' : aucune garnie depuis ' + (lastW ? 'S' + lastW : 'le début de la saisie') + ' mais ' + nfi.format(hrec) + ' h au compteur sur S' + recent[0] + '–S' + recent[recent.length - 1] + ' : garnies non saisies ?']);
     else add(lastW ? I : Mm, [mlink(k), lastW ? ' : pas garnie depuis S' + lastW + ' (' + MW.filter(w => w > lastW).length + ' semaines).' : ' : jamais garnie depuis S' + MW[0] + '.']); });
