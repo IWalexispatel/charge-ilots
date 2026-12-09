@@ -561,7 +561,7 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   </section>
   <section class="card">
     <h2>TRS — îlot × mois</h2>
-    <p class="sub">TRS = heures de marche au compteur ÷ heures d’ouverture. Heures d’ouverture d’une machine = postes ouverts de l’îlot dans la semaine × durée moyenne du poste (onglet HEURES : matin <span class="a-hp0"></span> h, soir <span class="a-hp1"></span> h, nuit <span class="a-hp2"></span> h). Machines à compteur bloqué exclues. Vert / rouge : plus de 5 points au-dessus / en dessous de la moyenne annuelle de l’îlot.</p>
+    <p class="sub">TRS = heures de marche au compteur ÷ heures d’ouverture. Heures d’ouverture d’une machine = postes ouverts de l’îlot dans la semaine (matin et soir de chaque jour où l’îlot a des opérateurs, même sans garnie ; nuit si des garnies de nuit sont saisies) × durée moyenne du poste (onglet HEURES : matin <span class="a-hp0"></span> h, soir <span class="a-hp1"></span> h, nuit <span class="a-hp2"></span> h). Machines à compteur bloqué exclues. Vert / rouge : plus de 5 points au-dessus / en dessous de la moyenne annuelle de l’îlot.</p>
     <div class="tablewrap"><table class="ann" id="a-tbl-trs"></table></div>
   </section>
   <section class="card">
@@ -1007,8 +1007,11 @@ function drawAlertes() {
   const mlink = k => { const a = document.createElement('a'); a.href = '#'; a.textContent = 'Machine ' + M.liste[k].machine + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); return a; };
   const add = (lst, parts) => lst.push(parts);
   // compteurs
-  all.forEach(k => { if (bloque(k)) add(H, [mlink(k), ' : ' + bloque(k).toLowerCase() + ' — heures, kg/h et TRS non calculés.']); });
-  if (HR_LASTW && LASTW - HR_LASTW >= 1) add(Mm, ['Dernier relevé des compteurs : S' + HR_LASTW + ' (' + new Date(HR.releves).toLocaleDateString('fr-FR') + '). Heures, kg/h et TRS en NA pour ' + (HR_LASTW + 1 === LASTW ? 'S' + LASTW : 'S' + (HR_LASTW + 1) + ' à S' + LASTW) + ' : pensez au prochain relevé.']);
+  { const bl = all.filter(k => bloque(k)); if (bl.length) { const parts = [bl.length + ' compteur(s) horaire(s) bloqué(s), DI (demande d’intervention) faite : '];
+    bl.forEach((k, i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = M.liste[k].machine + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
+    parts.push('. Heures, kg/h et TRS de ces machines non calculés en attendant la réparation.'); add(Mm, parts); } }
+  all.forEach(k => { const m = M.liste[k], c = HCOR[m.ilot + '|' + String(m.machine).trim()]; if (c && c.note) add(I, [mlink(k), ' : heures corrigées sur ' + Object.keys(c).filter(x => x !== 'note').map(w => 'S' + w).join(', ') + ' (' + c.note + ').']); });
+  if (HR_LASTW && LASTW - HR_LASTW >= 1) add(Mm, ['Dernier relevé des compteurs : S' + HR_LASTW + ' (' + new Date(HR.releves).toLocaleDateString('fr-FR') + '). Heures, kg/h et TRS en NA pour ' + (HR_LASTW + 1 === LASTW ? 'S' + LASTW : 'S' + (HR_LASTW + 1) + ' à S' + LASTW) + ' : prochain relevé ' + (DATA.compteurs && DATA.compteurs.prochain_releve ? 'prévu le ' + new Date(DATA.compteurs.prochain_releve).toLocaleDateString('fr-FR') : 'à faire') + '.']);
   const sansCpt = all.filter(k => !hEntry(k)); if (sansCpt.length) add(Mm, [sansCpt.length + ' machine(s) sans relevé compteur exploitable : ' + sansCpt.map(k => M.liste[k].machine).join(', ') + '.']);
   // TRS > 100 % et garnies sans heures (4 dernières semaines relevées)
   const recent = range(Math.max(1, (HR_LASTW || 0) - 3), HR_LASTW || 0); const over = {}, big = new Map();
@@ -1017,13 +1020,13 @@ function drawAlertes() {
       if (hv != null && ov && hv > ov * 1.05) { const o = over[g] = over[g] || new Map(); o.set(k, Math.max(o.get(k) || 0, hv / ov)); }
       if (hv != null && hv >= 150) big.set(k, Math.max(big.get(k) || 0, hv));
     });
-    const zw = recent.filter(w => hW(k, w) === 0 && (GW.get(k + '_' + w) || 0) > 0); if (zw.length) { const gz = zw.reduce((t, w) => t + (GW.get(k + '_' + w) || 0), 0);
+    const zw = bloque(k) ? [] : recent.filter(w => hW(k, w) === 0 && (GW.get(k + '_' + w) || 0) > 0); if (zw.length) { const gz = zw.reduce((t, w) => t + (GW.get(k + '_' + w) || 0), 0);
       const e = hEntry(k); const frozen = e && Object.keys(e.semaines).length && Object.values(e.semaines).every(v => !v[0]);
       add(H, [mlink(k), ' : ' + gz + ' garnie(s) sur ' + zw.map(w => 'S' + w).join(', ') + ' mais 0 h au compteur' + (frozen ? ' — compteur figé toute l’année : compteur bloqué ?' : ' : compteur bloqué ou relevé erroné ?')]); } });
   big.forEach((v, k) => add(H, [mlink(k), ' : ' + nfi.format(v) + ' h au compteur sur une semaine (une semaine fait 168 h) : marche nuit et week-end, ou erreur de relevé ?']));
   Object.keys(over).forEach(g => { const o = [...over[g].entries()].sort((a, b) => b[1] - a[1]); const parts = ['Îlot ' + NOMS[g] + ' : ' + o.length + ' machine(s) avec un TRS au-dessus de 100 % sur S' + recent[0] + '–S' + recent[recent.length - 1] + ' (max ' + nf1.format(o[0][1] * 100) + ' %) : '];
     o.slice(0, 6).forEach(([k, v], i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = M.liste[k].machine + ' (' + nf1.format(v * 100) + ' %)'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
-    parts.push((o.length > 6 ? ' …' : '') + ' — les postes ouverts sont déduits des garnies saisies : un poste sans garnie n’est pas compté, donc l’ouverture est sous-estimée pour les îlots peu garnis (machines qui tournent sans être regarnies).'); add(Mm, parts); });
+    parts.push((o.length > 6 ? ' …' : '') + ' : heures au compteur supérieures aux heures d’ouverture (marche hors postes ou relevé à vérifier).'); add(Mm, parts); });
   // machines non garnies récemment
   all.forEach(k => { const ws = MW.slice(-4); const any = ws.some(w => (GW.get(k + '_' + w) || 0) > 0); if (any) return;
     const lastW = MW.filter(w => (GW.get(k + '_' + w) || 0) > 0).pop(); const hrec = recent.reduce((a, w) => a + (hW(k, w) || 0), 0);
@@ -1250,7 +1253,9 @@ function drawMatrice() {
 // ---------- heures de marche (compteurs) ----------
 const HR = (DATA.machines && DATA.machines.heures) || {releves: null, par_machine: {}};
 const hEntry = k => HR.par_machine[k] || HR.par_machine[String(k)] || null;
-const hW = (k, w) => { const e = hEntry(k); if (!e) return null; const v = e.semaines[w] || e.semaines[String(w)]; return v ? v[0] : null; };
+const HCOR = (DATA.compteurs && DATA.compteurs.corrections_heures) || {};
+const hCor = (k, w) => { const m = M.liste[k]; const c = m && HCOR[m.ilot + '|' + String(m.machine).trim()]; return c && c[w] != null ? c[w] : null; };
+const hW = (k, w) => { const cv = hCor(k, w); if (cv != null) return cv; const e = hEntry(k); if (!e) return null; const v = e.semaines[w] || e.semaines[String(w)]; return v ? v[0] : null; };
 const hEst = (k, w) => { const e = hEntry(k); const v = e && (e.semaines[w] || e.semaines[String(w)]); return !!(v && v[1]); };
 const hSum = (k, ws) => { let t = 0, n = 0; ws.forEach(w => { const v = hW(k, w); if (v != null) { t += v; n++; } }); return n ? {h: t, n} : null; };
 const isoW = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); };
@@ -1277,7 +1282,7 @@ function hourRows(kg) {
 }
 // ---- TRS = heures de marche (compteur) ÷ heures d'ouverture (postes ouverts × durée du poste)
 const HP = DATA.heures_poste || [7.75, 7.75, 8.5];
-const _ouv = new Map(); ROWS_G.forEach(r => { if (r.postes_msn) _ouv.set(r.ilot + '_' + r.semaine, r.postes_msn[0] * HP[0] + r.postes_msn[1] * HP[1] + r.postes_msn[2] * HP[2]); });
+const _ouv = new Map(); ROWS_G.forEach(r => { const p = r.postes_ouv || r.postes_msn; if (p) _ouv.set(r.ilot + '_' + r.semaine, p[0] * HP[0] + p[1] * HP[1] + p[2] * HP[2]); });
 const ouvW = (g, w) => _ouv.get(g + '_' + w) || 0;
 function trs(ks, ws) { let h = 0, o = 0, n = 0; ks.forEach(k => { if (bloque(k)) return; const g = M.liste[k].ilot; ws.forEach(w => { const hv = hW(k, w), ov = ouvW(g, w); if (hv == null || !ov) return; h += hv; o += ov; n++; }); }); return o ? {h, o, n, v: h / o} : null; }
 const ftrs = r => r ? nf1.format(r.v * 100) + ' %' : 'NA';

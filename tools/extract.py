@@ -105,6 +105,28 @@ def heures(wb, liste):
     return {"releves": last.isoformat() if last else None, "par_machine": out}
 
 
+def jours_ouverts(wb):
+    """Onglet OPÉRATEURS : une ligne par jour (B = semaine sur le lundi, C = jour), réalisés en M:U.
+    Renvoie {semaine: {"lv": [jours lun-ven avec opérateurs]*9, "sam": [samedi avec opérateurs]*9}}."""
+    ws = wb["OPÉRATEURS"]
+    out, w = {}, None
+    for r in ws.iter_rows(min_row=5, values_only=True):
+        if isinstance(r[1], (int, float)):
+            w = int(r[1])
+        jour = str(r[2] or "").strip().upper()
+        if w is None or jour not in ("LUNDI", "MARDI", "MERCREDI", "JEUDI", "VENDREDI", "SAMEDI"):
+            continue
+        d = out.setdefault(w, {"lv": [0] * 9, "sam": [0] * 9})
+        for i in range(9):
+            v = r[12 + i]
+            if isinstance(v, (int, float)) and v > 0:
+                if jour == "SAMEDI":
+                    d["sam"][i] = 1
+                else:
+                    d["lv"][i] += 1
+    return out
+
+
 def main(src, dst):
     wb = openpyxl.load_workbook(src, data_only=True)
     pg, op = wb["POSTES+GARNIES"], wb["OPÉRATEURS"]
@@ -145,6 +167,26 @@ def main(src, dst):
         if all(isinstance(x, (int, float)) for x in v):
             hp = [round(x, 4) for x in v]
     mach = machines(wb)
+    # postes d'ouverture : tous les postes des jours où l'îlot a des opérateurs, même sans garnie
+    jo = jours_ouverts(wb)
+    sam_g = {}
+    for r in mach["rows"]:
+        if r[2 + 15]:
+            sam_g[(r[0], mach["liste"][r[1]]["ilot"])] = 1
+    tot = {}
+    for row in rows:
+        if row["ilot"] == "TOUS":
+            continue
+        i = ILOTS.index(row["ilot"]); d = jo.get(row["semaine"], {"lv": [0] * 9, "sam": [0] * 9})
+        pm, ps, pn = row["postes_msn"]
+        sam = 1 if d["sam"][i] or sam_g.get((row["semaine"], row["ilot"])) else 0
+        row["postes_ouv"] = [max(pm, d["lv"][i] + sam), max(ps, d["lv"][i]), pn]
+        t = tot.setdefault(row["semaine"], [0, 0, 0])
+        for j in range(3):
+            t[j] += row["postes_ouv"][j]
+    for row in rows:
+        if row["ilot"] == "TOUS":
+            row["postes_ouv"] = tot.get(row["semaine"], row["postes_msn"])
     mach["heures"] = heures(wb, mach["liste"])
     with open(dst, "w", encoding="utf-8") as f:
         json.dump({"rows": rows, "machines": mach, "heures_poste": hp, "meta": meta}, f, ensure_ascii=False)
