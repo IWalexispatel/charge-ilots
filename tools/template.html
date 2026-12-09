@@ -226,6 +226,19 @@ details.al-more summary{font-size:13px;color:var(--muted);margin-top:8px}
 .trs-legend{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
 .trs-legend b{color:var(--fg)}
 @media (max-width:760px){.trs-grid{grid-template-columns:1fr}}
+table.trsmap{border-collapse:separate;border-spacing:3px}
+table.trsmap td,table.trsmap th{border-bottom:0}
+table.trsmap td.tcell{text-align:center;border-radius:8px;padding:6px 4px;min-width:58px}
+table.trsmap td.tcell .tv{font-weight:700;font-size:13.5px}
+table.trsmap td.tcell .td{font-size:10.5px;opacity:.85}
+table.trsmap td.tcell.na{background:oklch(40% 0.03 255 / .04)}
+table.trsmap td.tyear{min-width:120px;text-align:left}
+table.trsmap td.tyear b{display:block;font-size:15px}
+.tbar{height:7px;border-radius:999px;background:var(--grid);overflow:hidden;margin-top:4px}.tbar i{display:block;height:100%;background:var(--c1);border-radius:999px}
+table.trsmap td.tho{font-size:12px;color:var(--muted)}
+table.trsmap tr.total td{border-top:0}
+.trs-scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:0 0 10px}
+.trs-scale i{display:inline-block;width:160px;height:10px;border-radius:999px;background:linear-gradient(90deg,oklch(96% 0.03 48),oklch(62% 0.16 48))}
 /* annuel */
 section.card:has(> .a-fill){display:flex;flex-direction:column}
 .a-fill{flex:1;min-height:360px}
@@ -581,8 +594,8 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   </section>
   <section class="card">
     <h2>TRS — îlot × mois</h2>
-    <p class="sub">TRS = heures de marche au compteur ÷ heures d’ouverture. Heures d’ouverture d’une machine = somme des durées des postes réalisés par l’îlot dans la semaine, lues dans l’onglet OUVERTURE POSTES du classeur (1 = poste réalisé ; durées du potentiel d’heures travaillées : lundi à jeudi 7,75 h matin et soir, nuit 8,5 h ; vendredi 8 h matin, 6 h soir ; samedi 7,33 h matin, nuit du vendredi 6 h). Machines à compteur bloqué exclues. Vert / rouge : plus de 5 points au-dessus / en dessous de la moyenne annuelle de l’îlot.</p>
-    <div class="tablewrap"><table class="ann" id="a-tbl-trs"></table></div>
+    <p class="sub">TRS = heures de marche au compteur ÷ heures d’ouverture. Heures d’ouverture d’une machine = somme des durées des postes réalisés par l’îlot dans la semaine, lues dans l’onglet OUVERTURE POSTES du classeur (1 = poste réalisé ; durées du potentiel d’heures travaillées : lundi à jeudi 7,75 h matin et soir, nuit 8,5 h ; vendredi 8 h matin, 6 h soir ; samedi 7,33 h matin, nuit du vendredi 6 h). Machines à compteur bloqué exclues.</p>
+    <div class="trs-scale"><span>0 %</span><i></i><span>70 % et plus</span><span>· ▲ / ▼ : écart en points avec la moyenne de l’année de l’îlot (= : moins de 5 pts) · rouge : TRS au-dessus de 100 %</span></div><div class="tablewrap"><table class="ann" id="a-tbl-trs"></table></div>
   </section>
   <section class="card">
     <h2>kg par heure de marche — îlot × mois</h2>
@@ -1530,14 +1543,27 @@ function drawAnnuel() {
     const tr = tb.insertRow(); tr.className = 'avg'; tr.insertCell().textContent = UN() === 'kg' ? 'kg (tous)' : 'Garnies (tous)';
     mois.forEach(x => tr.insertCell().textContent = fn(x.a.g)); tr.insertCell().textContent = fn(tous.g); }
   // TRS
-  { [0, 1, 2].forEach(i => setAll('.a-hp' + i, nf1.format(HP[i]))); const tbl = $('#a-tbl-trs'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
-    ['Îlot', ...mois.map(x => MOIS[x.m]), 'Année', 'Heures de marche', 'Heures d’ouverture'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
+  { [0, 1, 2].forEach(i => setAll('.a-hp' + i, nf1.format(HP[i]))); const tbl = $('#a-tbl-trs'); tbl.replaceChildren(); tbl.className = 'ann trsmap';
+    const h = tbl.createTHead().insertRow();
+    ['Îlot', ...mois.map(x => MOIS[x.m]), 'Année', 'Tendance', 'Marche / ouverture'].forEach((t, i) => { const th = document.createElement('th'); th.textContent = t; if (i && i <= mois.length) th.style.textAlign = 'center'; h.appendChild(th); });
     const tb = tbl.createTBody();
+    const col = v => { const t = Math.max(0, Math.min(1, v / 0.7)); return 'oklch(' + (96 - 34 * t).toFixed(1) + '% ' + (0.03 + 0.13 * t).toFixed(3) + ' 48)'; };
     [...ILOTS, 'TOUS'].forEach(g => { const ks = g === 'TOUS' ? M.liste.map((m, i) => i) : ordreIlot(g); const yr = trs(ks, ws);
       const tr = tb.insertRow(); if (g === 'TOUS') tr.className = 'total'; tr.insertCell().textContent = g === 'TOUS' ? 'Tous les îlots' : NOMS[g];
-      mois.forEach(x => { const r = trs(ks, x.wm); const td = tr.insertCell(); if (!r) { td.textContent = 'NA'; td.className = 'na'; return; } td.textContent = ftrs(r); td.title = nfi.format(r.h) + ' h de marche / ' + nfi.format(r.o) + ' h d’ouverture';
-        if (r.v > 1.05) td.className = 'hm-bad'; else if (yr) { const d = r.v - yr.v; if (d > 0.05) td.className = 'hm-good'; else if (d < -0.05) td.className = 'hm-bad'; } });
-      const ty = tr.insertCell(); ty.style.fontWeight = '650'; ty.textContent = ftrs(yr); tr.insertCell().textContent = yr ? fh(yr.h) : 'NA'; tr.insertCell().textContent = yr ? fh(yr.o) : 'NA'; }); }
+      const serie = [];
+      mois.forEach(x => { const r = trs(ks, x.wm); serie.push(r ? r.v : null); const td = tr.insertCell(); td.className = 'tcell';
+        if (!r) { td.textContent = 'NA'; td.classList.add('na'); return; }
+        td.style.background = r.v > 1.05 ? 'var(--badbg)' : col(r.v); if (r.v >= 0.45 && r.v <= 1.05) td.style.color = '#fff';
+        const v = document.createElement('div'); v.className = 'tv'; v.textContent = nfi.format(r.v * 100) + ' %'; td.appendChild(v);
+        if (yr) { const d = (r.v - yr.v) * 100; const a2 = document.createElement('div'); a2.className = 'td'; a2.textContent = Math.abs(d) < 5 ? '=' : (d > 0 ? '▲ ' : '▼ ') + nfi.format(Math.abs(d)); td.appendChild(a2); }
+        td.title = NOMS[g] ? NOMS[g] + ' · ' + MOIS[x.m] : MOIS[x.m]; td.title += ' : ' + ftrs(r) + ' (' + nfi.format(r.h) + ' h de marche / ' + nfi.format(r.o) + ' h d’ouverture)'; });
+      const ty = tr.insertCell(); ty.className = 'tyear';
+      if (yr) { const bar = document.createElement('div'); bar.className = 'tbar'; const fill = document.createElement('i'); fill.style.width = Math.min(100, yr.v * 100) + '%'; if (yr.v > 1.05) fill.style.background = 'var(--bad)'; bar.appendChild(fill); const lab = document.createElement('b'); lab.textContent = ftrs(yr); ty.append(lab, bar); } else ty.textContent = 'NA';
+      const sp = tr.insertCell(); sp.className = 'tspark'; const pts = serie.map((v, i) => [i, v]).filter(p => p[1] != null);
+      if (pts.length > 1) { const W = 110, Hh = 30, xs = lin(0, serie.length - 1, 3, W - 3), mx = Math.max(...pts.map(p => p[1]), 0.01), ys = lin(0, mx, Hh - 3, 3); const svg = S('svg', {width: W, height: Hh}, sp);
+        S('path', {d: 'M' + pts.map(p => xs(p[0]) + ',' + ys(p[1])).join(' L'), fill: 'none', stroke: 'var(--c1)', 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg);
+        const lp = pts[pts.length - 1]; S('circle', {cx: xs(lp[0]), cy: ys(lp[1]), r: 3, fill: 'var(--c1)'}, svg); } else sp.textContent = '—';
+      const ho = tr.insertCell(); ho.className = 'tho'; ho.textContent = yr ? nfi.format(yr.h) + ' / ' + nfi.format(yr.o) + ' h' : 'NA'; }); }
   // kg / heure
   { const tbl = $('#a-tbl-kgh'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
     ['Îlot', ...mois.map(x => MOIS[x.m]), 'Année', 'Heures année'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
