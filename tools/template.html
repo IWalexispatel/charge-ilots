@@ -1138,7 +1138,8 @@ function drawMatrice() {
       const inf = mInfo(k); if (inf) { const sp = document.createElement('span'); sp.className = 'mref'; sp.textContent = inf; td.appendChild(sp); }
       const arr = cols.map((c, j) => { const v = getV(k, c, rmap); sub[j] += v; grand[j] += v; const c2 = tr.insertCell(); if (dl(c)) c2.className = 'dl'; heatCell(c2, v, max); return v; });
       const t = sum(arr); const ct = tr.insertCell(); ct.className = 'tot'; ct.textContent = fn(t);
-      if (ms.vue !== 'semaine') { const hv = hW(k, ms.sem); const hc = tr.insertCell(); hc.className = 'tot' + (hv == null ? ' na' : (!hv && t > 0 ? ' hm-bad' : '')); hc.textContent = fh(hv); hc.title = hv == null ? 'Compteur pas relevé pour cette semaine' : (!hv && t > 0) ? 'Garnies saisies mais compteur à l’arrêt : compteur bloqué ou relevé erroné ?' : (hEst(k, ms.sem) ? 'Estimé (relevé couvrant plusieurs semaines)' : 'Écart entre deux relevés du compteur'); if (hv != null) { subH += hv; grandH += hv; } }
+      if (ms.vue !== 'semaine' && bloque(k)) { const hc = tr.insertCell(); hc.className = 'tot hm-bad'; hc.textContent = 'bloqué'; hc.title = bloque(k) + ' : heures non fiables'; }
+      else if (ms.vue !== 'semaine') { const hv = hW(k, ms.sem); const hc = tr.insertCell(); hc.className = 'tot' + (hv == null ? ' na' : (!hv && t > 0 ? ' hm-bad' : '')); hc.textContent = fh(hv); hc.title = hv == null ? 'Compteur pas relevé pour cette semaine' : (!hv && t > 0) ? 'Garnies saisies mais compteur à l’arrêt : compteur bloqué ou relevé erroné ?' : (hEst(k, ms.sem) ? 'Estimé (relevé couvrant plusieurs semaines)' : 'Écart entre deux relevés du compteur'); if (hv != null) { subH += hv; grandH += hv; } }
       if (ms.vue === 'semaine') { const a = tr.insertCell(); a.className = 'tot'; a.textContent = f1(t / nTrav); }
       tr.addEventListener('click', () => openMachine(k));
     });
@@ -1157,6 +1158,8 @@ const hSum = (k, ws) => { let t = 0, n = 0; ws.forEach(w => { const v = hW(k, w)
 const isoW = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); };
 const HR_LASTW = HR.releves ? isoW(new Date(HR.releves)) : null;
 const fh = v => v == null ? 'NA' : nfi.format(v) + ' h';
+const BLOQ = (DATA.compteurs && DATA.compteurs.bloques) || {};
+const bloque = k => { const m = M.liste[k]; return m ? BLOQ[m.ilot + '|' + String(m.machine).trim()] || null : null; };
 // ---------- onglet fiche machine ----------
 const fs = {k: null};
 const ordreIlot = g => M.liste.map((m, k) => k).filter(k => M.liste[k].ilot === g).sort((a, b) => String(M.liste[a].machine).localeCompare(String(M.liste[b].machine), 'fr', {numeric: true}));
@@ -1210,10 +1213,12 @@ function drawFiche() {
   { const an = DATA.annee || 2026; setAll('.a-an', an); const e = hEntry(k); const MOISL = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
     const jeu = w => { const d = new Date(Date.UTC(an, 0, 4)); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + (w - 1) * 7 + 3); return d; };
     const mo = w => jeu(w).getUTCMonth(); const allW = range(1, LASTW);
+    const bq = bloque(k); $('#f-heures').classList.toggle('bloque', !!bq);
+    ['fh-w','fh-m','fh-y','fh-gph'].forEach(id => $('#' + id).className = 'k-val'); $('#fh-sub').style.color = ''; $('#fh-sub').style.fontWeight = '';
     if (!e) { ['fh-w','fh-m','fh-y','fh-gph'].forEach(id => { $('#' + id).textContent = 'NA'; }); ['fh-w-sub','fh-m-sub','fh-y-sub','fh-gph-sub'].forEach(id => $('#' + id).textContent = 'pas de relevé de compteur pour cette machine');
       $('#fh-sub').textContent = 'Aucun relevé exploitable dans l’onglet COMPTEURS MÉTIERS pour cette machine (pas de compteur ou un seul relevé).'; $('#fh-wlab').textContent = '—'; $('#fh-mlab').textContent = '—'; $('#fh-sem').replaceChildren(); $('#fh-mois').replaceChildren(); }
     else {
-      const lw = HR_LASTW; const vw = hW(k, lw), vwp = hW(k, lw - 1);
+      const lw = HR_LASTW; const keepBq = !!bq; const vw = hW(k, lw), vwp = hW(k, lw - 1);
       $('#fh-sub').textContent = 'Écart entre deux relevés du compteur horaire de la machine (onglet COMPTEURS MÉTIERS). Relevés du ' + new Date(e.premier).toLocaleDateString('fr-FR') + ' au ' + new Date(e.dernier).toLocaleDateString('fr-FR') + ' : les semaines suivantes sont NA tant que le compteur n’est pas relevé.';
       $('#fh-wlab').textContent = 'S' + lw + ' (dernier relevé)'; $('#fh-w').textContent = fh(vw);
       const ws1 = $('#fh-w-sub'); ws1.textContent = 'S' + (lw - 1) + ' : ' + fh(vwp) + (hEst(k, lw) ? ' · estimé' : ''); tone(ws1, vw != null && vwp != null ? vw - vwp : 0);
@@ -1228,6 +1233,12 @@ function drawFiche() {
       const mois = []; for (let mm = 0; mm <= mo(LASTW); mm++) { const wmm = allW.filter(w => mo(w) === mm); const s2 = hSum(k, wmm); mois.push({v: s2 ? Math.round(s2.h) : 0, label: MOISL[mm].slice(0, 4) + (MOISL[mm].length > 4 ? '.' : ''), color: s2 ? 'var(--c1)' : 'var(--grid)', tip: [MOISL[mm] + ' ' + an, s2 ? fh(s2.h) + ' · ' + s2.n + '/' + wmm.length + ' semaines relevées' : 'NA — pas de relevé']}); }
       barsSimple($('#fh-mois'), mois, {h: 230, lw: 40, label: 'Heures de marche par mois'});
     } }
+  if (bloque(k)) { const bq = bloque(k);
+    { ['fh-w','fh-m','fh-y','fh-gph'].forEach(id => { const el = $('#' + id); el.textContent = 'Bloqué'; el.className = 'k-val bad'; });
+      ['fh-w-sub','fh-m-sub','fh-y-sub','fh-gph-sub'].forEach(id => $('#' + id).textContent = 'heures non fiables');
+      $('#fh-sub').textContent = bq + ' : les relevés de cette machine ne reflètent pas son temps de marche réel. Les graphes ci-dessous sont affichés pour mémoire.'; $('#fh-sub').style.color = 'var(--bad)'; $('#fh-sub').style.fontWeight = '600';
+      $('#fh-wlab').textContent = '—'; $('#fh-mlab').textContent = '—'; }
+  }
   // historique détaillé
   const tbl = $('#f-table'); tbl.replaceChildren();
   const rmap = new Map(M.rows.filter(r => r[1] === k).map(r => [r[0], vals(r)]));
