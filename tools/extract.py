@@ -106,25 +106,31 @@ def heures(wb, liste):
 
 
 def ouverture(wb):
-    """Onglet OUVERTURE POSTES : 1/0 par poste (colonnes C… jusqu'à « Postes M »), durées en ligne 5.
-    Renvoie {"S_ILOT": heures d'ouverture par machine}."""
+    """Onglet OUVERTURE POSTES (style planning) : 1/0 par poste, durées sur la ligne « Durée du poste (h) »,
+    minimum par semaine à droite du libellé « Minimum ». Renvoie {"S_ILOT": heures d'ouverture par machine}."""
     if "OUVERTURE POSTES" not in wb.sheetnames:
         return None
     ws = wb["OUVERTURE POSTES"]
-    hdr = [c.value for c in ws[7]]
-    try:
-        fin = hdr.index("Postes M")
-    except ValueError:
+    rows = list(ws.iter_rows(min_row=1, max_row=12, values_only=True))
+    dur_row = next((r for r in rows if len(r) > 1 and r[1] == "Durée du poste (h)"), None)
+    if not dur_row:
         return None
-    dur = [ws.cell(5, c + 1).value or 0 for c in range(2, fin)]
+    cols = [i for i in range(2, len(dur_row)) if isinstance(dur_row[i], (int, float))]
+    # le minimum est la dernière valeur numérique de la ligne, après le libellé « Minimum »
+    mini = 0
+    for i, v in enumerate(dur_row):
+        if isinstance(v, str) and v.startswith("Minimum"):
+            nxt = [x for x in dur_row[i + 1:] if isinstance(x, (int, float))]
+            mini = float(nxt[0]) if nxt else 0
+            cols = [c for c in cols if c < i]
     inv = {v: k for k, v in NOMS.items()}
     out = {}
-    for r in ws.iter_rows(min_row=8, values_only=True):
+    for r in ws.iter_rows(min_row=9, values_only=True):
         if not isinstance(r[0], (int, float)) or r[1] not in inv:
             continue
-        h = sum((float(v) if isinstance(v, (int, float)) else 0) * float(d) for v, d in zip(r[2:fin], dur))
+        h = sum((float(r[c]) if isinstance(r[c], (int, float)) else 0) * float(dur_row[c]) for c in cols)
         if h > 0:
-            out["%d_%s" % (int(r[0]), inv[r[1]])] = round(h, 3)
+            out["%d_%s" % (int(r[0]), inv[r[1]])] = round(max(mini, h), 3)
     return out
 
 
