@@ -237,6 +237,7 @@ table.ann td small{display:block;font-size:10.5px;color:var(--muted);font-weight
 .has-pdf{position:relative}
 .has-pdf>.pdf-btn.corner{position:absolute;top:16px;right:16px;z-index:3}
 .has-pdf>h2{padding-right:120px}
+.has-pdf>.sec-head{padding-right:90px}
 .pdf-bar{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .print-unit{display:none}
 body.printing .wrap{max-width:1040px}
@@ -567,9 +568,14 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
     </section>
   </div>
   <section class="card">
-    <h2>Machines sur l’année</h2>
-    <p class="sub">Depuis le début de la saisie par machine (S<span class="a-mw0"></span>). Moyenne par semaine où l’îlot a des garnies saisies (nombre indiqué sous l’îlot). « Peu garnies » : moins d’un quart de la moyenne des machines de l’îlot. Cliquez un numéro pour ouvrir sa fiche.</p>
+    <h2>Machines sur l’année — synthèse par îlot</h2>
+    <p class="sub">Depuis le début de la saisie par machine (S<span class="a-mw0"></span>). « Sem. îlot » : semaines où l’îlot a des garnies saisies ; les moyennes par semaine sont calculées sur ces semaines. Utilisation : part des semaines de l’îlot où la machine a été garnie au moins une fois. Concentration : part de la production faite par les 3 premières machines. « Peu garnies » : moins d’un quart de la moyenne des machines de l’îlot.</p>
     <div class="tablewrap"><table class="ann" id="a-tbl-mach"></table></div>
+  </section>
+  <section class="card" id="sec-mdet">
+    <div class="sec-head"><h2>Détail machine par machine</h2><label><span class="tlabel">Îlot</span><select id="a-mdet-ilot"></select></label></div>
+    <p class="sub">Cliquez un en-tête pour trier, un numéro pour ouvrir la fiche. Écart : vs la moyenne des machines de l’îlot. Heures et kg/h : compteurs horaires (S<span class="a-hw"></span> au dernier relevé).</p>
+    <div class="tablewrap"><table class="ann" id="a-tbl-mdet"></table></div>
   </section>
 </div>
 <footer>Page générée automatiquement à partir du classeur Excel de calcul de charge.</footer>
@@ -1412,19 +1418,67 @@ function drawAnnuel() {
       tr.insertCell().textContent = fn(pv); tr.insertCell().textContent = fn(rl); const e = tr.insertCell(); e.textContent = signed(rl - pv); if (rl - pv < 0) e.className = 'hm-bad';
       const t = tr.insertCell(); t.textContent = pv ? Math.round(rl / pv * 100) + ' %' : '—'; const v = tr.insertCell(); v.textContent = vides; if (vides) v.className = 'hm-bad'; }); }
   // machines
-  { setAll('.a-mw0', MW[0]); const tbl = $('#a-tbl-mach'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
-    ['Îlot', 'Machines', 'Moy. / machine / sem.', 'Les plus garnies', 'Peu garnies', 'Jamais garnies'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
-    const tb = tbl.createTBody(); const nW = Math.max(1, MW.length);
-    const link = (k, txt) => { const a = document.createElement('a'); a.href = '#'; a.textContent = txt; a.style.color = 'inherit'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); return a; };
-    ILOTS.forEach(g => { const ks = ordreIlot(g); const tot = new Map(ks.map(k => [k, 0])); M.rows.forEach(r => { if (tot.has(r[1])) tot.set(r[1], tot.get(r[1]) + sum(vals(r))); });
-      const wg = new Set(M.rows.filter(r => M.liste[r[1]].ilot === g && sum(vals(r)) > 0).map(r => r[0])); const nWg = Math.max(1, wg.size);
-      const items = ks.map(k => ({k, v: tot.get(k) / nWg})).sort((a, b) => b.v - a.v); const moy = items.length ? sum(items.map(d => d.v)) / items.length : 0;
-      const tr = tb.insertRow(); const c0 = tr.insertCell(); c0.textContent = NOMS[g]; const sm = document.createElement('small'); sm.textContent = wg.size + ' sem. avec garnies' + (wg.size < MW.length ? ' sur ' + MW.length : ''); sm.style.color = wg.size < MW.length ? 'var(--bad)' : ''; c0.appendChild(sm); tr.insertCell().textContent = items.length; tr.insertCell().textContent = f1(moy);
-      const put = (list, fmt, bad) => { const td = tr.insertCell(); td.style.whiteSpace = 'normal'; td.style.textAlign = 'left'; if (!list.length) { td.textContent = '—'; return; } if (bad) td.className = 'hm-bad';
-        list.forEach((d, i) => { if (i) td.appendChild(document.createTextNode(', ')); td.appendChild(link(d.k, fmt(d))); }); };
-      put(items.filter(d => d.v).slice(0, 3), d => M.liste[d.k].machine + ' (' + f1(d.v) + ')');
-      put(items.filter(d => d.v && d.v < moy / 4), d => M.liste[d.k].machine + ' (' + f1(d.v) + ')', true);
-      put(items.filter(d => !d.v), d => M.liste[d.k].machine, true); }); }
+  drawMachAnnuel();
+}
+const amd = {ilot: 'TOUS', key: 'tot', dir: -1};
+function machStats() {
+  const allW = range(1, LASTW), out = [];
+  ILOTS.forEach(g => {
+    const ks = ordreIlot(g); const wg = new Set(M.rows.filter(r => M.liste[r[1]].ilot === g && sum(vals(r)) > 0).map(r => r[0])); const nWg = Math.max(1, wg.size);
+    const per = new Map(ks.map(k => [k, new Map()])); M.rows.forEach(r => { const pm = per.get(r[1]); if (pm) pm.set(r[0], (pm.get(r[0]) || 0) + sum(vals(r))); });
+    const items = ks.map(k => { const pm = per.get(k); const tot = sum([...pm.values()]); const wOn = [...wg].filter(w => (pm.get(w) || 0) > 0);
+      const last = [...pm.entries()].filter(e => e[1] > 0).map(e => e[0]).sort((a, b) => b - a)[0] || null;
+      const hy = hSum(k, allW); const kh = kgh([k], allW);
+      return {k, g, tot, moy: tot / nWg, util: wOn.length / nWg, nOn: wOn.length, nWg: wg.size, last, sinceLast: last ? MW.filter(w => w > last).length : null,
+        h: bloque(k) ? null : (hy ? hy.h : null), hpw: bloque(k) ? null : (hy ? hy.h / hy.n : null), kgh: kh ? kh.v : null, bq: !!bloque(k)}; });
+    const tg = sum(items.map(d => d.tot)), mg = items.length ? sum(items.map(d => d.moy)) / items.length : 0;
+    items.sort((a, b) => b.tot - a.tot).forEach((d, i) => { d.rang = i + 1; d.n = items.length; d.part = tg ? d.tot / tg : 0; d.ecart = mg ? d.moy / mg - 1 : null;
+      d.statut = d.bq ? 'Compteur bloqué' : !d.tot ? 'Jamais garnie' : d.moy < mg / 4 ? 'Peu garnie' : d.moy > mg * 1.5 ? 'Très sollicitée' : ''; out.push(d); });
+  });
+  return out;
+}
+function drawMachAnnuel() {
+  setAll('.a-mw0', MW[0]); setAll('.a-hw', HR_LASTW ? MW[0] : '—');
+  const st = machStats(); const pc = v => v == null ? 'NA' : nf1.format(v * 100) + ' %';
+  const link = (k, txt) => { const a = document.createElement('a'); a.href = '#'; a.textContent = txt; a.style.color = 'inherit'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); return a; };
+  // synthèse îlot
+  { const tbl = $('#a-tbl-mach'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
+    ['Îlot', 'Machines actives', 'Total année', 'Moy. / machine / sem.', 'Meilleure · moins bonne (moy./sem.)', 'Concentration top 3', 'Utilisation moy.', 'Heures année', 'kg / h', 'Peu garnies', 'Jamais garnies'].forEach(t => { const th = document.createElement('th'); th.textContent = t; h.appendChild(th); });
+    const tb = tbl.createTBody();
+    ILOTS.forEach(g => { const it = st.filter(d => d.g === g); if (!it.length) return; const act = it.filter(d => d.tot > 0); const tg = sum(it.map(d => d.tot));
+      const tr = tb.insertRow(); const c0 = tr.insertCell(); c0.textContent = NOMS[g]; const sm = document.createElement('small'); sm.textContent = it[0].nWg + ' sem. îlot' + (it[0].nWg < MW.length ? ' sur ' + MW.length : ''); if (it[0].nWg < MW.length) sm.style.color = 'var(--bad)'; c0.appendChild(sm);
+      const a = tr.insertCell(); a.textContent = act.length + ' / ' + it.length; if (act.length < it.length) a.className = 'hm-bad';
+      tr.insertCell().textContent = fn(tg) + (state.unit === 'kg' ? ' kg' : '');
+      tr.insertCell().textContent = f1(sum(it.map(d => d.moy)) / it.length);
+      const bc = tr.insertCell(); bc.style.textAlign = 'left'; const best = act[0], worst = act[act.length - 1];
+      if (best) { bc.appendChild(link(best.k, M.liste[best.k].machine + ' ' + f1(best.moy))); bc.appendChild(document.createTextNode(' · ')); bc.appendChild(link(worst.k, M.liste[worst.k].machine + ' ' + f1(worst.moy))); const s2 = document.createElement('small'); s2.textContent = 'écart × ' + (worst.moy ? nf1.format(best.moy / worst.moy) : '∞'); bc.appendChild(s2); } else bc.textContent = 'NA';
+      tr.insertCell().textContent = pc(tg ? sum(it.slice(0, 3).map(d => d.tot)) / tg : null);
+      const u = tr.insertCell(); const um = sum(it.map(d => d.util)) / it.length; u.textContent = pc(um); if (um < 0.5) u.className = 'hm-bad';
+      const hy = sum(it.filter(d => d.h).map(d => d.h)); tr.insertCell().textContent = hy ? fh(hy) : 'NA';
+      const kh = kgh(it.map(d => d.k), range(1, LASTW)); tr.insertCell().textContent = kh ? nf1.format(kh.v) : 'NA';
+      const put = (list, bad) => { const td = tr.insertCell(); td.style.whiteSpace = 'normal'; td.style.textAlign = 'left'; if (!list.length) { td.textContent = '0'; return; } if (bad) td.className = 'hm-bad';
+        const b = document.createElement('b'); b.textContent = list.length + ' : '; td.appendChild(b); list.forEach((d, i) => { if (i) td.appendChild(document.createTextNode(', ')); td.appendChild(link(d.k, M.liste[d.k].machine)); }); };
+      put(it.filter(d => d.statut === 'Peu garnie'), true); put(it.filter(d => !d.tot), true); }); }
+  // détail
+  const sel = $('#a-mdet-ilot'); if (!sel.options.length) { [['TOUS', 'Tous les îlots'], ...ILOTS.map(k => [k, NOMS[k]])].forEach(([k, n]) => sel.appendChild(new Option(n, k))); sel.addEventListener('change', () => { amd.ilot = sel.value; drawMachAnnuel(); }); }
+  sel.value = amd.ilot;
+  const cols = [['rang', 'Rang', d => d.rang + ' / ' + d.n], ['machine', 'Machine', null], ['ilot', 'Îlot', d => NOMS[d.g]], ['can', 'Canette · fx', d => [M.liste[d.k].canette || M.liste[d.k].can, M.liste[d.k].fuseaux ? M.liste[d.k].fuseaux + ' fx' : null].filter(Boolean).join(' · ')],
+    ['tot', 'Total année', d => fn(d.tot)], ['moy', 'Moy. / sem.', d => f1(d.moy)], ['ecart', 'Écart vs îlot', d => d.ecart == null ? 'NA' : pct(d.ecart * 100)], ['part', 'Part de l’îlot', d => pc(d.part)],
+    ['util', 'Utilisation', d => pc(d.util) + ' (' + d.nOn + '/' + d.nWg + ')'], ['last', 'Dernière garnie', d => d.last ? 'S' + d.last : 'jamais'], ['sinceLast', 'Sem. sans garnie depuis', d => d.sinceLast == null ? '—' : d.sinceLast],
+    ['h', 'Heures année', d => d.bq ? 'bloqué' : fh(d.h)], ['hpw', 'h / sem.', d => d.bq ? 'bloqué' : d.hpw == null ? 'NA' : nfi.format(d.hpw)], ['kgh', 'kg / h', d => d.bq ? 'bloqué' : d.kgh == null ? 'NA' : nf1.format(d.kgh)], ['statut', 'Statut', d => d.statut || '—']];
+  const keyv = (d, k) => k === 'machine' ? String(M.liste[d.k].machine) : k === 'ilot' ? ORDER.indexOf(d.g) : k === 'can' ? String(M.liste[d.k].canette || '') : k === 'statut' ? d.statut : k === 'last' ? (d.last || 0) : d[k] == null ? -1e9 : d[k];
+  const rows = st.filter(d => amd.ilot === 'TOUS' || d.g === amd.ilot).sort((a, b) => { const x = keyv(a, amd.key), y = keyv(b, amd.key); return (typeof x === 'string' ? x.localeCompare(y, 'fr', {numeric: true}) : x - y) * amd.dir; });
+  const tbl = $('#a-tbl-mdet'); tbl.replaceChildren(); const h = tbl.createTHead().insertRow();
+  cols.forEach(([k, t]) => { const th = document.createElement('th'); th.textContent = t + (amd.key === k ? (amd.dir < 0 ? ' ▼' : ' ▲') : ''); th.style.cursor = 'pointer'; th.addEventListener('click', () => { if (amd.key === k) amd.dir = -amd.dir; else { amd.key = k; amd.dir = ['machine', 'ilot', 'can', 'rang'].includes(k) ? 1 : -1; } drawMachAnnuel(); }); h.appendChild(th); });
+  const tb = tbl.createTBody();
+  rows.forEach(d => { const tr = tb.insertRow(); cols.forEach(([k, t, f]) => { const td = tr.insertCell();
+    if (k === 'machine') { td.appendChild(link(d.k, String(M.liste[d.k].machine))); td.style.fontWeight = '650'; return; }
+    td.textContent = f(d);
+    if (k === 'ecart' && d.ecart != null) { if (d.ecart > 0.25) td.className = 'hm-good'; else if (d.ecart < -0.25) td.className = 'hm-bad'; }
+    if (k === 'util' && d.util < 0.5) td.className = 'hm-bad';
+    if (k === 'sinceLast' && d.sinceLast >= 4) td.className = 'hm-bad';
+    if (k === 'statut' && d.statut) td.className = d.statut === 'Très sollicitée' ? 'hm-good' : 'hm-bad';
+    if (['h', 'hpw', 'kgh'].includes(k) && d.bq) td.className = 'hm-bad'; }); });
 }
 // contrôles fiche
 const fil = $('#f-ilot'); ILOTS.forEach(g => fil.appendChild(new Option(NOMS[g], g)));
@@ -1543,7 +1597,7 @@ const machNom = () => 'Machines ' + scopeTxt() + ' S' + ms.sem;
 });
 [['#sec-tous', 'Tous les îlots par semaine'], ['#sec-table', 'Tableau îlot × semaine'], ['#sec-comp', 'Comparatif des îlots'],
  ['#sec-mcomp', () => 'Comparaison machines ' + NOMS[compIlot()] + ' S' + ms.sem], ['#sec-matrice', () => 'Garnies par machine ' + scopeTxt() + ' S' + ms.sem],
- ['#a-tbl-mois', 'Îlot × mois'], ['#a-tbl-kgh', 'kg par heure de marche'], ['#a-tbl-trim', 'Trimestres'], ['#a-tbl-ops', 'Opérateurs prévus vs réalisés'], ['#a-tbl-mach', 'Machines sur l’année'], ['#a-ch-part', 'Poids des îlots']
+ ['#a-tbl-mois', 'Îlot × mois'], ['#a-tbl-kgh', 'kg par heure de marche'], ['#a-tbl-trim', 'Trimestres'], ['#a-tbl-ops', 'Opérateurs prévus vs réalisés'], ['#a-tbl-mach', 'Machines sur l’année'], ['#a-tbl-mdet', 'Détail machine par machine'], ['#a-ch-part', 'Poids des îlots']
 ].forEach(([sel, nom]) => { const el = $(sel); if (!el) return; const card = el.closest('section') || el; card.classList.add('has-pdf');
   card.insertBefore(pdfBtn('PDF', 'Exporter ce bloc', () => exportPdf(card, typeof nom === 'function' ? nom() : nom), true), card.firstChild); });
 const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;
