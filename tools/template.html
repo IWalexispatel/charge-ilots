@@ -1120,15 +1120,15 @@ function drawDetail() {
 
 function drawAlertes() {
   const H = [], Mm = [], I = []; const all = M.liste.map((m, i) => i); const lastG = MW[MW.length - 1];
-  const mlink = k => { const a = document.createElement('a'); a.href = '#'; a.textContent = 'Machine ' + M.liste[k].machine + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); return a; };
+  const mlink = k => { const a = document.createElement('a'); a.href = '#'; a.textContent = 'Machine ' + mNom(M.liste[k]) + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); return a; };
   const add = (lst, parts) => lst.push(parts);
   // compteurs
   { const bl = all.filter(k => bloque(k)); if (bl.length) { const parts = [bl.length + ' compteur(s) horaire(s) bloqué(s), DI (demande d’intervention) faite : '];
-    bl.forEach((k, i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = M.liste[k].machine + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
+    bl.forEach((k, i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = mNom(M.liste[k]) + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
     parts.push('. Heures, kg/h et TRS de ces machines non calculés en attendant la réparation.'); add(Mm, parts); } }
   all.forEach(k => { const m = M.liste[k], c = HCOR[m.ilot + '|' + String(m.machine).trim()]; if (c && c.note) add(I, [mlink(k), ' : heures corrigées sur ' + Object.keys(c).filter(x => x !== 'note').map(w => 'S' + w).join(', ') + ' (' + c.note + ').']); });
   if (HR_LASTW && LASTW - HR_LASTW >= 1) add(Mm, ['Dernier relevé des compteurs : S' + HR_LASTW + ' (' + new Date(HR.releves).toLocaleDateString('fr-FR') + '). Heures, kg/h et TRS en NA pour ' + (HR_LASTW + 1 === LASTW ? 'S' + LASTW : 'S' + (HR_LASTW + 1) + ' à S' + LASTW) + ' : prochain relevé ' + (DATA.compteurs && DATA.compteurs.prochain_releve ? 'prévu le ' + new Date(DATA.compteurs.prochain_releve).toLocaleDateString('fr-FR') : 'à faire') + '.']);
-  const sansCpt = all.filter(k => !hEntry(k)); if (sansCpt.length) add(Mm, [sansCpt.length + ' machine(s) sans relevé compteur exploitable : ' + sansCpt.map(k => M.liste[k].machine).join(', ') + '.']);
+  const sansCpt = all.filter(k => !hEntry(k)); if (sansCpt.length) add(Mm, [sansCpt.length + ' machine(s) sans relevé compteur exploitable : ' + sansCpt.map(k => mNom(M.liste[k])).join(', ') + '.']);
   // TRS > 100 % et garnies sans heures (4 dernières semaines relevées)
   const recent = range(Math.max(1, (HR_LASTW || 0) - 3), HR_LASTW || 0); const over = {}, big = new Map();
   all.forEach(k => { if (bloque(k)) return; const g = M.liste[k].ilot;
@@ -1141,12 +1141,12 @@ function drawAlertes() {
       add(H, [mlink(k), ' : ' + gz + ' garnie(s) sur ' + zw.map(w => 'S' + w).join(', ') + ' mais 0 h au compteur' + (frozen ? ' — compteur figé toute l’année : compteur bloqué ?' : ' : compteur bloqué ou relevé erroné ?')]); } });
   big.forEach((v, k) => add(H, [mlink(k), ' : ' + nfi.format(v) + ' h au compteur sur une semaine (une semaine fait 168 h) : marche nuit et week-end, ou erreur de relevé ?']));
   Object.keys(over).forEach(g => { const o = [...over[g].entries()].sort((a, b) => b[1] - a[1]); const parts = ['Îlot ' + NOMS[g] + ' : ' + o.length + ' machine(s) avec un TRS au-dessus de 100 % sur S' + recent[0] + '–S' + recent[recent.length - 1] + ' (max ' + nf1.format(o[0][1] * 100) + ' %) : '];
-    o.slice(0, 6).forEach(([k, v], i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = M.liste[k].machine + ' (' + nf1.format(v * 100) + ' %)'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
+    o.slice(0, 6).forEach(([k, v], i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = mNom(M.liste[k]) + ' (' + nf1.format(v * 100) + ' %)'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
     parts.push((o.length > 6 ? ' …' : '') + ' : heures au compteur supérieures aux heures d’ouverture (marche hors postes ou relevé à vérifier).'); add(Mm, parts); });
   // machines non garnies récemment
   const SGC = (DATA.compteurs && DATA.compteurs.sans_garnie_confirme) || {}; const okSG = k => (M.liste[k].ilot + '|' + String(M.liste[k].machine).trim()) in SGC;
   { const cf = all.filter(okSG); if (cf.length) { const parts = ['Machines sans garnie, situation confirmée : '];
-    cf.forEach((k, i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = M.liste[k].machine + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
+    cf.forEach((k, i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = mNom(M.liste[k]) + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
     parts.push('.'); add(I, parts); } }
   all.forEach(k => { if (okSG(k)) return; const ws = MW.slice(-4); const any = ws.some(w => (GW.get(k + '_' + w) || 0) > 0); if (any) return;
     const lastW = MW.filter(w => (GW.get(k + '_' + w) || 0) > 0).pop(); const hrec = recent.reduce((a, w) => a + (hW(k, w) || 0), 0);
@@ -1213,7 +1213,7 @@ const inScope = idx => ms.ilot === 'TOUS' || M.liste[idx].ilot === ms.ilot;
 const vals = r => r.slice(2);
 const sum = a => a.reduce((s, v) => s + (+v || 0), 0);
 const weekRows = w => M.rows.filter(r => r[0] === w && inScope(r[1]));
-const mLabel = i => M.liste[i].machine;
+const mLabel = i => mNom(M.liste[i]);
 const mInfo = i => { const m = M.liste[i]; const c = m.canette || (state.unit === 'kg' && m.can ? m.can + ' (consigne)' : null);
   const kg = state.unit === 'kg' ? (m.kgGar != null ? f1(m.kgGar) + ' kg/garnie' + (m.kgEst ? ' (estimé)' : '') : 'non converti') : null;
   return [c, m.fuseaux ? m.fuseaux + ' fx' : null, kg].filter(Boolean).join(' · '); };
@@ -1277,7 +1277,7 @@ function drawComp2() {
   const W = Math.max(260, box.clientWidth), bh = 26, m = {t: 22, r: 40, b: 4, l: 0};
   const H = items.length * bh + m.t + m.b;
   const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'Comparaison des machines de l’îlot ' + NOMS[g]}, box);
-  const labels = items.map((d, i) => T(svg, 0, m.t + i * bh + bh / 2, M.liste[d.k].machine, {dy: '0.32em'}));
+  const labels = items.map((d, i) => T(svg, 0, m.t + i * bh + bh / 2, mNom(M.liste[d.k]), {dy: '0.32em'}));
   m.l = (Math.max(...labels.map(l => l.getComputedTextLength())) || 50) + 12;
   const xmax = Math.max(ilotMax(g).week, ...items.map(d => d.moy));
   const st = niceMax(xmax * 1.05 / 5), top = st * Math.ceil(xmax * 1.05 / st), x = lin(0, top, m.l, W - m.r);
@@ -1289,7 +1289,7 @@ function drawComp2() {
     S('line', {x1: x(d.moy), x2: x(d.moy), y1: y0 + 2, y2: y0 + bh - 2, stroke: 'var(--ref)', 'stroke-width': 2.5}, svg);
     T(svg, Math.max(x(d.t), x(d.moy)) + 6, y0 + bh / 2, d.t ? fn(d.t) : (d.moy ? '0' : '0 · jamais garnie sur la période'), d.t ? {dy: '0.32em', class: 'val'} : {dy: '0.32em', style: 'fill:var(--bad);font-weight:600'});
     const hit = S('rect', {x: 0, y: y0, width: W, height: bh, fill: 'transparent'}, svg); hit.style.cursor = 'pointer';
-    hit.addEventListener('pointermove', () => tp.show(['Machine ' + M.liste[d.k].machine + ' · S' + ms.sem, fn(d.t) + ' ' + UN() + ' (matin ' + fn(d.p.M) + ' · soir ' + fn(d.p.S) + ' · nuit ' + fn(d.p.N) + ')', 'Moyenne ' + $('#mc-per').textContent + ' : ' + f1(d.moy) + ' / semaine', mInfo(d.k)], x(Math.max(d.t, d.moy)) / 2 + m.l / 2, y0));
+    hit.addEventListener('pointermove', () => tp.show(['Machine ' + mNom(M.liste[d.k]) + ' · S' + ms.sem, fn(d.t) + ' ' + UN() + ' (matin ' + fn(d.p.M) + ' · soir ' + fn(d.p.S) + ' · nuit ' + fn(d.p.N) + ')', 'Moyenne ' + $('#mc-per').textContent + ' : ' + f1(d.moy) + ' / semaine', mInfo(d.k)], x(Math.max(d.t, d.moy)) / 2 + m.l / 2, y0));
     hit.addEventListener('pointerleave', () => tp.hide());
     hit.addEventListener('click', () => openMachine(d.k));
   });
@@ -1417,6 +1417,9 @@ const isoW = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d
 const HR_LASTW = HR.releves ? isoW(new Date(HR.releves)) : null;
 const fh = v => v == null ? 'NA' : nfi.format(v) + ' h';
 const BLOQ = (DATA.compteurs && DATA.compteurs.bloques) || {};
+const ALIAS = (DATA.compteurs && DATA.compteurs.alias) || {};
+M.liste.forEach(m => { const a = ALIAS[m.ilot + '|' + String(m.machine).trim()]; if (a) m.alias = a; });
+const mNom = m => m.alias ? m.machine + ' (' + m.alias + ')' : String(m.machine);
 // kg par heure de marche (kg toujours, quelle que soit l'unité affichée)
 const KGW = new Map(); (MROWS_KG || []).forEach(r => { const key = r[1] + '_' + r[0]; KGW.set(key, (KGW.get(key) || 0) + r.slice(2).reduce((a, b) => a + (+b || 0), 0)); });
 const kgW = (k, w) => KGW.get(k + '_' + w) || 0;
@@ -1452,7 +1455,7 @@ function openMachine(k) { fs.k = k; ms.machine = k; showTab('fiche'); window.scr
 function fillFicheSelects() {
   const m = fs.k != null ? M.liste[fs.k] : null; const g = m ? m.ilot : $('#f-ilot').value || ILOTS[0];
   $('#f-ilot').value = g;
-  const fm = $('#f-mach'); fm.replaceChildren(); ordreIlot(g).forEach(k => fm.appendChild(new Option(M.liste[k].machine + (M.liste[k].fuseaux ? ' · ' + M.liste[k].fuseaux + ' fx' : ''), k)));
+  const fm = $('#f-mach'); fm.replaceChildren(); ordreIlot(g).forEach(k => fm.appendChild(new Option(mNom(M.liste[k]) + (M.liste[k].fuseaux ? ' · ' + M.liste[k].fuseaux + ' fx' : ''), k)));
   if (fs.k != null) fm.value = fs.k;
   const o = ordreIlot(g), i = o.indexOf(fs.k); $('#f-prev').disabled = i <= 0; $('#f-next').disabled = i < 0 || i >= o.length - 1;
 }
@@ -1462,7 +1465,7 @@ function drawFiche() {
   fillFicheSelects();
   const k = fs.k, m = M.liste[k]; if (!m) return;
   history.replaceState(null, '', '#fiche/' + m.ilot + '/' + encodeURIComponent(m.machine));
-  $('#f-num').textContent = m.machine; $('#f-titre').textContent = 'Machine ' + m.machine + ' — ' + NOMS[m.ilot];
+  $('#f-num').textContent = m.machine; $('#f-titre').textContent = 'Machine ' + m.machine + (m.alias ? ' — aussi appelée ' + m.alias + ' sur la feuille de garnies' : '') + ' — ' + NOMS[m.ilot];
   const chips = $('#f-chips'); chips.replaceChildren();
   const chip = (t, cls) => { const c = document.createElement('span'); c.className = 'chip' + (cls ? ' ' + cls : ''); c.textContent = t; chips.appendChild(c); };
   chip(NOMS[m.ilot]); chip(m.canette ? 'Canette ' + m.canette : (m.can ? 'Canette ' + m.can + ' (déduite de la consigne)' : 'Canette non renseignée'), m.canette ? '' : 'bad');
@@ -1490,8 +1493,8 @@ function drawFiche() {
   cr.forEach((d, j) => { const jr = JOURS.find(x => x[1][0] === j); if (jr) d.label = jr[0]; });
   barsSimple($('#f-ch-cr'), cr, {h: 230, lw: 10, label: 'Garnies par poste', unit: UN()});
   // îlot
-  barsSimple($('#f-ch-ilot'), others.map(o => ({v: o.v, j: o.j, label: M.liste[o.j].machine, color: o.j === k ? 'var(--c1)' : 'var(--c2)', dim: o.j !== k,
-    tip: ['Machine ' + M.liste[o.j].machine, f1(o.v) + ' ' + UN() + ' / semaine' + (o.v ? '' : ' — jamais garnie')]})), {unit: UN() + ' / sem.', h: 230, lw: 38, label: 'Machines de l’îlot', refs: [{v: moyIlot}], click: d => openMachine(d.j)});
+  barsSimple($('#f-ch-ilot'), others.map(o => ({v: o.v, j: o.j, label: mNom(M.liste[o.j]), color: o.j === k ? 'var(--c1)' : 'var(--c2)', dim: o.j !== k,
+    tip: ['Machine ' + mNom(M.liste[o.j]), f1(o.v) + ' ' + UN() + ' / semaine' + (o.v ? '' : ' — jamais garnie')]})), {unit: UN() + ' / sem.', h: 230, lw: 38, label: 'Machines de l’îlot', refs: [{v: moyIlot}], click: d => openMachine(d.j)});
   // heures de marche
   { const an = DATA.annee || 2026; setAll('.a-an', an); const e = hEntry(k); const MOISL = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
     const jeu = w => { const d = new Date(Date.UTC(an, 0, 4)); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + (w - 1) * 7 + 3); return d; };
@@ -1719,14 +1722,14 @@ function drawMachAnnuel() {
       tr.insertCell().textContent = fn(tg) + (state.unit === 'kg' ? ' kg' : '');
       tr.insertCell().textContent = f1(sum(it.map(d => d.moy)) / it.length);
       const bc = tr.insertCell(); bc.style.textAlign = 'left'; const best = act[0], worst = act[act.length - 1];
-      if (best) { bc.appendChild(link(best.k, M.liste[best.k].machine + ' ' + f1(best.moy))); bc.appendChild(document.createTextNode(' · ')); bc.appendChild(link(worst.k, M.liste[worst.k].machine + ' ' + f1(worst.moy))); const s2 = document.createElement('small'); s2.textContent = 'écart × ' + (worst.moy ? nf1.format(best.moy / worst.moy) : '∞'); bc.appendChild(s2); } else bc.textContent = 'NA';
+      if (best) { bc.appendChild(link(best.k, mNom(M.liste[best.k]) + ' ' + f1(best.moy))); bc.appendChild(document.createTextNode(' · ')); bc.appendChild(link(worst.k, mNom(M.liste[worst.k]) + ' ' + f1(worst.moy))); const s2 = document.createElement('small'); s2.textContent = 'écart × ' + (worst.moy ? nf1.format(best.moy / worst.moy) : '∞'); bc.appendChild(s2); } else bc.textContent = 'NA';
       tr.insertCell().textContent = pc(tg ? sum(it.slice(0, 3).map(d => d.tot)) / tg : null);
       const u = tr.insertCell(); const um = sum(it.map(d => d.util)) / it.length; u.textContent = pc(um); if (um < 0.5) u.className = 'hm-bad';
       const hy = sum(it.filter(d => d.h).map(d => d.h)); tr.insertCell().textContent = hy ? fh(hy) : 'NA';
       tr.insertCell().textContent = ftrs(trs(it.map(d => d.k), range(1, LASTW)));
       const kh = kgh(it.map(d => d.k), range(1, LASTW)); tr.insertCell().textContent = kh ? nf1.format(kh.v) : 'NA';
       const put = (list, bad) => { const td = tr.insertCell(); td.style.whiteSpace = 'normal'; td.style.textAlign = 'left'; if (!list.length) { td.textContent = '0'; return; } if (bad) td.className = 'hm-bad';
-        const b = document.createElement('b'); b.textContent = list.length + ' : '; td.appendChild(b); list.forEach((d, i) => { if (i) td.appendChild(document.createTextNode(', ')); td.appendChild(link(d.k, M.liste[d.k].machine)); }); };
+        const b = document.createElement('b'); b.textContent = list.length + ' : '; td.appendChild(b); list.forEach((d, i) => { if (i) td.appendChild(document.createTextNode(', ')); td.appendChild(link(d.k, mNom(M.liste[d.k]))); }); };
       put(it.filter(d => d.statut === 'Peu garnie'), true); put(it.filter(d => !d.tot), true); }); }
   // détail
   const sel = $('#a-mdet-ilot'); if (!sel.options.length) { [['TOUS', 'Tous les îlots'], ...ILOTS.map(k => [k, NOMS[k]])].forEach(([k, n]) => sel.appendChild(new Option(n, k))); sel.addEventListener('change', () => { amd.ilot = sel.value; drawMachAnnuel(); }); }
@@ -1741,7 +1744,7 @@ function drawMachAnnuel() {
   cols.forEach(([k, t]) => { const th = document.createElement('th'); th.textContent = t + (amd.key === k ? (amd.dir < 0 ? ' ▼' : ' ▲') : ''); th.style.cursor = 'pointer'; th.addEventListener('click', () => { if (amd.key === k) amd.dir = -amd.dir; else { amd.key = k; amd.dir = ['machine', 'ilot', 'can', 'rang'].includes(k) ? 1 : -1; } drawMachAnnuel(); }); h.appendChild(th); });
   const tb = tbl.createTBody();
   rows.forEach(d => { const tr = tb.insertRow(); cols.forEach(([k, t, f]) => { const td = tr.insertCell();
-    if (k === 'machine') { td.appendChild(link(d.k, String(M.liste[d.k].machine))); td.style.fontWeight = '650'; return; }
+    if (k === 'machine') { td.appendChild(link(d.k, mNom(M.liste[d.k]))); td.style.fontWeight = '650'; return; }
     td.textContent = f(d);
     if (k === 'ecart' && d.ecart != null) { if (d.ecart > 0.25) td.className = 'hm-good'; else if (d.ecart < -0.25) td.className = 'hm-bad'; }
     if (k === 'util' && d.util < 0.5) td.className = 'hm-bad';
@@ -1756,7 +1759,7 @@ const TRS_COL = v => { const t = Math.max(0, Math.min(1, v / 0.7)); return 'oklc
 const ALLK = () => M.liste.map((m, i) => i);
 const TWS = (() => { const last = HR_LASTW || 0; const ws = range(1, last).filter(w => trs(ALLK(), [w])); return ws.length ? range(ws[0], last) : []; })();
 const focusKs = f => !f || f.t === 'atelier' ? ALLK() : f.t === 'ilot' ? ordreIlot(f.g) : [f.k];
-const focusNom = f => !f || f.t === 'atelier' ? 'tout l’atelier' : f.t === 'ilot' ? NOMS[f.g] : 'machine ' + M.liste[f.k].machine + ' (' + NOMS[M.liste[f.k].ilot] + ')';
+const focusNom = f => !f || f.t === 'atelier' ? 'tout l’atelier' : f.t === 'ilot' ? NOMS[f.g] : 'machine ' + mNom(M.liste[f.k]) + ' (' + NOMS[M.liste[f.k].ilot] + ')';
 function drawTRSTab() {
   if ($('#tab-trs').hidden) return;
   const sc = $('#t-scope'); if (!sc.options.length) { [['ATELIER', 'Tout l’atelier — par îlot'], ['ALLM', 'Tout l’atelier — toutes les machines'], ...ILOTS.map(g => [g, NOMS[g] + ' — ses machines'])].forEach(([k, n]) => sc.appendChild(new Option(n, k)));
@@ -1809,7 +1812,7 @@ function drawTRSTab() {
       if (r.v > 1.05) td.classList.add('over'); else { td.style.background = TRS_COL(r.v); if (r.v >= 0.45) td.style.color = '#fff'; }
       td.textContent = nfi.format(r.v * 100); td.title = label + ' · S' + w + ' : ' + ftrs(r) + ' (' + nfi.format(r.h) + ' h / ' + nfi.format(r.o) + ' h)'; });
  };
-  const mLabel = k => String(M.liste[k].machine);
+  const mLabel = k => mNom(M.liste[k]);
   addRow({t: 'atelier'}, 'Tout l’atelier', 'sub');
   if (ts.scope === 'ATELIER') ILOTS.forEach(g => addRow({t: 'ilot', g}, NOMS[g], 'mrow'));
   else (ts.scope === 'ALLM' ? ILOTS : [ts.scope]).forEach(g => { addRow({t: 'ilot', g}, NOMS[g], 'grp'); ordreIlot(g).forEach(k => addRow({t: 'machine', k}, mLabel(k), 'mrow', M.liste[k].fuseaux ? M.liste[k].fuseaux + ' fx' : '')); });
@@ -1824,11 +1827,11 @@ fil.addEventListener('change', () => { fs.k = ordreIlot(fil.value)[0]; drawFiche
 $('#f-mach').addEventListener('change', ev => { fs.k = +ev.target.value; drawFiche(); });
 const step = d => { const o = ordreIlot(M.liste[fs.k].ilot), i = o.indexOf(fs.k) + d; if (i >= 0 && i < o.length) { fs.k = o[i]; drawFiche(); } };
 $('#f-prev').addEventListener('click', () => step(-1)); $('#f-next').addEventListener('click', () => step(1));
-const fl = $('#f-list'); M.liste.forEach(m => { const op = document.createElement('option'); op.value = m.machine; op.label = NOMS[m.ilot]; fl.appendChild(op); });
+const fl = $('#f-list'); M.liste.forEach(m => { const op = document.createElement('option'); op.value = m.machine; op.label = NOMS[m.ilot] + (m.alias ? ' · aussi ' + m.alias : ''); fl.appendChild(op); if (m.alias) { const o2 = document.createElement('option'); o2.value = m.alias; o2.label = NOMS[m.ilot] + ' · = ' + m.machine; fl.appendChild(o2); } });
 const fsearch = $('#f-search');
-const findM = v => { v = String(v).trim().toUpperCase(); if (!v) return -1; let i = M.liste.findIndex(m => String(m.machine).toUpperCase() === v); if (i < 0) i = M.liste.findIndex(m => String(m.machine).toUpperCase().startsWith(v)); return i; };
+const findM = v => { v = String(v).trim().toUpperCase(); if (!v) return -1; let i = M.liste.findIndex(m => String(m.machine).toUpperCase() === v || (m.alias && m.alias.toUpperCase() === v)); if (i < 0) i = M.liste.findIndex(m => String(m.machine).toUpperCase().startsWith(v)); return i; };
 fsearch.addEventListener('change', () => { if (!fsearch.value.trim()) return; const i = findM(fsearch.value); if (i >= 0) { fs.k = i; drawFiche(); fsearch.value = ''; } else fsearch.setCustomValidity('Machine inconnue'), fsearch.reportValidity(); });
-fsearch.addEventListener('input', () => { fsearch.setCustomValidity(''); const v = fsearch.value.trim().toUpperCase(); const i = M.liste.findIndex(m => String(m.machine).toUpperCase() === v); if (i >= 0) { fs.k = i; drawFiche(); } });
+fsearch.addEventListener('input', () => { fsearch.setCustomValidity(''); const v = fsearch.value.trim().toUpperCase(); const i = M.liste.findIndex(m => String(m.machine).toUpperCase() === v || (m.alias && m.alias.toUpperCase() === v)); if (i >= 0) { fs.k = i; drawFiche(); } });
 fsearch.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const i = findM(fsearch.value); if (i >= 0) { fs.k = i; drawFiche(); fsearch.value = ''; } } });
 
 function drawMachines() {
@@ -1961,7 +1964,7 @@ function pdfBtn(label, title, onClick, corner) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'pdf-btn' + (corner ? ' corner' : ''); b.innerHTML = PDF_ICON; b.append(label);
   b.title = title + ' — dans la fenêtre d’impression, choisir « Enregistrer au format PDF »'; b.addEventListener('click', onClick); return b;
 }
-const ficheNom = () => fs.k != null ? 'Fiche machine ' + M.liste[fs.k].machine + ' (' + NOMS[M.liste[fs.k].ilot] + ')' : 'Fiche machine';
+const ficheNom = () => fs.k != null ? 'Fiche machine ' + mNom(M.liste[fs.k]) + ' (' + NOMS[M.liste[fs.k].ilot] + ')' : 'Fiche machine';
 const machNom = () => 'Machines ' + scopeTxt() + ' S' + ms.sem;
 [['synthese', 'Synthèse', () => 'Synthèse ' + (state.debut ? 'depuis S' + state.debut : '')], ['machines', 'Machines', machNom], ['fiche', 'Fiche', ficheNom], ['trs', 'TRS', () => 'TRS semaine par semaine ' + focusNom(ts.focus || (ts.scope === 'ATELIER' || ts.scope === 'ALLM' ? null : {t: 'ilot', g: ts.scope}))], ['annuel', 'Année', () => 'Analyse annuelle ' + (DATA.annee || '')]].forEach(([id, lab, nom]) => {
   const panel = $('#tab-' + id); const bar = document.createElement('div'); bar.className = 'pdf-bar';
