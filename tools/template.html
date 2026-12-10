@@ -796,6 +796,8 @@ const ALLW = [...new Set(ROWS.map(r => r.semaine))].sort((a,b) => a-b);
 const LASTW = ALLW[ALLW.length-1];
 const range = (a, b) => { const o = []; for (let w = a; w <= b; w++) o.push(w); return o; };
 // semaines sans saisie (congés d'août…) : gardées visibles, à vide
+const CONG = (DATA.compteurs && DATA.compteurs.conges) || {semaines: [], libelle: 'Congés'};
+const offTxt = w => (CONG.semaines || []).includes(+w) ? CONG.libelle + ' — pas de production' : 'Pas d’infos cette semaine (arrêt ou oubli de saisie)';
 const fillWeeks = (rows, deb) => { if (!rows.length) return rows; const by = new Map(rows.map(r => [r.semaine, r])); return range(Math.max(deb, ALLW[0]), LASTW).map(w => by.get(w) || {semaine: w, off: true, ilot_nom: rows[0].ilot_nom}); };
 // ---------- conversion garnies -> kg (consigne canettes) ----------
 const CAN = DATA.canettes || null;
@@ -957,7 +959,7 @@ function weekBars(box, rows, keys, o = {}) {
   }
   rows.forEach((r, i) => {
     const hit = S('rect', {x: m.l + i * band, y: m.t, width: band, height: H - m.t - m.b, fill: 'transparent'}, svg);
-    hit.addEventListener('pointermove', () => tp.show(r.off ? ['S' + r.semaine, 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)'] : o.tip(r), m.l + i * band + band / 2, y(Math.max(...keys.map(k => r[k.k] || 0)))));
+    hit.addEventListener('pointermove', () => tp.show(r.off ? ['S' + r.semaine, offTxt(r.semaine)] : o.tip(r), m.l + i * band + band / 2, y(Math.max(...keys.map(k => r[k.k] || 0)))));
     hit.addEventListener('pointerleave', () => tp.hide());
   });
 }
@@ -1072,7 +1074,7 @@ function drawTable() {
   const moys = {}; cols.forEach(k => moys[k] = avg(series(k)));
   const tb = tbl.createTBody();
   weeks.forEach(w => {
-    const tr = tb.insertRow(); tr.insertCell().textContent = 'S' + w; if (!get('TOUS', w)) tr.title = 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)';
+    const tr = tb.insertRow(); tr.insertCell().textContent = 'S' + w; if (!get('TOUS', w)) tr.title = offTxt(w);
     cols.forEach(k => { const r = get(k, w); const td = tr.insertCell(); const v = r ? r.garnies_par_op : null;
       if (v == null) { const y = why(r); td.textContent = y; td.className = y === 'opérateurs non saisis' ? 'hm-bad' : 'na'; if (r && r.sansop) td.title = fn(r.garnies) + ' ' + UN() + ' saisies mais 0 opérateur'; return; }
       td.textContent = f1(v); const d = moys[k] ? v / moys[k] - 1 : 0; if (d > 0.1) td.className = 'hm-good'; else if (d < -0.1) td.className = 'hm-bad';
@@ -1126,7 +1128,6 @@ function drawAlertes() {
   { const bl = all.filter(k => bloque(k)); if (bl.length) { const parts = [bl.length + ' compteur(s) horaire(s) bloqué(s), DI (demande d’intervention) faite : '];
     bl.forEach((k, i) => { if (i) parts.push(', '); const a = document.createElement('a'); a.href = '#'; a.textContent = mNom(M.liste[k]) + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); parts.push(a); });
     parts.push('. Heures, kg/h et TRS de ces machines non calculés en attendant la réparation.'); add(Mm, parts); } }
-  all.forEach(k => { const m = M.liste[k], c = HCOR[m.ilot + '|' + String(m.machine).trim()]; if (c && c.note) add(I, [mlink(k), ' : heures corrigées sur ' + Object.keys(c).filter(x => x !== 'note').map(w => 'S' + w).join(', ') + ' (' + c.note + ').']); });
   if (HR_LASTW && LASTW - HR_LASTW >= 1) add(Mm, ['Dernier relevé des compteurs : S' + HR_LASTW + ' (' + new Date(HR.releves).toLocaleDateString('fr-FR') + '). Heures, kg/h et TRS en NA pour ' + (HR_LASTW + 1 === LASTW ? 'S' + LASTW : 'S' + (HR_LASTW + 1) + ' à S' + LASTW) + ' : prochain relevé ' + (DATA.compteurs && DATA.compteurs.prochain_releve ? 'prévu le ' + new Date(DATA.compteurs.prochain_releve).toLocaleDateString('fr-FR') : 'à faire') + '.']);
   const sansCpt = all.filter(k => !hEntry(k)); if (sansCpt.length) add(Mm, [sansCpt.length + ' machine(s) sans relevé compteur exploitable : ' + sansCpt.map(k => mNom(M.liste[k])).join(', ') + '.']);
   // TRS > 100 % et garnies sans heures (4 dernières semaines relevées)
@@ -1155,7 +1156,9 @@ function drawAlertes() {
   // saisies îlots
   ILOTS.forEach(g => { const r = get(g, LASTW); if (!r || r.vide) add(H, ['Îlot ' + NOMS[g] + ' : rien de saisi en S' + LASTW + '.']); else if (r.sansop) add(H, ['Îlot ' + NOMS[g] + ' S' + LASTW + ' : garnies saisies mais 0 opérateur.']);
     const rr = ROWS_G.find(x => x.ilot === g && x.semaine === LASTW); if (rr && rr.op_prevu && Math.abs(rr.op_realise - rr.op_prevu) / rr.op_prevu > 0.2) add(Mm, ['Îlot ' + NOMS[g] + ' S' + LASTW + ' : ' + fn(rr.op_realise) + ' opérateurs réalisés pour ' + fn(rr.op_prevu) + ' prévus (' + pct((rr.op_realise / rr.op_prevu - 1) * 100) + ').']); });
-  const trou = range(ALLW[0], LASTW).filter(w => !get('TOUS', w)); if (trou.length) add(I, ['Semaines sans saisie : ' + trou.map(w => 'S' + w).join(', ') + ' (congés ?).']);
+  const trou = range(ALLW[0], LASTW).filter(w => !get('TOUS', w)); const tc = trou.filter(w => (CONG.semaines || []).includes(w)), tn = trou.filter(w => !(CONG.semaines || []).includes(w));
+  if (tc.length) add(I, [tc.map(w => 'S' + w).join(' et ') + ' : ' + CONG.libelle.toLowerCase() + ', pas de production (normal).']);
+  if (tn.length) add(Mm, ['Semaines sans saisie : ' + tn.map(w => 'S' + w).join(', ') + '.']);
   // rendu
   const render = (ul, items) => { ul.replaceChildren(); items.forEach(([sev, parts]) => { const li = document.createElement('li'); const b = document.createElement('span'); b.className = 'sev ' + sev; b.textContent = sev === 'h' ? 'À traiter' : sev === 'm' ? 'À vérifier' : 'Info'; const t = document.createElement('span'); parts.forEach(p => t.append(p)); li.append(b, t); ul.appendChild(li); }); };
   const items = [...H.map(p => ['h', p]), ...Mm.map(p => ['m', p]), ...I.map(p => ['i', p])];
@@ -1340,7 +1343,7 @@ function barsSimple(box, items, o) {
 }
 
 function drawMSem() {
-  const items = MWF.map(w => { const v = sum(weekRows(w).map(r => sum(vals(r)))); return {w, v, label: 'S' + w, dim: w !== ms.sem, tip: MW.includes(w) ? ['S' + w + ' · ' + scopeTxt(), fn(v) + ' ' + UN()] : ['S' + w, 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)']}; });
+  const items = MWF.map(w => { const v = sum(weekRows(w).map(r => sum(vals(r)))); return {w, v, label: 'S' + w, dim: w !== ms.sem, tip: MW.includes(w) ? ['S' + w + ' · ' + scopeTxt(), fn(v) + ' ' + UN()] : ['S' + w, offTxt(w)]}; });
   barsSimple($('#ch-msem'), items, {unit: UN(), h: 250, label: 'Garnies par semaine', click: d => { ms.sem = d.w; $('#m-sem').value = d.w; drawMachines(); }});
 }
 
@@ -1376,7 +1379,7 @@ function drawMatrice() {
     th(h1, 'Machine', 'sticky', 0, 2); JOURS.forEach(([j, idx]) => th(h1, j, 'day', idx.length)); extra.forEach(t => th(h1, t, 'tot', 0, 2));
     const h2 = thead.insertRow(); M.creneaux.forEach((c, k) => th(h2, POSTE(k), JOURS.some(j => j[1][0] === k) ? 'day' : ''));
   } else {
-    th(h1, 'Machine', 'sticky'); cols.forEach(c => { const e = th(h1, ms.vue === 'jour' ? JOURS[c][0] : 'S' + c); if (ms.vue === 'semaine' && !MW.includes(c)) e.title = 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)'; }); extra.forEach(t => th(h1, t, 'tot'));
+    th(h1, 'Machine', 'sticky'); cols.forEach(c => { const e = th(h1, ms.vue === 'jour' ? JOURS[c][0] : 'S' + c); if (ms.vue === 'semaine' && !MW.includes(c)) e.title = offTxt(c); }); extra.forEach(t => th(h1, t, 'tot'));
   }
   const dl = k => ms.vue === 'poste' && JOURS.some(j => j[1][0] === k);
   const tb = tbl.createTBody(); const ncol = cols.length + 1 + extra.length;
@@ -1486,7 +1489,7 @@ function drawFiche() {
   $('#fk-zero-sub').textContent = (lastG ? 'Dernière garnie : S' + lastG : 'Jamais garnie') + (zeros.length ? ' · ' + zeros.slice(-6).map(w => 'S' + w).join(', ') + (zeros.length > 6 ? '…' : '') : '');
   // par semaine
   barsSimple($('#f-ch-sem'), MWF.map(w => { const v = by.get(w) || 0, on = MW.includes(w); return {v, w, label: 'S' + w, color: on ? 'var(--c1)' : 'var(--grid)',
-    tip: on ? ['Machine ' + m.machine + ' · S' + w, fn(v) + ' ' + UN() + (v ? '' : ' — aucune garnie')] : ['S' + w, 'Pas d’infos cette semaine (congés, arrêt ou oubli de saisie)']}; }),
+    tip: on ? ['Machine ' + m.machine + ' · S' + w, fn(v) + ' ' + UN() + (v ? '' : ' — aucune garnie')] : ['S' + w, offTxt(w)]}; }),
     {unit: UN(), h: 250, label: 'Garnies par semaine de la machine', refs: [{v: moyIlot, color: 'var(--c2)'}, {v: moy}]});
   // par poste
   const cr = M.creneaux.map((c, j) => { const v = sum(M.rows.filter(r => r[1] === k).map(r => +r[2 + j] || 0)); return {v, label: '', color: PCOL[POSTE(j)], tip: [c, fn(v) + ' ' + UN() + ' (cumul sur l’année)']}; });
