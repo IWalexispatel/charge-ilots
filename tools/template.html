@@ -308,6 +308,15 @@ table.ann td small{display:block;font-size:10.5px;color:var(--muted);font-weight
 .pdf-bar{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .print-unit{display:none}
 body.printing .wrap{max-width:1040px}
+body.print-only .tablewrap{overflow:visible!important;padding-right:0!important;-webkit-mask-image:none;mask-image:none}
+body.print-only table{font-size:10px!important}
+body.print-only th,body.print-only td{padding:4px 5px!important}
+body.print-only table.mat thead th,body.print-only table.mat .sticky,body.print-only table.trsw td.yr,body.print-only table.trsw th.yr{position:static!important}
+body.print-only .mat-wrap{max-height:none!important;overflow:visible!important}
+body.print-only .toc{display:none}
+body.print-only details.more>summary{display:none}
+body.print-only details.more{border:0;background:none}
+body.print-only details.more>.more-body{padding:0}
 body.printing .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.printing .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
 body.printing .multiples{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -336,6 +345,16 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   body.print-only .print-target{break-before:auto!important;break-inside:auto!important}
   body.print-only .print-target>.print-break:first-child,body.print-only section.print-target.print-break{break-before:auto!important}
   body.print-only header{margin-bottom:10px}
+  body.print-fit header.banner{flex-direction:row;align-items:center;gap:18px;padding:8px 16px!important;margin-bottom:4px}
+  body.print-fit header.banner .b-brand .logo{width:120px}
+  body.print-fit header.banner .b-bottom{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+  body.print-fit header.banner h1{font-size:15px!important}
+  body.print-fit header.banner .stamp{gap:6px}
+  body.print-fit header.banner .pill{font-size:9.5px;padding:2px 8px}
+  body.print-fit .doc-title{font-size:15px;margin:2px 0}
+  body.print-only .fit-unit{break-inside:avoid!important}
+  body.print-only table thead{display:table-header-group}
+  body.print-only tr{break-inside:avoid}
   .tablewrap{overflow:visible!important;padding-right:0!important}
   table{font-size:10px!important}
   th,td{padding:4px 5px!important}
@@ -1922,10 +1941,21 @@ function exportPdf(target, nom) {
   $('#print-unit').textContent = UN() + ' / ' + DEN();
   const t0 = document.title; $('#doc-title').textContent = nom;
   document.title = ['Charge ilots', nom, (state.unit === 'kg' ? 'kg' : 'garnies') + (state.den === 'h' ? ' par h' : ' par ope'), 'S' + LASTW].join(' - ').replace(/×/g, 'x').replace(/[\/\\:*?"<>|]/g, '-');
+  const block = !target.classList.contains('tab-panel'); if (block) body.classList.add('print-fit');
   redrawVisible();
-  const done = () => { closed.forEach(d => d.open = false); body.classList.remove('printing', 'print-only'); target.classList.remove('print-target'); document.querySelectorAll('.print-path').forEach(e => e.classList.remove('print-path')); document.title = t0; $('#doc-title').textContent = ''; redrawVisible(); window.removeEventListener('afterprint', done); };
+  // tout bloc doit tenir sur une page A4 paysage : réduction (zoom) si nécessaire
+  const PW = 1040, PH = 700, HEAD = 120; let units = [];
+  const fit = () => {
+    units = block ? [target] : [...target.querySelectorAll(':scope > section, :scope > .kpis, :scope > .hero, :scope > .grid2, :scope > details.more > .more-body > section, :scope > details.more > .more-body > .grid2, :scope > details.more > .more-body > .kpis')].filter(e => e.offsetParent);
+    units.forEach(u => { u.style.zoom = ''; u.classList.add('fit-unit'); });
+    units.forEach(u => { const r = u.getBoundingClientRect(); let w = Math.max(r.width, u.scrollWidth); u.querySelectorAll('table').forEach(t => { w = Math.max(w, t.getBoundingClientRect().right - r.left + 8); });
+      const zw = Math.min(1, PW / w), zh = (block ? PH - HEAD : PH) / r.height; let z = Math.min(zw, zh);
+      if (zh < 0.55) { z = Math.min(zw, 0.75); u.classList.remove('fit-unit'); } // trop long même réduit : plusieurs pages, sans couper les lignes ni la largeur
+      if (z < 0.995) u.style.zoom = z.toFixed(3); });
+  };
+  const done = () => { units.forEach(u => { u.style.zoom = ''; u.classList.remove('fit-unit'); }); body.classList.remove('print-fit'); closed.forEach(d => d.open = false); body.classList.remove('printing', 'print-only'); target.classList.remove('print-target'); document.querySelectorAll('.print-path').forEach(e => e.classList.remove('print-path')); document.title = t0; $('#doc-title').textContent = ''; redrawVisible(); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
-  setTimeout(() => window.print(), 250);
+  setTimeout(() => { fit(); setTimeout(() => window.print(), 60); }, 300);
 }
 function pdfBtn(label, title, onClick, corner) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'pdf-btn' + (corner ? ' corner' : ''); b.innerHTML = PDF_ICON; b.append(label);
