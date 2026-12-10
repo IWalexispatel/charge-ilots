@@ -467,7 +467,7 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   <div style="margin-top:12px"><button type="button" class="go-link" data-go="trs">Voir le TRS semaine par semaine de chaque îlot et chaque machine →</button></div>
 </section>
 
-
+<section class="card" id="sec-alertes"><div class="sec-head"><h2>Points à vérifier</h2><span class="chip bad" id="al-count">—</span></div><p class="sub">Détection automatique à chaque mise à jour : compteurs, saisies manquantes, machines non garnies, TRS incohérents. Cliquez une machine pour ouvrir sa fiche.</p><ul class="alerts" id="al-list"></ul><details class="al-more" id="al-more" hidden><summary>Voir les autres points</summary><ul class="alerts" id="al-list2"></ul></details></section>
 
 
 <section class="card" id="sec-tous">
@@ -1119,7 +1119,6 @@ function drawDetail() {
 }
 
 function drawAlertes() {
-  if (!document.getElementById('al-list')) return;
   const H = [], Mm = [], I = []; const all = M.liste.map((m, i) => i); const lastG = MW[MW.length - 1];
   const mlink = k => { const a = document.createElement('a'); a.href = '#'; a.textContent = 'Machine ' + mNom(M.liste[k]) + ' (' + NOMS[M.liste[k].ilot] + ')'; a.addEventListener('click', ev => { ev.preventDefault(); openMachine(k); }); return a; };
   const add = (lst, parts) => lst.push(parts);
