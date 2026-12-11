@@ -1168,7 +1168,10 @@ function drawAlertes() {
 }
 function drawTRS() {
   const all = M.liste.map((m, i) => i), ws0 = SW(), w = HR_LASTW && ws0 > HR_LASTW ? HR_LASTW : ws0, deb = Math.max(state.debut, ALLW[0]);
-  setAll('.trs-wlab', 'S' + w + ' · tous îlots' + (w !== ws0 ? ' (dernier relevé compteurs — S' + ws0 + ' pas encore relevée)' : ''));
+  const cov = w <= (HR_LASTW || 0) ? ILOTS.filter(g => trs(ordreIlot(g), [w])) : ILOTS, manque = ILOTS.filter(g => !cov.includes(g));
+  const partiel = cov.length > 0 && manque.length > 0;
+  setAll('.trs-wlab', 'S' + w + ' · ' + (partiel ? cov.length + ' îlots relevés sur ' + ILOTS.length : 'tous îlots') + (w !== ws0 ? ' (dernier relevé compteurs — S' + ws0 + ' pas encore relevée)' : ''));
+  { const sub = $('#sec-trs .sub'); if (sub) { if (sub.dataset.base == null) sub.dataset.base = sub.textContent; sub.textContent = sub.dataset.base + (partiel ? ' Attention : en S' + w + ', compteurs non relevés pour ' + manque.map(g => NOMS[g]).join(', ') + ' — le TRS de la semaine ne porte que sur ' + cov.map(g => NOMS[g]).join(', ') + '.' : ''); sub.classList.toggle('bad', partiel); } }
   const cur = w <= (HR_LASTW || 0) ? trs(all, [w]) : null; const pw = range(deb, w - 1).filter(x => x <= (HR_LASTW || 0)).reverse().find(x => trs(all, [x]));
   const prev = pw ? trs(all, [pw]) : null; const per = trs(all, range(deb, Math.min(w, HR_LASTW || 0)));
   const ring = $('#trs-ring'); ring.replaceChildren(); const R0 = 52, C = 2 * Math.PI * R0; const sv = S('svg', {viewBox: '0 0 120 120'}, ring);
@@ -1184,7 +1187,7 @@ function drawTRS() {
   if (per) line('Moyenne depuis S' + deb + ' (trait) :', ftrs(per));
   if (!cur) line('Dernier relevé :', HR_LASTW ? 'S' + HR_LASTW : '—');
   const chip = $('#trs-chip'); chip.textContent = cur && per ? (cur.v >= per.v ? 'au-dessus de la moyenne' : 'en dessous de la moyenne') : 'NA'; chip.className = 'chip ' + (cur && per ? (cur.v >= per.v ? 'good' : 'bad') : '');
-  $('#h-trs').textContent = cur ? nf1.format(cur.v * 100) + ' %' : 'NA'; $('#h-trs').nextElementSibling.textContent = 'TRS machines' + (cur && w !== ws0 ? ' (S' + w + ')' : '');
+  $('#h-trs').textContent = cur ? nf1.format(cur.v * 100) + ' %' : 'NA'; $('#h-trs').nextElementSibling.textContent = 'TRS machines' + (cur && w !== ws0 ? ' (S' + w + ')' : '') + (cur && partiel ? ' · ' + cov.length + ' îlots relevés' : '');
   // par îlot
   { const box = $('#ch-trs-ilots'); box.replaceChildren(); const items = ILOTS.map(g => { const ks = ordreIlot(g); return {g, c: w <= (HR_LASTW || 0) ? trs(ks, [w]) : null, m: trs(ks, range(deb, Math.min(w, HR_LASTW || 0)))}; }).sort((a, b) => (b.c ? b.c.v : -1) - (a.c ? a.c.v : -1));
     const W = Math.max(260, box.clientWidth), bh = 30, H = items.length * bh + 6; const svg = S('svg', {width: W, height: H, role: 'img', 'aria-label': 'TRS par îlot'}, box);
@@ -1783,6 +1786,7 @@ function drawTRSTab() {
   $('#tk-wlab').textContent = lw ? 'S' + lw.w : (HR_LASTW ? 'S' + HR_LASTW : '—');
   uv($('#tk-w'), lw ? nf1.format(lw.r.v * 100) : 'NA', '%');
   const ws = $('#tk-w-sub'); ws.textContent = lw && pw ? sgn(lw.r.v - pw.r.v) + nf1.format(Math.abs(lw.r.v - pw.r.v) * 100) + ' pts vs S' + pw.w + (yr ? ' · ' + (lw.r.v >= yr.v ? 'au-dessus' : 'en dessous') + ' de la moyenne' : '') : '—'; tone(ws, lw && pw ? lw.r.v - pw.r.v : 0);
+  if (lw && f.t === 'atelier') { const mq = ILOTS.filter(g => !trs(ordreIlot(g), [lw.w])); if (mq.length) { ws.textContent += ' · relevé partiel : sans ' + mq.map(g => NOMS[g]).join(', '); ws.classList.add('bad'); } }
   const valid = ok.filter(p => p.r.v <= 1.05); const best = valid.reduce((a, b) => !a || b.r.v > a.r.v ? b : a, null), worst = valid.reduce((a, b) => !a || b.r.v < a.r.v ? b : a, null);
   $('#tk-mm').textContent = best ? 'S' + best.w + ' · S' + worst.w : 'NA';
   $('#tk-mm-sub').textContent = best ? ftrs(best.r) + ' et ' + ftrs(worst.r) + ' (hors semaines > 100 %)' : '—';
