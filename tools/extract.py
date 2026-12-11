@@ -11,6 +11,8 @@ Usage : python extract.py <classeur.xlsx> <sortie.json>
 import json, sys, datetime, os
 import openpyxl
 from openpyxl.utils import column_index_from_string as C
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import classeur  # noqa: E402
 
 ILOTS = ["ELE", "AUT", "CUB", "DIV", "SCH", "AER", "FED", "GAI", "PBA"]
 NOMS = {"ELE": "Electronicon", "AUT": "Automobile", "CUB": "Cubic", "DIV": "Divers",
@@ -218,7 +220,8 @@ def main(src, dst):
             row["postes_ouv"] = tot.get(row["semaine"], row["postes_msn"])
     mach["heures"] = heures(wb, mach["liste"])
     with open(dst, "w", encoding="utf-8") as f:
-        json.dump({"rows": rows, "machines": mach, "heures_poste": hp, "ouverture": ouverture(wb), "meta": meta}, f, ensure_ascii=False)
+        json.dump({"rows": rows, "machines": mach, "heures_poste": hp, "ouverture": ouverture(wb), "meta": meta,
+                   "parametres": classeur.lire_parametres(wb)}, f, ensure_ascii=False)
     print(len(rows), "lignes, semaines", rows[0]["semaine"], "→", rows[-1]["semaine"])
 
 

@@ -38,9 +38,11 @@ def build(src, out_dir, password=None):
         "source": os.path.basename(src),
         "extrait_le": datetime.datetime.now().strftime("%d/%m/%Y à %H:%M"),
         "annee": 2026,
-        "canettes": json.load(open(os.path.join(HERE, "canettes.json"), encoding="utf-8")),
-        "compteurs": json.load(open(os.path.join(HERE, "compteurs.json"), encoding="utf-8")),
     }
+    par = ext.get("parametres")
+    if par is None:
+        sys.exit("Feuille « PARAMÈTRES TABLEAU DE BORD » absente du classeur : l’ajouter d’abord (tools/classeur.py parametres).")
+    data["canettes"], data["compteurs"] = par["canettes"], par["compteurs"]
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     if password:
         data = encrypt(data, password)

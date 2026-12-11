@@ -1982,6 +1982,27 @@ const machNom = () => 'Machines ' + scopeTxt() + ' S' + ms.sem;
 const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;
 lo.addEventListener('click', () => { try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e) {} location.reload(); });
 if (!$("#tab-synthese").hidden) drawAll();
+// ---------- export des calculs (feuille CALCULS TABLEAU DE BORD du classeur) ----------
+window.__calc = () => {
+  const r2 = v => v == null || !isFinite(v) ? null : Math.round(v * 1000) / 1000;
+  const gG = (g, w) => ROWS_G.find(r => r.ilot === g && r.semaine === w), gK = (g, w) => (ROWS_KG || []).find(r => r.ilot === g && r.semaine === w);
+  const HR0 = hourRows(false);
+  const wsAll = range(ALLW[0], LASTW), allK = M.liste.map((m, i) => i);
+  const ilots = [];
+  wsAll.forEach(w => [...ILOTS, 'TOUS'].forEach(g => { const a = gG(g, w) || {}, k = gK(g, w) || {}; const ks = g === 'TOUS' ? allK : ordreIlot(g);
+    const t = trs(ks, [w]), kh = kgh(ks, [w]), hr = HR0.find(r => r.ilot === g && r.semaine === w) || {};
+    ilots.push({w, mois: moisDe(w) + 1, g, nom: g === 'TOUS' ? 'Tous les îlots' : NOMS[g], conge: (CONG.semaines || []).includes(w),
+      garnies: a.garnies ?? null, op: a.op_realise ?? null, prev: a.op_prevu ?? null, postes: a.postes ?? null, kg: r2(k.garnies), kg_op: k.op_realise ?? null,
+      ouv: g === 'TOUS' ? null : r2(ouvW(g, w)), trs_n: t ? t.n : 0, trs_h: t ? r2(t.h) : null, trs_o: t ? r2(t.o) : null,
+      kgh_kg: kh ? r2(kh.kg) : null, kgh_h: kh ? r2(kh.h) : null, gh_n: hr.rn || null, gh_h: hr.rd || null}); }));
+  const mach = [];
+  M.liste.forEach((m, k) => { const w0 = MW[0]; range(w0, LASTW).forEach(w => { const g = GW.get(k + '_' + w) || 0, h = hW(k, w);
+    if (!g && h == null) return; mach.push({k, w, ilot: NOMS[m.ilot], machine: String(m.machine), alias: m.alias || '', garnies: g, kg: r2(KGW.get(k + '_' + w) || 0),
+      h: h == null ? null : r2(h), est: hEst(k, w), corr: hCor(k, w) != null, ouv: r2(ouvW(m.ilot, w)), bq: !!bloque(k)}); }); });
+  const stats = machStats().map(d => ({ilot: NOMS[d.g], machine: mNom(M.liste[d.k]), fx: M.liste[d.k].fuseaux || null, can: M.liste[d.k].canette || M.liste[d.k].can || '',
+    kgGar: r2(M.liste[d.k].kgGar), rang: d.rang, n: d.n, tot: d.tot, moy: r2(d.moy), util: r2(d.util), nOn: d.nOn, nWg: d.nWg, last: d.last, h: r2(d.h), trs: r2(d.trs), kgh: r2(d.kgh), statut: d.statut}));
+  return {lastw: LASTW, w0: ALLW[0], mw0: MW[0], hr_last: HR_LASTW, releve: HR.releves || null, ilots, mach, stats, extrait: DATA.extrait_le, source: DATA.source};
+};
 })();
 </script>
 </body>
