@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="data:image/png;base64,__MARK_PNG__">
 <title>Charge des îlots de tressage — Garnies / opérateur</title>
 <style>
+__POLICE__
 :root{
   color-scheme:light;
   --bg:oklch(97% 0.008 70);--fg:oklch(27% 0.025 255);--muted:oklch(52% 0.025 255);
@@ -43,7 +44,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
 /* header */
 header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end}
 header.banner{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:22px;padding:22px 26px 20px;border-radius:var(--r);color:#fff;
-  background:linear-gradient(90deg,#03070f 0%,#03070f 28%,rgba(3,7,15,.55) 55%,rgba(3,7,15,0) 80%),url("data:image/jpeg;base64,__BG_JPG__") right center/cover no-repeat,#03070f;
+  background:linear-gradient(90deg,#03070f 0%,#03070f 28%,rgba(3,7,15,.55) 55%,rgba(3,7,15,0) 80%),#0b1726;
   box-shadow:0 22px 50px -26px oklch(20% 0.05 250 / .8);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 header.banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,oklch(62% 0.14 48),oklch(72% 0.12 60) 60%,transparent)}
 .logo svg{display:block;width:100%;height:auto}
@@ -285,7 +286,7 @@ table.ann td small{display:block;font-size:10.5px;color:var(--muted);font-weight
 .lock-err{color:var(--bad);font-size:13px;margin:0}
 @media (max-width:980px){.hero{grid-template-columns:1fr}}
 @media (max-width:760px){
-  header.banner{background:linear-gradient(180deg,rgba(3,7,15,.85),rgba(3,7,15,.7) 60%,rgba(3,7,15,.85)),url("data:image/jpeg;base64,__BG_JPG__") 70% center/cover no-repeat,#03070f}
+  header.banner{background:linear-gradient(180deg,rgba(3,7,15,.85),rgba(3,7,15,.7) 60%,rgba(3,7,15,.85)),#0b1726}
   .b-brand .logo{width:210px}
   .app{grid-template-columns:minmax(0,1fr)}
   .eyebrow{white-space:normal}
@@ -394,11 +395,25 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
   .print-break{break-before:page}
   .tablewrap{mask-image:none;-webkit-mask-image:none}
 }
+/* habillage commun avec les nouveaux écrans : fond neutre, bleu nuit, cuivre en accent */
+:root{--bg:oklch(95.5% 0.005 245);--c1:#c1562f;--pM:#c1562f;--r:12px;--glass:#fff;--glass-strong:#fff;--edge:#d3dae2;--shadow:none}
+.bg,.bg::after{background:var(--bg)}
+header.banner{background:#0b1726!important;box-shadow:none;padding:14px 22px;gap:12px}
+header.banner::after{background:#c1562f}
+header.banner h1{font-size:22px}
+header.banner .b-brand .logo{width:170px}
+.hero-main{background:#0b1726;box-shadow:none;border:0}
+.wk-num{background:#0b1726;box-shadow:none}
+.lock-card{box-shadow:0 1px 3px #14202e30}
+.lock-card button,.tabs button[aria-selected=true]{background:#b84a1f}
+.lock-card input[type=password]{border-color:#7b8895;border-radius:8px}.lock-card button{border-radius:8px}
+#ecrans{min-height:100vh}#ecrans[hidden]{display:none}
+@media print{body:not(.analyses){background:#fff}}
 </style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
-<div class="app">
+<div class="app" hidden>
 <nav class="tabs" role="tablist" aria-label="Onglets">
   <div class="brand" aria-hidden="true"><img src="data:image/png;base64,__MARK_PNG__" alt=""></div>
   <button type="button" role="tab" data-tab="synthese" aria-selected="true" title="Synthèse garnies / opérateur"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/></svg>Synthèse</button>
@@ -736,6 +751,9 @@ body.printing .h-area-wrap{min-height:80px;flex:none}
     <p class="lock-err" id="lock-err" hidden>Mot de passe incorrect.</p>
   </form>
 </div>
+<script>window.__ecrans = () => {
+__ECRANS_JS__
+};</script>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 (async () => {
@@ -780,7 +798,6 @@ if (RAW.enc) {
     });
     lock.hidden = true;
   }
-  wrap.hidden = false;
 }
 const ROWS_G = DATA.rows; let ROWS = ROWS_G;
 const ORDER = ['ELE','AUT','CUB','DIV','SCH','AER','FED','GAI','PBA'];
@@ -852,8 +869,8 @@ const state0den = (() => { try { return localStorage.getItem(DEN_KEY) === 'h' ? 
 const DEN = () => state.den === 'h' ? 'heure de marche' : 'opérateur';
 const RU = () => (state.unit === 'kg' ? 'kg' : 'garnies') + ' / ' + (state.den === 'h' ? 'h' : 'opé');
 const uv = (el, txt, unit) => { el.textContent = txt; if (unit && txt !== '—' && txt !== 'NA') { const sp = document.createElement('span'); sp.className = 'kunit'; sp.textContent = unit; el.appendChild(sp); } };
-const PERIODES = [{v:36, t:'Depuis S36'}, {v:ALLW[0], t:'Depuis début ' + (DATA.annee || '')}].filter((p,i,a) => a.findIndex(q=>q.v===p.v)===i);
-const state = {debut: ALLW.includes(36) || ALLW[0] < 36 ? 36 : ALLW[0], ilot: 'TOUS', unit: state0unit, den: state0den};
+const PERIODES = [...(LASTW > 36 ? [{v:36, t:'Depuis S36'}] : []), {v:ALLW[0], t:'Depuis début ' + (DATA.annee || '')}].filter((p,i,a) => a.findIndex(q=>q.v===p.v)===i);
+const state = {debut: ALLW[0] <= 36 && LASTW > 36 ? 36 : ALLW[0], ilot: 'TOUS', unit: state0unit, den: state0den};
 
 // ---------- format ----------
 const nf1 = new Intl.NumberFormat('fr-FR', {minimumFractionDigits:1, maximumFractionDigits:1});
@@ -1986,6 +2003,52 @@ const machNom = () => 'Machines ' + scopeTxt() + ' S' + ms.sem;
 const lo = $('#logout'); if (!RAW.enc) lo.hidden = true;
 lo.addEventListener('click', () => { try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e) {} location.reload(); });
 if (!$("#tab-synthese").hidden) drawAll();
+// ---------- données pour les nouveaux écrans (tools/ecrans) ----------
+window.__api = {
+  quitter: () => { try { localStorage.removeItem(KEYNAME); sessionStorage.removeItem(KEYNAME); } catch (e) {} location.reload(); },
+  donnees: () => {
+    const W = range(ALLW[0], LASTW), tous = M.liste.map((m, i) => i), r1 = v => Math.round(v * 1000) / 10, okv = v => v == null || !isFinite(v) ? null : v;
+    const gG = new Map(ROWS_G.map(r => [r.ilot + r.semaine, r])), gK = new Map((ROWS_KG || []).map(r => [r.ilot + r.semaine, r]));
+    const hG = new Map(hourRows(false).map(r => [r.ilot + r.semaine, r])), hK = new Map((ROWS_KG ? hourRows(true) : []).map(r => [r.ilot + r.semaine, r]));
+    const s0 = LASTW > 36 && ALLW[0] <= 36 ? 36 : ALLW[0];
+    const sl = [...W].reverse().find(w => { const r = gG.get('TOUS' + w); return r && r.garnies && r.op_realise; }) || LASTW;
+    const jours = {}, cren = new Map();
+    MROWS_G.forEach(r => { const [w, k] = r, v = r.slice(2).map(x => +x || 0); cren.set(k + '_' + w, v);
+      ['TOUS', M.liste[k].ilot].forEach(g => { const a = jours[g + w] = jours[g + w] || Array(8).fill(0); v.forEach((x, i) => { a[Math.floor(i / 3)] += x; if (i === 15 || i % 3 === 0) a[6] += x; else if (i % 3 === 1) a[7] += x; }); }); });
+    const il = ['TOUS', ...ILOTS].map(g => { const ks = g === 'TOUS' ? tous : ordreIlot(g), c = (m, f) => W.map(w => { const r = m.get(g + w); return r ? okv(f(r)) : null; });
+      const t = trs(ks, range(s0, sl));
+      return {k: g, n: g === 'TOUS' ? 'Tout l’atelier' : NOMS[g], g: c(gG, r => r.garnies), o: c(gG, r => r.op_realise), v: c(gG, r => r.op_prevu), p: c(gG, r => r.postes), kg: c(gK, r => r.garnies),
+        h: c(hG, r => r.heures), gh: c(hG, r => r.garnies_par_op), kh: c(hK, r => r.garnies_par_op), t: W.map(w => { const r = trs(ks, [w]); return r ? r1(r.v) : null; }), e: W.map(w => ks.some(k => hEst(k, w)) ? 1 : 0), d: W.map(w => jours[g + w] || null), tm: t ? r1(t.v) : null}; });
+    const m = M.liste.map((x, k) => [x.ilot, String(x.machine).trim(), x.fuseaux, x.canette || x.can, W.map(w => GW.has(k + '_' + w) ? GW.get(k + '_' + w) : null), W.map(w => { const r = trs([k], [w]); return r ? r1(r.v) : null; }), W.map(w => bloque(k) ? null : hW(k, w)), k]);
+    return {w0: W[0], w1: LASTW, s0, sl, mw0: MW[0] || LASTW, annee: DATA.annee, il, m, bloques: tous.filter(bloque).map(k => String(M.liste[k].machine).trim()), alertes: alertesListe(sl), verrou: !!RAW.enc,
+      conges: {semaines: CONG.semaines || [], libelle: CONG.libelle || 'Congés'}, extrait: DATA.extrait_le, extrait_jour: String(DATA.extrait_le || '').split(' ')[0], creneaux: (x, w) => cren.get(x[7] + '_' + w) || Array(16).fill(0)};
+  }
+};
+// points à corriger : {k: îlot, m: machine, h: prioritaire, t: titre, q: précision, f: action}
+function alertesListe(sl) {
+  const H = [], V = [], all = M.liste.map((m, i) => i), no = k => String(M.liste[k].machine).trim(), g = k => M.liste[k].ilot, S = w => 'S' + w, et = l => l.join(', ').replace(/, ([^,]*)$/, ' et $1'), p1 = v => nf1.format(v * 100) + ' %';
+  const recent = range(Math.max(1, (HR_LASTW || 0) - 3), HR_LASTW || 0), sgc = (DATA.compteurs && DATA.compteurs.sans_garnie_confirme) || {};
+  const der = ILOTS.map(i => [i, get0(i, LASTW)]), so = der.filter(([, r]) => r && !r.vide && r.sansop).map(z => z[0]), vi = der.filter(([, r]) => !r || r.vide).map(z => z[0]);
+  if (so.length > 2) H.push({k: 'TOUS', t: S(LASTW) + ' : garnies saisies, mais aucun opérateur', q: so.length + ' îlots concernés. Sans opérateurs, pas de garnies / opérateur.', f: 'Saisir les opérateurs de ' + S(LASTW)});
+  else so.forEach(i => H.push({k: i, t: NOMS[i] + ' : garnies saisies en ' + S(LASTW) + ', mais aucun opérateur', q: 'Sans opérateurs, pas de garnies / opérateur.', f: 'Saisir les opérateurs de ' + S(LASTW)}));
+  if (vi.length > 2) H.push({k: 'TOUS', t: vi.length + ' îlots sans rien de saisi en ' + S(LASTW), q: et(vi.map(i => NOMS[i])) + '.', f: 'Confirmer l’arrêt ou saisir ' + S(LASTW)});
+  else vi.forEach(i => H.push({k: i, t: NOMS[i] + ' : rien de saisi en ' + S(LASTW), q: 'Arrêt de l’îlot ou saisie oubliée ?', f: 'Confirmer l’arrêt ou saisir ' + S(LASTW)}));
+  const haut = [], juste = [];
+  all.forEach(k => { if (bloque(k)) return; const gv = w => GW.get(k + '_' + w) || 0;
+    const zw = recent.filter(w => hW(k, w) === 0 && gv(w) > 0); if (zw.length) { const n = zw.reduce((t, w) => t + gv(w), 0); H.push({k: g(k), m: no(k), t: 'Machine ' + no(k) + ' : ' + n + (n > 1 ? ' garnies' : ' garnie') + ' en ' + et(zw.map(S)) + ' mais 0 h au compteur', q: 'Compteur bloqué ou relevé erroné ?', f: 'Relire le compteur'}); }
+    const big = recent.filter(w => hW(k, w) >= 150).pop(); if (big) H.push({k: g(k), m: no(k), t: 'Machine ' + no(k) + ' : ' + nfi.format(hW(k, big)) + ' h au compteur en ' + S(big), q: 'Une semaine fait 168 h : marche nuit et week-end, ou erreur de relevé ?', f: 'Vérifier le relevé'});
+    let mx = null; recent.forEach(w => { const r = trs([k], [w]); if (r && r.v > 1 && (!mx || r.v > mx[0] + 1e-9)) mx = [r.v, [w]]; else if (r && mx && Math.abs(r.v - mx[0]) < 1e-9) mx[1].push(w); }); if (mx) (mx[0] > 1.05 ? haut : juste).push([k, ...mx]);
+    if (!((g(k) + '|' + no(k)) in sgc) && MW.length && !MW.slice(-4).some(gv)) { const h = recent.reduce((a, w) => a + (hW(k, w) || 0), 0); if (h > 20) H.push({k: g(k), m: no(k), t: 'Machine ' + no(k) + ' : aucune garnie mais ' + nfi.format(h) + ' h au compteur', q: 'Sur ' + S(recent[0]) + ' à ' + S(recent[recent.length - 1]) + '. Garnies non saisies ?', f: 'Vérifier la saisie des garnies'}); } });
+  const trou = range(ALLW[0], LASTW).filter(w => !get0('TOUS', w) && !(CONG.semaines || []).includes(w)); if (trou.length) V.push({k: 'TOUS', t: et(trou.map(S)) + (trou.length > 1 ? ' : semaines sans saisie' : ' : semaine sans saisie'), q: 'Ni garnies ni opérateurs dans le classeur.', f: 'Saisir ' + et(trou.map(S)) + ' ou confirmer l’arrêt'});
+  if (HR_LASTW && LASTW > HR_LASTW) V.push({k: 'TOUS', t: 'Compteurs non relevés pour ' + (LASTW - HR_LASTW > 1 ? S(HR_LASTW + 1) + ' à ' + S(LASTW) : S(LASTW)), q: 'Dernier relevé en ' + S(HR_LASTW) + ' (' + new Date(HR.releves).toLocaleDateString('fr-FR') + ').', f: 'Relever les compteurs'});
+  const bl = all.filter(bloque); if (bl.length) V.push({k: 'TOUS', t: bl.length + (bl.length > 1 ? ' compteurs horaires bloqués' : ' compteur horaire bloqué') + ', DI faite', q: et(bl.map(no)) + ' : pas de TRS en attendant.', f: 'Suivre les DI'});
+  const sc = all.filter(k => !hEntry(k)); if (sc.length) V.push({k: 'TOUS', t: sc.length + (sc.length > 1 ? ' machines sans relevé de compteur' : ' machine sans relevé de compteur'), q: et(sc.map(no)) + '.', f: 'Ajouter au relevé'});
+  haut.sort((a, b) => b[1] - a[1]).forEach(([k, v, ws], i) => { if (i < 5) V.push({k: g(k), m: no(k), t: 'Machine ' + no(k) + ' : TRS à ' + p1(v) + ' en ' + et(ws.map(S)), q: 'Marche hors postes ou relevé à vérifier.', f: 'Vérifier le relevé'}); });
+  const reste = [...haut.slice(5), ...juste.sort((a, b) => b[1] - a[1])]; if (reste.length) V.push({k: 'TOUS', t: reste.length + (reste.length > 1 ? ' autres machines' : ' autre machine') + ' au-dessus de 100 % de TRS', q: reste.slice(0, 8).map(([k, v]) => no(k) + ' (' + p1(v) + ')').join(', ') + (reste.length > 8 ? '…' : '.'), f: 'Vérifier les relevés'});
+  ILOTS.forEach(i => { const r = get0(i, sl); if (r && r.op_prevu && r.op_realise && Math.abs(r.op_realise / r.op_prevu - 1) > 0.2) V.push({k: i, t: NOMS[i] + ' : ' + fn(r.op_realise) + ' opérateurs réalisés pour ' + fn(r.op_prevu) + ' prévus en ' + S(sl), q: 'Écart de ' + pct((r.op_realise / r.op_prevu - 1) * 100) + '.', f: 'Vérifier la saisie'}); });
+  return [...H.map(a => ({...a, h: 1})), ...V];
+}
+function get0(i, w) { return ROWS_G.find(r => r.ilot === i && r.semaine === w); }
 // ---------- export des calculs (feuille CALCULS TABLEAU DE BORD du classeur) ----------
 window.__calc = () => {
   const r2 = v => v == null || !isFinite(v) ? null : Math.round(v * 1000) / 1000;
@@ -2007,6 +2070,7 @@ window.__calc = () => {
     kgGar: r2(M.liste[d.k].kgGar), rang: d.rang, n: d.n, tot: d.tot, moy: r2(d.moy), util: r2(d.util), nOn: d.nOn, nWg: d.nWg, last: d.last, h: r2(d.h), trs: r2(d.trs), kgh: r2(d.kgh), statut: d.statut}));
   return {lastw: LASTW, w0: ALLW[0], mw0: MW[0], hr_last: HR_LASTW, releve: HR.releves || null, ilots, mach, stats, extrait: DATA.extrait_le, source: DATA.source};
 };
+window.__ecrans();
 })();
 </script>
 </body>

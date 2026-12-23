@@ -1,0 +1,5 @@
+a{color:#14202e}a:hover{color:#a8431b}
+button{font:inherit;color:inherit;cursor:pointer}
+.ln:hover{background:#ebeff3 !important}
+button:focus-visible,a:focus-visible{outline:3px solid #14202e;outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}

@@ -4,7 +4,7 @@ Le mot de passe peut aussi venir de la variable d'environnement CHARGE_PW.
 Avec un mot de passe, les données sont chiffrées (AES-256-GCM, clé PBKDF2-SHA256)
 et ne sont lisibles dans la page qu'après saisie du mot de passe.
 """
-import json, os, sys, datetime, tempfile, base64, secrets
+import json, os, re, sys, datetime, tempfile, base64, secrets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
@@ -26,6 +26,15 @@ def encrypt(obj, password):
     return {"enc": {"salt": b(salt), "iv": b(iv), "ct": b(ct), "iter": ITER}}
 
 
+def annee(src, ext):
+    """Année du classeur : celle du dernier relevé de compteurs, sinon celle du nom de fichier, sinon l'année en cours."""
+    rel = ((ext.get("machines") or {}).get("heures") or {}).get("releves")
+    if rel:
+        return int(str(rel)[:4])
+    noms = re.findall(r"(?=(20[2-9]\d))", os.path.basename(src))
+    return int(noms[-1]) if noms else datetime.date.today().year
+
+
 def build(src, out_dir, password=None):
     tmp = os.path.join(tempfile.mkdtemp(), "hebdo.json")
     extract.main(src, tmp)
@@ -37,7 +46,7 @@ def build(src, out_dir, password=None):
         "ouverture": ext.get("ouverture"),
         "source": os.path.basename(src),
         "extrait_le": datetime.datetime.now().strftime("%d/%m/%Y à %H:%M"),
-        "annee": 2026,
+        "annee": annee(src, ext),
     }
     par = ext.get("parametres")
     if par is None:
@@ -51,8 +60,21 @@ def build(src, out_dir, password=None):
     A = os.path.join(HERE, "assets")
     b64 = lambda n: base64.b64encode(open(os.path.join(A, n), "rb").read()).decode()
     svg = open(os.path.join(A, "iw-europe-france.svg"), encoding="utf-8").read().strip()
-    tpl = (tpl.replace("__LOGO_SVG__", svg).replace("__MARK_PNG__", b64("iw-mark.png"))
-              .replace("__BG_JPG__", b64("bandeau-globe.jpg")))
+    tpl = (tpl.replace("__LOGO_SVG__", svg).replace("__MARK_PNG__", b64("iw-mark.png")))
+    # nouveaux écrans (accueil, projection, documents PDF) : tools/ecrans
+    E = os.path.join(HERE, "ecrans")
+    lire = lambda n: open(os.path.join(E, n), encoding="utf-8").read()
+    s = lambda x: json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
+    police = '@font-face{font-family:Inter;font-weight:400 700;font-display:block;src:url(data:font/woff2;base64,%s) format("woff2")}' % b64("inter.woff2")
+    logo_doc = open(os.path.join(A, "logo-document.svg"), encoding="utf-8").read().replace("\n", "")
+    ecrans = "\n".join([
+        "const LOGO='data:image/png;base64,%s',LOGO_SVG=%s,POLICE=document.getElementById('police').textContent,CSS_DOC=%s;" % (b64("iw-mark.png"), s(logo_doc), s(lire("documents.css"))),
+        "const GABARITS=%s;" % s({n: lire(n + ".html") for n in ("accueil", "projection", "documents")}),
+        "const STYLES=%s;" % s({"accueil": lire("accueil.css"), "projection": lire("projection.css"), "documents": lire("visionneuse.css") + lire("documents.css")}),
+        lire("moteur.js"), lire("calculs.js"), lire("ecrans.js"), lire("documents.js"), lire("appli.js")])
+    if "</script" in ecrans:
+        sys.exit("tools/ecrans : « </script » interdit dans le code.")
+    tpl = tpl.replace("__POLICE__", "</style>\n<style id=\"police\">" + police + "</style>\n<style>").replace("__ECRANS_JS__", ecrans)
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(tpl.replace("__DATA__", js))
     print("Site généré :", os.path.join(out_dir, "index.html"))
